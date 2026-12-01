@@ -15,13 +15,17 @@
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
     if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
     t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    // ?c=recorded → ₹999 Recorded course; anything else → ₹2,999 Live course (Razorpay redirect URL decides)
+    var TGA_COURSE = /[?&]c=recorded\b/.test(location.search)
+      ? { key: 'recorded', name: 'GeM Recorded Course', value: 999 }
+      : { key: 'live', name: 'GeM Live Course', value: 2999 };
     fbq('init', '1121105617218977');
     fbq('track', 'PageView');
     (function () {
       var key = 'tga_purchase_tracked', done = false;
       try { done = sessionStorage.getItem(key) === '1'; } catch (e) {}
       if (!done) {
-        fbq('track', 'Purchase', { content_name: 'GeM Live Course', value: 2999, currency: 'INR', num_items: 1 });
+        fbq('track', 'Purchase', { content_name: TGA_COURSE.name, value: TGA_COURSE.value, currency: 'INR', num_items: 1 });
         try { sessionStorage.setItem(key, '1'); } catch (e) {}
       }
     })();
@@ -60,5 +64,15 @@
     <a class="wa" href="https://wa.me/918007974088?text=Namaste%2C%20maine%20GeM%20Live%20Course%20ka%20payment%20kar%20diya%20hai." target="_blank" rel="noopener">💬 WhatsApp pe confirm karo</a>
     <p class="fine">Koi sawaal? Call / WhatsApp: <a href="tel:+918007974088">8007974088</a></p>
   </main>
+  <script>
+    if (TGA_COURSE.key === 'recorded') {
+      document.querySelector('.sub').textContent = 'GeM Recorded Course mein aapka swagat hai.';
+      var li = document.querySelectorAll('ol li div');
+      li[1].innerHTML = '<b>Recorded lectures ka access</b>Lectures ka access WhatsApp par diya jayega.';
+      li[2].innerHTML = '<b>Live doubt session</b>Course ke end mein live doubt session ki date aur timing bhi WhatsApp par milegi.';
+      var wa = document.querySelector('.wa');
+      wa.href = wa.href.replace('GeM%20Live%20Course', 'GeM%20Recorded%20Course');
+    }
+  </script>
 </body>
 </html>
