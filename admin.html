@@ -98,7 +98,7 @@
   function uploadPanel(list) {
     var busy = !!UP;
     return '<form class="panel up-panel" id="uploadForm"><b>⬆️ Upload a video</b>' +
-      '<p class="muted" style="font-size:.85rem;margin:.25rem 0 1rem">MP4 works best. Big files are fine — they upload in small pieces straight to the private video storage. Keep this tab open until it finishes.</p>' +
+      '<p class="muted" style="font-size:.85rem;margin:.25rem 0 1rem">MP4 works best. Big files are fine — they upload in small pieces straight to the private video storage. Keep this tab open until it finishes. When you replace or delete a lesson, its old video file is removed from storage automatically.</p>' +
       '<div class="grid2"><label class="field"><span>Video file</span><input type="file" name="file" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" required' + (busy ? ' disabled' : '') + '></label>' +
       '<label class="field"><span>Lesson title</span><input name="title" placeholder="Filled from the file name" ' + (busy ? ' disabled' : '') + '></label>' +
       '<label class="field"><span>Put this video in</span><select name="target"' + (busy ? ' disabled' : '') + '><option value="">➕ A new lesson</option>' +
@@ -251,7 +251,7 @@
       var p = v.split('|');
       if (confirm('Remove "' + title(p[1]) + '" access for ' + p[0] + '?')) act({ action: 'revoke', email: p[0], course_id: p[1] }, 'Access removed');
     } else if ((v = t.getAttribute('data-del'))) {
-      if (confirm('Delete this lesson?')) act({ action: 'delete_lesson', id: v }, 'Lesson deleted');
+      if (confirm('Delete this lesson?\n\nIts uploaded video file will also be deleted from storage. This cannot be undone.')) act({ action: 'delete_lesson', id: v }, 'Lesson and video deleted');
     } else if ((v = t.getAttribute('data-resolve'))) {
       act({ action: 'resolve_payment', id: v, email: view.querySelector('[data-em="' + v + '"]').value, course_id: view.querySelector('[data-co="' + v + '"]').value }, 'Access given ✓');
     } else if ((v = t.getAttribute('data-dismiss'))) {

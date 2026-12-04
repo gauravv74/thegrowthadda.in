@@ -4,6 +4,24 @@ const { json, handler, readJson, httpError, getUser, db, q, isAdmin, grant, ociO
 const SLUG = /^[a-z0-9][a-z0-9-]{1,48}$/;
 const PART_SIZE = (Number(process.env.UPLOAD_PART_MB) || 10) * 1024 * 1024; // 10 MB (S3 minimum is 5 MB except the last part)
 // Upload keys always look like "<course-id>/<stamp>-<name>.<ext>" — nothing else can be written.
+// Delete an uploaded video from the Oracle bucket once no lesson points to it any more.
+// Links (YouTube / https) are never touched. Failures are logged, never shown as errors.
+async function deleteVideoIfUnused(key) {
+  key = String(key || '').trim();
+  if (!key || /^https?:\/\//i.test(key) || key.includes('..') || !key.includes('/')) return false;
+  try {
+    const still = await db(`lessons?select=id&video_key=eq.${q(key)}&limit=1`);
+    if (still.length) return false;
+    const r = await fetch(ociObjectUrl(key, { method: 'DELETE' }), { method: 'DELETE' });
+    if (!r.ok && r.status !== 404) { console.error('[video] delete failed', key, r.status); return false; }
+    console.log('[video] deleted', key);
+    return true;
+  } catch (e) {
+    console.error('[video] delete error', key, e.message);
+    return false;
+  }
+}
+
 function checkKey(key) {
   if (!/^[a-z0-9][a-z0-9-]{1,48}\/[a-z0-9-]{1,80}\.(mp4|mov|m4v|webm|mkv)$/.test(String(key || ''))) throw httpError(400, 'Bad upload key');
 }
@@ -44,14 +62,22 @@ const actions = {
       course_id: l.course_id, title: String(l.title).trim(), position: Number(l.position) || 0,
       video_key: String(l.video_key || '').trim().replace(/^\/+/, ''), duration: l.duration || null,
     };
-    if (l.id) await db(`lessons?id=eq.${q(l.id)}`, { method: 'PATCH', prefer: 'return=minimal', body });
-    else await db('lessons', { method: 'POST', prefer: 'return=minimal', body });
-    return { ok: true };
+    let oldKey = null;
+    if (l.id) {
+      const [prev] = await db(`lessons?select=video_key&id=eq.${q(l.id)}`);
+      oldKey = prev && prev.video_key;
+      await db(`lessons?id=eq.${q(l.id)}`, { method: 'PATCH', prefer: 'return=minimal', body });
+    } else await db('lessons', { method: 'POST', prefer: 'return=minimal', body });
+    // Video replaced → remove the old file from storage (if no other lesson still uses it).
+    const deleted_file = oldKey && oldKey !== body.video_key ? await deleteVideoIfUnused(oldKey) : false;
+    return { ok: true, deleted_file };
   },
 
   async delete_lesson({ id }) {
+    const [prev] = await db(`lessons?select=video_key&id=eq.${q(id)}`);
     await db(`lessons?id=eq.${q(id)}`, { method: 'DELETE', prefer: 'return=minimal' });
-    return { ok: true };
+    const deleted_file = prev ? await deleteVideoIfUnused(prev.video_key) : false;
+    return { ok: true, deleted_file };
   },
 
   async grant({ email, course_id }, admin) {
