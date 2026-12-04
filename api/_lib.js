@@ -3,7 +3,8 @@
 // No npm dependencies: Supabase REST, Razorpay REST and Oracle S3 signing via fetch + crypto.
 const crypto = require('crypto');
 
-const env = (k, d) => (process.env[k] != null && process.env[k] !== '' ? process.env[k] : d);
+// Trimmed: values pasted into Vercel can carry a stray newline (broke the webhook signature once).
+const env = (k, d) => { const v = process.env[k] == null ? '' : String(process.env[k]).trim(); return v !== '' ? v : d; };
 
 function json(res, status, body) {
   res.statusCode = status;
