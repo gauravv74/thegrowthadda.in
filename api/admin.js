@@ -1,7 +1,12 @@
 // POST /api/admin { action, ... } — only for emails listed in ADMIN_EMAILS.
-const { json, handler, readJson, httpError, getUser, db, q, isAdmin, grant } = require('./_lib');
+const { json, handler, readJson, httpError, getUser, db, q, isAdmin, grant, ociObjectUrl } = require('./_lib');
 
 const SLUG = /^[a-z0-9][a-z0-9-]{1,48}$/;
+const PART_SIZE = (Number(process.env.UPLOAD_PART_MB) || 10) * 1024 * 1024; // 10 MB (S3 minimum is 5 MB except the last part)
+// Upload keys always look like "<course-id>/<stamp>-<name>.<ext>" — nothing else can be written.
+function checkKey(key) {
+  if (!/^[a-z0-9][a-z0-9-]{1,48}\/[a-z0-9-]{1,80}\.(mp4|mov|m4v|webm|mkv)$/.test(String(key || ''))) throw httpError(400, 'Bad upload key');
+}
 
 const actions = {
   async list() {
@@ -70,6 +75,58 @@ const actions = {
       method: 'PATCH', prefer: 'return=minimal',
       body: { status: 'paid', course_id, email: (email || o.email || '').toLowerCase(), updated_at: new Date().toISOString() },
     });
+    return { ok: true };
+  },
+
+  // ── Video upload: browser sends 10 MB parts straight to the private Oracle bucket ──
+  async upload_start({ course_id, filename, content_type }) {
+    if (!SLUG.test(course_id || '')) throw httpError(400, 'Pick a course first');
+    const base = String(filename || 'video').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'video';
+    const ext = (String(filename || '').toLowerCase().match(/\.(mp4|mov|m4v|webm|mkv)$/) || [, 'mp4'])[1];
+    const key = `${course_id}/${Date.now().toString(36)}-${base}.${ext}`;
+    const type = /^video\/[\w.+-]+$/.test(content_type || '') ? content_type : 'video/mp4';
+    const r = await fetch(ociObjectUrl(key, { method: 'POST', query: { uploads: '' } }), { method: 'POST', headers: { 'Content-Type': type } });
+    const x = await r.text();
+    const upload_id = (x.match(/<UploadId>([^<]+)</) || [])[1];
+    if (!r.ok || !upload_id) { console.error('[upload] start failed', r.status, x.slice(0, 300)); throw Object.assign(httpError(502, 'Could not start the upload. Please try again.'), { expose: true }); }
+    return { key, upload_id, part_size: PART_SIZE };
+  },
+
+  async upload_urls({ key, upload_id, parts }) {
+    checkKey(key);
+    const nums = (Array.isArray(parts) ? parts : []).map(Number).filter((n) => n >= 1 && n <= 10000).slice(0, 200);
+    const urls = {};
+    for (const n of nums) urls[n] = ociObjectUrl(key, { method: 'PUT', query: { partNumber: String(n), uploadId: String(upload_id) }, expires: 6 * 3600 });
+    return { urls };
+  },
+
+  async upload_complete({ key, upload_id }) {
+    checkKey(key);
+    const parts = [];
+    let marker = '';
+    for (let page = 0; page < 20; page++) {
+      const query = { uploadId: String(upload_id) };
+      if (marker) query['part-number-marker'] = marker;
+      const r = await fetch(ociObjectUrl(key, { query }));
+      const x = await r.text();
+      if (!r.ok) { console.error('[upload] list failed', r.status, x.slice(0, 300)); throw Object.assign(httpError(502, 'Could not finish the upload. Please try again.'), { expose: true }); }
+      for (const m of x.matchAll(/<Part>[\s\S]*?<PartNumber>(\d+)<\/PartNumber>[\s\S]*?<ETag>([^<]+)<\/ETag>[\s\S]*?<\/Part>/g)) parts.push([Number(m[1]), m[2]]);
+      if (!/<IsTruncated>true<\/IsTruncated>/.test(x)) break;
+      marker = (x.match(/<NextPartNumberMarker>(\d+)</) || [])[1] || '';
+      if (!marker) break;
+    }
+    if (!parts.length) throw Object.assign(httpError(400, 'No video data was uploaded.'), { expose: true });
+    parts.sort((a, b) => a[0] - b[0]);
+    const xml = '<CompleteMultipartUpload>' + parts.map(([n, e]) => `<Part><PartNumber>${n}</PartNumber><ETag>${e}</ETag></Part>`).join('') + '</CompleteMultipartUpload>';
+    const r = await fetch(ociObjectUrl(key, { method: 'POST', query: { uploadId: String(upload_id) } }), { method: 'POST', body: xml, headers: { 'Content-Type': 'application/xml' } });
+    const x = await r.text();
+    if (!r.ok || /<Error>/.test(x)) { console.error('[upload] complete failed', r.status, x.slice(0, 300)); throw Object.assign(httpError(502, 'Could not finish the upload. Please try again.'), { expose: true }); }
+    return { ok: true, key, parts: parts.length };
+  },
+
+  async upload_abort({ key, upload_id }) {
+    checkKey(key);
+    await fetch(ociObjectUrl(key, { method: 'DELETE', query: { uploadId: String(upload_id) } }), { method: 'DELETE' }).catch(() => {});
     return { ok: true };
   },
 

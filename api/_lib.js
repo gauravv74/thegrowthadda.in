@@ -161,7 +161,7 @@ const hmac = (k, s) => crypto.createHmac('sha256', k).update(s).digest();
 const rfc3986 = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
 
 // AWS SigV4 query-string signing. Exported for the unit test against AWS's published example.
-function presignV4({ host, path, region, accessKey, secretKey, expires, now = new Date(), protocol = 'https' }) {
+function presignV4({ host, path, region, accessKey, secretKey, expires, now = new Date(), protocol = 'https', method = 'GET', query = {} }) {
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
   const date = amzDate.slice(0, 8);
   const scope = `${date}/${region}/s3/aws4_request`;
@@ -171,14 +171,23 @@ function presignV4({ host, path, region, accessKey, secretKey, expires, now = ne
     'X-Amz-Date': amzDate,
     'X-Amz-Expires': String(expires),
     'X-Amz-SignedHeaders': 'host',
+    ...query,
   };
   const qs = Object.keys(params).sort().map((k) => `${rfc3986(k)}=${rfc3986(params[k])}`).join('&');
-  const canonical = ['GET', path, qs, `host:${host}`, '', 'host', 'UNSIGNED-PAYLOAD'].join('\n');
+  const canonical = [method, path, qs, `host:${host}`, '', 'host', 'UNSIGNED-PAYLOAD'].join('\n');
   const sts = ['AWS4-HMAC-SHA256', amzDate, scope, sha256hex(canonical)].join('\n');
   let k = hmac('AWS4' + secretKey, date);
   k = hmac(k, region); k = hmac(k, 's3'); k = hmac(k, 'aws4_request');
   const sig = crypto.createHmac('sha256', k).update(sts).digest('hex');
   return `${protocol}://${host}${path}?${qs}&X-Amz-Signature=${sig}`;
+}
+
+// Presigned URL for any S3 call on one object in the course bucket (uploads use PUT/POST/DELETE).
+function ociObjectUrl(objectKey, { method = 'GET', query = {}, expires = 3600 } = {}) {
+  need('OCI_S3_ENDPOINT', 'OCI_REGION', 'OCI_BUCKET', 'OCI_ACCESS_KEY', 'OCI_SECRET_KEY');
+  const host = new URL(env('OCI_S3_ENDPOINT')).host;
+  const path = '/' + rfc3986(env('OCI_BUCKET')) + '/' + objectKey.split('/').map(rfc3986).join('/');
+  return presignV4({ host, path, region: env('OCI_REGION'), accessKey: env('OCI_ACCESS_KEY'), secretKey: env('OCI_SECRET_KEY'), expires, method, query });
 }
 
 function signedVideoUrl(objectKey) {
@@ -196,5 +205,5 @@ module.exports = {
   env, json, readRaw, readJson, httpError, handler, need,
   getUser, db, q, isAdmin, isEnrolled, grant,
   razorpay, hmacHex, safeEqual,
-  presignV4, signedVideoUrl,
+  presignV4, signedVideoUrl, ociObjectUrl,
 };

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -77,7 +77,8 @@
       views._lessonCourse = cid;
       var list = D.lessons.filter(function (l) { return l.course_id === cid; });
       return '<div class="panel"><label class="field" style="margin:0"><span>Course</span><select id="lessonCourse">' + courseOptions(cid) + '</select></label></div>' +
-        '<div class="panel" style="font-size:.85rem;color:var(--muted)"><b>Video key</b> = file name in the Oracle bucket, e.g. <code>gem-recorded/01-intro.mp4</code>. Any https video link or YouTube link also works for testing.</div>' +
+        uploadPanel(list) +
+        '<div class="panel" style="font-size:.85rem;color:var(--muted)"><b>Video key</b> = file path in the Oracle bucket (filled in automatically when you upload). A YouTube link or any https video link also works.</div>' +
         list.map(function (l) { return lessonForm(l, cid); }).join('') +
         '<h2 class="p-h2">New lesson</h2>' + lessonForm({ position: list.length + 1 }, cid);
     },
@@ -93,6 +94,111 @@
         }).join('') + '</tbody></table></div>';
     },
   };
+
+  function uploadPanel(list) {
+    var busy = !!UP;
+    return '<form class="panel up-panel" id="uploadForm"><b>⬆️ Upload a video</b>' +
+      '<p class="muted" style="font-size:.85rem;margin:.25rem 0 1rem">MP4 works best. Big files are fine — they upload in small pieces straight to the private video storage. Keep this tab open until it finishes.</p>' +
+      '<div class="grid2"><label class="field"><span>Video file</span><input type="file" name="file" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" required' + (busy ? ' disabled' : '') + '></label>' +
+      '<label class="field"><span>Lesson title</span><input name="title" placeholder="Filled from the file name" ' + (busy ? ' disabled' : '') + '></label>' +
+      '<label class="field"><span>Put this video in</span><select name="target"' + (busy ? ' disabled' : '') + '><option value="">➕ A new lesson</option>' +
+        list.map(function (l) { return '<option value="' + E(l.id) + '">Replace: ' + E(l.position + '. ' + l.title) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="field"><span>Duration (optional)</span><input name="duration" placeholder="Auto"' + (busy ? ' disabled' : '') + '></label></div>' +
+      '<button class="btn"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Uploading…' : 'Upload video') + '</button></form>';
+  }
+
+  // ── Multipart upload: 10 MB parts, 3 at a time, each part retried up to 4 times ──
+  var UP = null; // { file, key, upload_id, cancelled, loaded:{}, total }
+  var box = document.createElement('div'); box.className = 'up-box'; box.hidden = true; document.body.appendChild(box);
+  function showBox(html) { box.hidden = !html; box.innerHTML = html || ''; }
+  function fmtMB(b) { return (b / 1048576).toFixed(b > 1073741824 ? 0 : 1) + ' MB'; }
+  function renderProgress() {
+    if (!UP) return;
+    var done = 0; for (var k in UP.loaded) done += UP.loaded[k];
+    var pct = Math.min(100, Math.floor(done / UP.total * 100));
+    var secs = (Date.now() - UP.t0) / 1000, speed = done / Math.max(secs, 1);
+    var left = speed > 0 ? Math.round((UP.total - done) / speed) : 0;
+    showBox('<b>Uploading ' + E(UP.file.name) + '</b><div class="up-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="up-meta">' + pct + '% · ' + fmtMB(done) + ' of ' + fmtMB(UP.total) + (done > 0 && pct < 100 ? ' · ~' + (left > 90 ? Math.round(left / 60) + ' min' : left + ' s') + ' left' : '') + '</div>' +
+      '<button type="button" class="btn btn-sm btn-ghost" id="upCancel">Cancel</button>');
+  }
+  box.addEventListener('click', function (ev) { if (ev.target.id === 'upCancel' && UP && confirm('Cancel this upload?')) UP.cancelled = true; });
+  window.addEventListener('beforeunload', function (ev) { if (UP) { ev.preventDefault(); ev.returnValue = ''; } });
+
+  function putPart(url, blob, n) {
+    return new Promise(function (resolve, reject) {
+      var x = new XMLHttpRequest(); UP.xhrs[n] = x;
+      x.open('PUT', url);
+      x.upload.onprogress = function (e) { UP.loaded[n] = e.loaded; renderProgress(); };
+      x.onload = function () { delete UP.xhrs[n]; x.status >= 200 && x.status < 300 ? resolve() : reject(new Error('Part ' + n + ' failed (' + x.status + ')')); };
+      x.onerror = function () { delete UP.xhrs[n]; reject(new Error('Network error on part ' + n)); };
+      x.send(blob);
+    });
+  }
+  function uploadFile(file, courseId) {
+    var api = function (b) { return TGA.api('/api/admin', { body: b }); };
+    UP = { file: file, total: file.size, loaded: {}, xhrs: {}, t0: Date.now(), cancelled: false };
+    renderProgress();
+    return api({ action: 'upload_start', course_id: courseId, filename: file.name, content_type: file.type }).then(function (s) {
+      UP.key = s.key; UP.upload_id = s.upload_id;
+      var size = s.part_size, count = Math.max(1, Math.ceil(file.size / size)), urls = {}, next = 1;
+      function urlFor(n) {
+        if (urls[n]) return Promise.resolve(urls[n]);
+        var want = []; for (var i = n; i < n + 100 && i <= count; i++) want.push(i);
+        return api({ action: 'upload_urls', key: s.key, upload_id: s.upload_id, parts: want }).then(function (r) { for (var k in r.urls) urls[k] = r.urls[k]; return urls[n]; });
+      }
+      function doPart(n, tries) {
+        if (UP.cancelled) return Promise.reject(new Error('cancelled'));
+        var blob = file.slice((n - 1) * size, Math.min(n * size, file.size));
+        return urlFor(n).then(function (u) { return putPart(u, blob, n); }).then(function () { UP.loaded[n] = blob.size; renderProgress(); }, function (e) {
+          UP.loaded[n] = 0;
+          if (UP.cancelled || tries >= 4) throw e;
+          return new Promise(function (r) { setTimeout(r, 1500 * tries); }).then(function () { return doPart(n, tries + 1); });
+        });
+      }
+      function worker() { if (next > count) return Promise.resolve(); var n = next++; return doPart(n, 1).then(worker); }
+      return Promise.all([worker(), worker(), worker()]).then(function () {
+        showBox('<b>Finishing upload…</b><div class="up-bar"><i style="width:100%"></i></div>');
+        return api({ action: 'upload_complete', key: s.key, upload_id: s.upload_id });
+      }).then(function () { return s.key; });
+    }).catch(function (e) {
+      for (var k in (UP && UP.xhrs) || {}) try { UP.xhrs[k].abort(); } catch (er) {}
+      if (UP && UP.key) api({ action: 'upload_abort', key: UP.key, upload_id: UP.upload_id }).catch(function () {});
+      throw e.message === 'cancelled' ? new Error('Upload cancelled') : e;
+    });
+  }
+  function videoDuration(file) {
+    return new Promise(function (resolve) {
+      var v = document.createElement('video'), u = URL.createObjectURL(file), done = function (d) { URL.revokeObjectURL(u); resolve(d); };
+      v.preload = 'metadata'; v.onloadedmetadata = function () { var s = Math.round(v.duration || 0); done(s ? Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2) : ''); };
+      v.onerror = function () { done(''); }; setTimeout(function () { done(''); }, 8000); v.src = u;
+    });
+  }
+  function startUpload(f) {
+    var file = f.elements.file.files[0]; if (!file) return;
+    var cid = views._lessonCourse, target = val(f, 'target');
+    var list = D.lessons.filter(function (l) { return l.course_id === cid; });
+    var existing = list.filter(function (l) { return l.id === target; })[0];
+    var name = val(f, 'title').trim() || file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+    var durTyped = val(f, 'duration').trim();
+    var durP = durTyped ? Promise.resolve(durTyped) : videoDuration(file);
+    uploadFile(file, cid).then(function (key) {
+      return durP.then(function (dur) {
+        var lesson = existing
+          ? { id: existing.id, course_id: cid, title: val(f, 'title').trim() || existing.title, video_key: key, position: existing.position, duration: dur || existing.duration }
+          : { id: null, course_id: cid, title: name, video_key: key, position: list.length + 1, duration: dur };
+        return TGA.api('/api/admin', { body: { action: 'save_lesson', lesson: lesson } });
+      });
+    }).then(function () {
+      UP = null; showBox('<b>✅ Uploaded: ' + E(file.name) + '</b><div class="up-meta">Lesson saved. Students who bought the course can watch it now.</div>');
+      setTimeout(function () { if (!UP) showBox(''); }, 6000);
+      return load();
+    }, function (e) {
+      UP = null; showBox('<b>❌ ' + E(e.message) + '</b><div class="up-meta">Nothing was saved. You can try again.</div><button type="button" class="btn btn-sm btn-ghost" onclick="this.parentNode.hidden=true">Close</button>');
+      draw();
+    });
+    draw();
+  }
 
   function courseForm(c) {
     return '<form class="panel" data-course>' +
@@ -130,6 +236,7 @@
   view.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var f = ev.target;
+    if (f.id === 'uploadForm') { if (!UP) startUpload(f); return; }
     if (f.id === 'grantForm') return act({ action: 'grant', email: val(f, 'email'), course_id: val(f, 'course_id') }, 'Access given ✓');
     if (f.hasAttribute('data-course')) {
       return act({ action: 'save_course', course: { id: val(f, 'id').trim(), title: val(f, 'title'), price_rupees: val(f, 'price_rupees'), sort: val(f, 'sort'), description: val(f, 'description'), thumbnail: val(f, 'thumbnail').trim(), published: val(f, 'published') } }, 'Course saved ✓');
@@ -152,6 +259,7 @@
     }
   });
   view.addEventListener('change', function (ev) {
+    if (ev.target.name === 'file' && ev.target.files[0]) { var tf = ev.target.form.elements.title; if (!tf.value) tf.value = ev.target.files[0].name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '); }
     if (ev.target.id === 'lessonCourse') { views._lessonCourse = ev.target.value; draw(); }
   });
   view.addEventListener('input', function (ev) {
