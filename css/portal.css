@@ -78,3 +78,10 @@ table.t th { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em
 #toast.show { transform: translate(-50%, 0); }
 #toast.bad { background: #b91c1c; }
 .loading { color: var(--dim); padding: 2rem 0; text-align: center; }
+
+/* Phones: logo only + compact buttons so My Courses / Admin / Logout fit in one row. */
+@media (max-width: 519px) {
+  .nav .brand > div { display: none; }
+  .p-nav-right { gap: .4rem; }
+  .p-nav-right .btn { padding: .45rem .7rem; font-size: .8rem; }
+}

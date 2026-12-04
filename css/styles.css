@@ -3750,3 +3750,10 @@ select:hover { border-color: var(--navy); }
   border-color: var(--gold);
   background: rgba(255,255,255,0.08);
 }
+
+/* Mobile: stats grid must shrink to the screen (long labels pushed it sideways). */
+@media (max-width: 767px) {
+  .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .stat-item { padding: .75rem .25rem; min-width: 0; }
+  .stat-label { overflow-wrap: anywhere; }
+}

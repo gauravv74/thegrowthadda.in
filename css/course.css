@@ -284,3 +284,11 @@ footer a:hover { color: var(--gold-ink); }
   .media-steps { position: static; display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+/* Header actions (Login + CTA) */
+.nav-actions { display: flex; gap: .5rem; align-items: center; flex-shrink: 0; }
+.nav-login { background: #fff; border: 1px solid var(--line2); }
+@media (max-width: 639px) {
+  .nav-actions .nav-cta { display: none; }   /* top bar already has the same CTA */
+  .nav-login { padding: .5rem .9rem; }
+}
