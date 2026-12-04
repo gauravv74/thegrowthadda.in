@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/course.css">
+  <link rel="stylesheet" href="css/portal.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/portal.js"></script>
+  <title>Course | The Growth Adda</title>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in" style="max-width:1120px">
+      <a class="brand" href="index.html">
+        <img src="assets/favicon.svg" alt="">
+        <div>The Growth Adda<small>GeM Learning in Hindi</small></div>
+      </a>
+      <div class="p-nav-right" id="navRight"></div>
+    </div>
+  </header>
+
+  <div class="p-wrap">
+    <div class="crumb"><a href="/my-courses.html">My Courses</a> <span>/</span> <span id="crumbTitle">…</span></div>
+    <div id="app" class="loading">Loading…</div>
+  </div>
+
+<script>
+(function () {
+  var courseId = new URLSearchParams(location.search).get('c') || '';
+  var app = document.getElementById('app');
+  var email = '', lessons = [], current = null, wmTimer = null;
+
+  function locked(course) {
+    document.title = course.title + ' | The Growth Adda';
+    app.className = '';
+    app.innerHTML = '<div class="locked"><div class="lock">🔒</div>' +
+      '<h1 class="p-h1">' + TGA.esc(course.title) + '</h1>' +
+      '<p class="p-sub">This course is not in your account (<b>' + TGA.esc(email) + '</b>).</p>' +
+      '<button class="btn btn-lg" id="buyBtn">' + 'Buy for ' + TGA.rupees(course.price_paise) + ' →</button>' +
+      '<p class="muted" style="margin-top:1rem;font-size:.85rem">Already paid? Log in with the same email you used for payment, or WhatsApp us: <a class="linkbtn" href="https://wa.me/918007974088">+91 80079 74088</a></p></div>';
+    document.getElementById('buyBtn').onclick = function () {
+      var b = this; b.disabled = true;
+      TGA.buy(course.id).catch(function (e) { TGA.toast(e.message, true); }).then(function () { b.disabled = false; });
+    };
+  }
+
+  function youtubeId(u) {
+    var m = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(u);
+    return m && m[1];
+  }
+
+  function play(lesson, retried) {
+    current = lesson;
+    [].forEach.call(document.querySelectorAll('.lessons button'), function (b) { b.classList.toggle('on', b.getAttribute('data-id') === lesson.id); });
+    document.getElementById('lessonTitle').textContent = lesson.title;
+    var player = document.getElementById('player');
+    player.innerHTML = '<span>Loading video…</span>';
+    TGA.api('/api/video?lesson=' + encodeURIComponent(lesson.id)).then(function (v) {
+      if (current !== lesson) return;
+      var yt = youtubeId(v.url);
+      player.innerHTML = yt
+        ? '<iframe src="https://www.youtube-nocookie.com/embed/' + yt + '?rel=0&modestbranding=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>'
+        : '<video controls playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture oncontextmenu="return false"></video>';
+      if (!yt) {
+        var vid = player.querySelector('video');
+        vid.src = v.url;
+        // Signed link expired (tab left open for hours) → fetch a fresh one once, keep position.
+        vid.onerror = function () {
+          if (retried) { player.innerHTML = '<span>Video won&#39;t play. Please refresh the page.</span>'; return; }
+          var t = vid.currentTime; play(lesson, true);
+          setTimeout(function () { var nv = player.querySelector('video'); if (nv) nv.currentTime = t; }, 800);
+        };
+      }
+      var wm = document.createElement('div'); wm.className = 'wm'; wm.textContent = email; player.appendChild(wm);
+      clearInterval(wmTimer);
+      wmTimer = setInterval(function () { wm.style.top = (5 + Math.random() * 80) + '%'; wm.style.left = (3 + Math.random() * 60) + '%'; }, 7000);
+    }).catch(function (e) { player.innerHTML = '<span>' + TGA.esc(e.message) + '</span>'; });
+  }
+
+  function render(course) {
+    document.title = course.title + ' | The Growth Adda';
+    app.className = '';
+    var welcome = /[?&]welcome=1/.test(location.search)
+      ? '<div class="panel" style="background:#f0fdf4;border-color:#bbf7d0"><b>🎉 Payment successful!</b> The course is now in your account. Log in anytime with <b>' + TGA.esc(email) + '</b> to watch it.</div>' : '';
+    app.innerHTML = welcome +
+      '<h1 class="p-h1">' + TGA.esc(course.title) + '</h1><p class="p-sub" id="lessonTitle"></p>' +
+      '<div class="learn"><div><div class="player" id="player"></div></div>' +
+      '<div class="lessons"><h3>Lessons (' + lessons.length + ')</h3>' +
+      (lessons.length ? lessons.map(function (l, i) {
+        return '<button data-id="' + l.id + '"><em>' + (i + 1) + '</em><span>' + TGA.esc(l.title) + '</span>' + (l.duration ? '<small>' + TGA.esc(l.duration) + '</small>' : '') + '</button>';
+      }).join('') : '<p class="muted" style="padding:1rem">Lessons coming soon.</p>') + '</div></div>';
+    app.querySelector('.lessons').onclick = function (ev) {
+      var b = ev.target.closest('button[data-id]'); if (!b) return;
+      var l = lessons.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0];
+      if (l) { play(l); if (window.innerWidth < 960) window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    };
+    if (lessons.length) play(lessons[0]);
+    else document.getElementById('player').innerHTML = '<span>Videos coming soon.</span>';
+  }
+
+  TGA.requireLogin().then(function (s) {
+    email = s.user.email;
+    TGA.nav(email, false);
+    return Promise.all([TGA.ready(), TGA.api('/api/me').catch(function () { return {}; })]);
+  }).then(function (r) {
+    var sb = r[0].sb, me = r[1];
+    TGA.nav(email, me.admin);
+    return Promise.all([
+      sb.from('courses').select('id,title,description,price_paise').eq('id', courseId).maybeSingle(),
+      sb.from('enrollments').select('course_id').eq('course_id', courseId),
+      sb.from('lessons').select('id,title,position,duration').eq('course_id', courseId).order('position'),
+      me.admin ? TGA.api('/api/admin', { body: { action: 'list' } }) : null,
+    ]);
+  }).then(function (r) {
+    var admin = r[3];
+    var course = r[0].data || (admin && admin.courses.filter(function (c) { return c.id === courseId; })[0]);
+    if (!course) { app.className = 'empty'; app.innerHTML = 'Course not found. <a class="linkbtn" href="/my-courses.html">My Courses</a>'; return; }
+    document.getElementById('crumbTitle').textContent = course.title;
+    var enrolled = r[1].data && r[1].data.length > 0;
+    if (!enrolled && !admin) return locked(course);
+    lessons = enrolled ? (r[2].data || []) : admin.lessons.filter(function (l) { return l.course_id === courseId; });
+    render(course);
+  }).catch(function (e) { app.className = 'empty'; app.textContent = e.message; });
+})();
+</script>
+</body>
+</html>

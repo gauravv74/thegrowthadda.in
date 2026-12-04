@@ -46,12 +46,12 @@ window.SITE_CONFIG = {
         id: "recorded",
         name: "Recorded Sessions",
         price: "₹1,999",
-        tagline: "Recorded sessions के रूप में GeM course.",
+        tagline: "GeM course as recorded sessions.",
         // Dedicated page for this course (used by the "Enroll" button on cards).
         page: "recorded.html",
         points: [
-          "Course recorded sessions के रूप में",
-          "Access और support की details payment से पहले WhatsApp पर confirm करें",
+          "The course as recorded sessions",
+          "Confirm access and support details on WhatsApp before paying",
         ],
         razorpay: { buttonId: "pl_U2wIMHH0D1kU4v", link: null },
       },
@@ -59,14 +59,14 @@ window.SITE_CONFIG = {
         id: "live",
         name: "Live Classes",
         price: "₹2,999",
-        tagline: "Live classes में GeM course.",
+        tagline: "GeM course in live classes.",
         // Dedicated page for this course (used by the "Enroll" button on cards).
         page: "live.html",
         badge: "Live",
         featured: true,
         points: [
-          "Course live classes के रूप में",
-          "Batch की start date और timing payment से पहले WhatsApp पर confirm करें",
+          "The course as live classes",
+          "Confirm the batch start date and timing on WhatsApp before paying",
         ],
         razorpay: { buttonId: "pl_U3XsgZz2mwGJlJ", link: null },
       },
@@ -92,52 +92,52 @@ window.SITE_CONFIG = {
     {
       title: "GeM basics and buyer–seller roles",
       summary:
-        "GeM क्या है, buyer और seller की भूमिका क्या होती है, और एक साधारण खरीद कैसे आगे बढ़ती है।",
+        "What GeM is, the roles of buyer and seller, and how a simple purchase moves forward.",
     },
     {
       title: "Seller registration and document preparation",
       summary:
-        "Registration के लिए आमतौर पर कौन से documents लगते हैं, और उन्हें जमा करने से पहले कैसे जाँचें।",
+        "Which documents are usually needed for registration, and how to check them before submitting.",
     },
     {
       title: "OEM versus reseller roles and authorisation requirements",
       summary:
-        "Manufacturer/OEM और reseller में फ़र्क, और authorisation किस तरह की bids में माँगी जा सकती है।",
+        "The difference between a manufacturer/OEM and a reseller, and in which bids authorisation may be asked for.",
     },
     {
       title: "Product categories, specifications and catalogue basics",
       summary:
-        "Category चुनना, specification पढ़ना, और catalogue listing की basic बातें।",
+        "Choosing a category, reading specifications, and catalogue listing basics.",
     },
     {
       title: "Finding relevant tenders",
       summary:
-        "अपने product या service से जुड़ी bids कैसे ढूँढें, और जो match न करें उन्हें कैसे छोड़ें।",
+        "How to find bids related to your product or service, and how to skip the ones that don’t match.",
     },
     {
       title: "Reading eligibility, turnover, experience and EMD requirements",
       summary:
-        "Bid document में eligibility, turnover, experience और EMD की शर्तें कैसे पढ़ें।",
+        "How to read eligibility, turnover, experience and EMD conditions in a bid document.",
     },
     {
       title: "Understanding pre-bid meetings and preparing questions",
       summary:
-        "Pre-bid meeting का मतलब, venue या online instructions कैसे पढ़ें, और उपयोगी questions कैसे तैयार करें।",
+        "What a pre-bid meeting is, how to read venue or online instructions, and how to prepare useful questions.",
     },
     {
       title: "Pricing, costing, GST considerations and delivery planning",
       summary:
-        "Cost, GST और delivery time को साथ रखकर bid price के बारे में कैसे सोचें।",
+        "How to think about bid price with cost, GST and delivery time together.",
     },
     {
       title: "Preparing and submitting bid documents",
       summary:
-        "माँगे गए papers इकट्ठा करना, format जाँचना, और submission से पहले एक review checklist।",
+        "Collecting the requested papers, checking formats, and a review checklist before submission.",
     },
     {
       title: "Order fulfilment, invoicing, payment tracking and common mistakes",
       summary:
-        "Order के बाद delivery, invoice और payment tracking की practical समझ, और आम गलतियाँ।",
+        "A practical understanding of delivery, invoicing and payment tracking after an order, and common mistakes.",
     },
   ],
 

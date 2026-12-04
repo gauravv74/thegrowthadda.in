@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/course.css">
+  <link rel="stylesheet" href="css/portal.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/portal.js"></script>
+  <title>Admin | The Growth Adda</title>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in" style="max-width:1120px">
+      <a class="brand" href="index.html">
+        <img src="assets/favicon.svg" alt="">
+        <div>The Growth Adda<small>Course Admin</small></div>
+      </a>
+      <div class="p-nav-right" id="navRight"></div>
+    </div>
+  </header>
+
+  <div class="p-wrap">
+    <h1 class="p-h1">Course Admin</h1>
+    <p class="p-sub">Manage courses, lessons and student access.</p>
+    <div class="tabs" id="tabs">
+      <button data-tab="access" class="on">Students / Access</button>
+      <button data-tab="courses">Courses</button>
+      <button data-tab="lessons">Lessons</button>
+      <button data-tab="payments">Unmatched payments <span class="pill" id="unCount">0</span></button>
+    </div>
+    <div id="view" class="loading">Loading…</div>
+  </div>
+
+<script>
+(function () {
+  var D = null, tab = 'access', view = document.getElementById('view');
+  var E = TGA.esc;
+
+  function act(body, okMsg) {
+    return TGA.api('/api/admin', { body: body }).then(function () { if (okMsg) TGA.toast(okMsg); return load(); })
+      .catch(function (e) { TGA.toast(e.message, true); });
+  }
+  function load() {
+    return TGA.api('/api/admin', { body: { action: 'list' } }).then(function (d) { D = d; draw(); });
+  }
+  function courseOptions(sel) {
+    return D.courses.map(function (c) { return '<option value="' + E(c.id) + '"' + (c.id === sel ? ' selected' : '') + '>' + E(c.title) + (c.published ? '' : ' (hidden)') + '</option>'; }).join('');
+  }
+  function title(id) { var c = D.courses.filter(function (x) { return x.id === id; })[0]; return c ? c.title : id; }
+  function val(form, n) { var el = form.elements[n]; return el.type === 'checkbox' ? el.checked : el.value; }
+
+  var views = {
+    access: function () {
+      return '<form class="panel" id="grantForm"><b>Give access manually</b><p class="muted" style="font-size:.85rem;margin:.25rem 0 1rem">The student logs in with this email and sees the course (works even if they haven&#39;t logged in yet).</p>' +
+        '<div class="grid2"><label class="field"><span>Student email</span><input name="email" type="email" required></label>' +
+        '<label class="field"><span>Course</span><select name="course_id">' + courseOptions() + '</select></label></div>' +
+        '<button class="btn">Give access</button></form>' +
+        '<div class="panel"><b>Students (' + D.enrollments.length + ')</b> <input id="filter" placeholder="Search email…" style="float:right;padding:.35rem .6rem;border:1px solid var(--line2);border-radius:8px">' +
+        '<div class="tscroll" style="margin-top:1rem"><table class="t"><thead><tr><th>Email</th><th>Course</th><th>Source</th><th>Date</th><th></th></tr></thead><tbody id="rows">' +
+        D.enrollments.map(function (e) {
+          return '<tr data-email="' + E(e.email) + '"><td>' + E(e.email) + '</td><td>' + E(title(e.course_id)) + '</td><td><span class="pill">' + E(e.source) + '</span>' +
+            (e.payment_id ? ' <span class="muted">' + E(e.payment_id) + '</span>' : '') + '</td><td class="muted">' + new Date(e.created_at).toLocaleDateString('en-IN') + '</td>' +
+            '<td><button class="btn btn-sm btn-danger" data-revoke="' + E(e.email) + '|' + E(e.course_id) + '">Remove</button></td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    },
+    courses: function () {
+      return D.courses.map(courseForm).join('') + '<h2 class="p-h2">New course</h2>' + courseForm({ published: false, sort: D.courses.length + 1 });
+    },
+    lessons: function () {
+      var cid = views._lessonCourse || (D.courses[0] && D.courses[0].id);
+      views._lessonCourse = cid;
+      var list = D.lessons.filter(function (l) { return l.course_id === cid; });
+      return '<div class="panel"><label class="field" style="margin:0"><span>Course</span><select id="lessonCourse">' + courseOptions(cid) + '</select></label></div>' +
+        '<div class="panel" style="font-size:.85rem;color:var(--muted)"><b>Video key</b> = file name in the Oracle bucket, e.g. <code>gem-recorded/01-intro.mp4</code>. Any https video link or YouTube link also works for testing.</div>' +
+        list.map(function (l) { return lessonForm(l, cid); }).join('') +
+        '<h2 class="p-h2">New lesson</h2>' + lessonForm({ position: list.length + 1 }, cid);
+    },
+    payments: function () {
+      if (!D.unmatched.length) return '<div class="empty">No unmatched payments. 👍<br><small>Payments from the old Razorpay Payment Buttons that couldn&#39;t be matched to a course automatically will show up here.</small></div>';
+      return '<div class="panel tscroll"><table class="t"><thead><tr><th>Payment</th><th>Amount</th><th>Email</th><th>Course</th><th></th></tr></thead><tbody>' +
+        D.unmatched.map(function (o) {
+          return '<tr><td>' + E(o.id) + '<br><span class="muted">' + new Date(o.created_at).toLocaleString('en-IN') + (o.raw && o.raw.contact ? ' · ' + E(o.raw.contact) : '') + '</span></td>' +
+            '<td>' + TGA.rupees(o.amount_paise || 0) + '</td>' +
+            '<td><input data-em="' + E(o.id) + '" value="' + E(o.email || '') + '" style="padding:.35rem;border:1px solid var(--line2);border-radius:6px;width:200px"></td>' +
+            '<td><select data-co="' + E(o.id) + '">' + courseOptions() + '</select></td>' +
+            '<td><button class="btn btn-sm" data-resolve="' + E(o.id) + '">Give access</button> <button class="btn btn-sm btn-ghost" data-dismiss="' + E(o.id) + '">Ignore</button></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    },
+  };
+
+  function courseForm(c) {
+    return '<form class="panel" data-course>' +
+      '<div class="grid2"><label class="field"><span>Course ID (shown in the URL)</span><input name="id" value="' + E(c.id || '') + '"' + (c.id ? ' readonly' : '') + ' placeholder="gem-recorded" required></label>' +
+      '<label class="field"><span>Title</span><input name="title" value="' + E(c.title || '') + '" required></label>' +
+      '<label class="field"><span>Price (₹)</span><input name="price_rupees" type="number" min="1" step="1" value="' + (c.price_paise ? c.price_paise / 100 : '') + '" required></label>' +
+      '<label class="field"><span>Order (smaller = first)</span><input name="sort" type="number" value="' + E(c.sort || 0) + '"></label></div>' +
+      '<label class="field"><span>Description</span><textarea name="description" rows="2">' + E(c.description || '') + '</textarea></label>' +
+      '<label class="field"><span>Thumbnail image URL (optional)</span><input name="thumbnail" value="' + E(c.thumbnail || '') + '"></label>' +
+      '<label class="check"><input type="checkbox" name="published"' + (c.published ? ' checked' : '') + '> Published (visible to students and available to buy)</label>' +
+      '<button class="btn">' + (c.id ? 'Save' : 'Create course') + '</button>' +
+      (c.id ? ' <a class="btn btn-ghost" href="/learn.html?c=' + encodeURIComponent(c.id) + '">Preview</a>' : '') + '</form>';
+  }
+  function lessonForm(l, cid) {
+    return '<form class="panel" data-lesson="' + E(l.id || '') + '"><input type="hidden" name="course_id" value="' + E(cid) + '">' +
+      '<div class="grid2"><label class="field"><span>Title</span><input name="title" value="' + E(l.title || '') + '" required></label>' +
+      '<label class="field"><span>Video key / link</span><input name="video_key" value="' + E(l.video_key || '') + '" placeholder="gem-recorded/01-intro.mp4"></label>' +
+      '<label class="field"><span>Order</span><input name="position" type="number" value="' + E(l.position || 0) + '"></label>' +
+      '<label class="field"><span>Duration (optional)</span><input name="duration" value="' + E(l.duration || '') + '" placeholder="12:30"></label></div>' +
+      '<button class="btn">' + (l.id ? 'Save' : 'Add lesson') + '</button>' +
+      (l.id ? ' <button type="button" class="btn btn-danger" data-del="' + E(l.id) + '">Delete</button>' : '') + '</form>';
+  }
+
+  function draw() {
+    document.getElementById('unCount').textContent = D.unmatched.length;
+    [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
+    view.className = '';
+    view.innerHTML = views[tab]();
+  }
+
+  document.getElementById('tabs').onclick = function (ev) {
+    var b = ev.target.closest('button[data-tab]'); if (!b) return; tab = b.getAttribute('data-tab'); draw();
+  };
+
+  view.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = ev.target;
+    if (f.id === 'grantForm') return act({ action: 'grant', email: val(f, 'email'), course_id: val(f, 'course_id') }, 'Access given ✓');
+    if (f.hasAttribute('data-course')) {
+      return act({ action: 'save_course', course: { id: val(f, 'id').trim(), title: val(f, 'title'), price_rupees: val(f, 'price_rupees'), sort: val(f, 'sort'), description: val(f, 'description'), thumbnail: val(f, 'thumbnail').trim(), published: val(f, 'published') } }, 'Course saved ✓');
+    }
+    if (f.hasAttribute('data-lesson')) {
+      return act({ action: 'save_lesson', lesson: { id: f.getAttribute('data-lesson') || null, course_id: val(f, 'course_id'), title: val(f, 'title'), video_key: val(f, 'video_key'), position: val(f, 'position'), duration: val(f, 'duration') } }, 'Lesson saved ✓');
+    }
+  });
+  view.addEventListener('click', function (ev) {
+    var t = ev.target, v;
+    if ((v = t.getAttribute('data-revoke'))) {
+      var p = v.split('|');
+      if (confirm('Remove "' + title(p[1]) + '" access for ' + p[0] + '?')) act({ action: 'revoke', email: p[0], course_id: p[1] }, 'Access removed');
+    } else if ((v = t.getAttribute('data-del'))) {
+      if (confirm('Delete this lesson?')) act({ action: 'delete_lesson', id: v }, 'Lesson deleted');
+    } else if ((v = t.getAttribute('data-resolve'))) {
+      act({ action: 'resolve_payment', id: v, email: view.querySelector('[data-em="' + v + '"]').value, course_id: view.querySelector('[data-co="' + v + '"]').value }, 'Access given ✓');
+    } else if ((v = t.getAttribute('data-dismiss'))) {
+      act({ action: 'dismiss_payment', id: v }, 'Ignored');
+    }
+  });
+  view.addEventListener('change', function (ev) {
+    if (ev.target.id === 'lessonCourse') { views._lessonCourse = ev.target.value; draw(); }
+  });
+  view.addEventListener('input', function (ev) {
+    if (ev.target.id !== 'filter') return;
+    var s = ev.target.value.toLowerCase();
+    [].forEach.call(document.querySelectorAll('#rows tr'), function (tr) { tr.hidden = tr.getAttribute('data-email').indexOf(s) < 0; });
+  });
+
+  TGA.requireLogin().then(function (s) {
+    TGA.nav(s.user.email, true);
+    return TGA.api('/api/me');
+  }).then(function (me) {
+    if (!me.admin) { view.className = 'empty'; view.innerHTML = 'This page is for admins only (' + E(me.email) + ').'; return; }
+    return load();
+  }).catch(function (e) { view.className = 'empty'; view.textContent = e.message; });
+})();
+</script>
+</body>
+</html>

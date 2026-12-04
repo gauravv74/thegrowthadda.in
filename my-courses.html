@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/course.css">
+  <link rel="stylesheet" href="css/portal.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/portal.js"></script>
+  <title>My Courses | The Growth Adda</title>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in" style="max-width:1120px">
+      <a class="brand" href="index.html">
+        <img src="assets/favicon.svg" alt="">
+        <div>The Growth Adda<small>GeM Learning in Hindi</small></div>
+      </a>
+      <div class="p-nav-right" id="navRight"></div>
+    </div>
+  </header>
+
+  <div class="p-wrap">
+    <h1 class="p-h1">My Courses</h1>
+    <p class="p-sub">Watch the courses you've bought.</p>
+    <div id="mine" class="loading">Loading…</div>
+
+    <h2 class="p-h2" id="moreTitle" hidden>More courses</h2>
+    <div id="more"></div>
+  </div>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var mine = document.getElementById('mine'), more = document.getElementById('more');
+
+  function card(c, owned) {
+    var thumb = c.thumbnail ? '<img src="' + TGA.esc(c.thumbnail) + '" alt="">' : TGA.esc(c.title);
+    var action = owned
+      ? '<a class="btn" href="/learn.html?c=' + encodeURIComponent(c.id) + '">Start watching →</a>'
+      : '<button class="btn" data-buy="' + TGA.esc(c.id) + '">Buy now</button>';
+    return '<div class="ccard"><div class="thumb">' + thumb + '</div><div class="body">' +
+      '<h3>' + TGA.esc(c.title) + '</h3><p>' + TGA.esc(c.description) + '</p>' +
+      '<div class="row">' + (owned ? '<span class="owned">✓ Purchased</span>' : '<span class="price">' + TGA.rupees(c.price_paise) + '</span>') + action + '</div>' +
+      '</div></div>';
+  }
+
+  function buy(id, btn) {
+    if (btn) btn.disabled = true;
+    TGA.buy(id).catch(function (e) { TGA.toast(e.message, true); }).then(function () { if (btn) btn.disabled = false; });
+  }
+
+  TGA.requireLogin().then(function (s) {
+    TGA.nav(s.user.email, false);
+    TGA.api('/api/me').then(function (me) { TGA.nav(me.email, me.admin); }).catch(function () {});
+    return TGA.ready().then(function (st) {
+      return Promise.all([
+        st.sb.from('enrollments').select('course_id'),
+        st.sb.from('courses').select('id,title,description,price_paise,thumbnail,sort').order('sort'),
+      ]);
+    });
+  }).then(function (r) {
+    if (r[0].error) throw r[0].error;
+    if (r[1].error) throw r[1].error;
+    var owned = {}; r[0].data.forEach(function (e) { owned[e.course_id] = true; });
+    var courses = r[1].data;
+    var mineList = courses.filter(function (c) { return owned[c.id]; });
+    var moreList = courses.filter(function (c) { return !owned[c.id]; });
+
+    mine.className = mineList.length ? 'cgrid' : '';
+    mine.innerHTML = mineList.length ? mineList.map(function (c) { return card(c, true); }).join('')
+      : '<div class="empty">You don&#39;t have any courses yet.<br><small>Paid but can&#39;t see your course? Log in with the same email you used for payment, or WhatsApp us: <a class="linkbtn" href="https://wa.me/918007974088">+91 80079 74088</a></small></div>';
+
+    document.getElementById('moreTitle').hidden = !moreList.length;
+    more.className = 'cgrid';
+    more.innerHTML = moreList.map(function (c) { return card(c, false); }).join('');
+    more.onclick = function (ev) { var b = ev.target.closest('[data-buy]'); if (b) buy(b.getAttribute('data-buy'), b); };
+
+    // /my-courses.html?buy=<course id> (from landing pages) → start checkout right away.
+    var auto = params.get('buy');
+    if (auto && !owned[auto] && moreList.some(function (c) { return c.id === auto; })) buy(auto);
+    else if (auto && owned[auto]) location.replace('/learn.html?c=' + encodeURIComponent(auto));
+  }).catch(function (e) {
+    mine.className = 'empty'; mine.textContent = e.message;
+  });
+})();
+</script>
+</body>
+</html>

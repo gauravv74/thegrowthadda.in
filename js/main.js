@@ -209,13 +209,13 @@
           if (mode === "link" && page) {
             // Card links to the course's own page, where the Pay control lives.
             actions.append(
-              el("a", { class: "btn btn-gold", href: page, text: "Enroll करें →" })
+              el("a", { class: "btn btn-gold", href: page, text: "Enroll kariye →" })
             );
             actions.append(
               el("a", {
                 class: "plan-ask",
                 href: planWhatsapp(cfg, plan),
-                text: "पहले WhatsApp पर पूछें",
+                text: "Pehle WhatsApp par poochiye",
               })
             );
           } else if (validButton) {
@@ -228,10 +228,10 @@
               el("a", {
                 class: "plan-ask",
                 href: planWhatsapp(cfg, plan),
-                text: "पहले WhatsApp पर पूछें",
+                text: "Pehle WhatsApp par poochiye",
               })
             );
-            secureText = "Razorpay के secure checkout पर payment होगा।";
+            secureText = "Payment is through Razorpay’s secure checkout.";
           } else if (link) {
             actions.append(
               el("a", {
@@ -246,19 +246,19 @@
               el("a", {
                 class: "plan-ask",
                 href: planWhatsapp(cfg, plan),
-                text: "पहले WhatsApp पर पूछें",
+                text: "Pehle WhatsApp par poochiye",
               })
             );
-            secureText = "Razorpay के secure checkout पर payment होगा।";
+            secureText = "Payment is through Razorpay’s secure checkout.";
           } else {
             actions.append(
               el("a", {
                 class: "btn btn-gold",
                 href: planWhatsapp(cfg, plan),
-                text: "WhatsApp पर Payment Link पाएँ",
+                text: "WhatsApp par Payment Link paiye",
               })
             );
-            secureText = "Online payment link WhatsApp पर भेजा जाएगा।";
+            secureText = "An online payment link will be sent on WhatsApp.";
           }
 
           var card = el(
@@ -329,7 +329,7 @@
     var root = document.querySelector("[data-curriculum]");
     var note = document.querySelector("[data-curriculum-note]");
     if (note && cfg.curriculumStatus === "confirmed") {
-      note.textContent = "इस batch के course modules।";
+      note.textContent = "Course modules for this batch.";
     }
     if (!root) return;
 
@@ -340,7 +340,7 @@
       root.append(
         el("p", {
           class: "quiet",
-          text: "Syllabus की detailed list enquiry पर share की जाती है।",
+          text: "The detailed syllabus is shared on enquiry.",
         })
       );
       return;
@@ -539,7 +539,7 @@
     var live = el("p", { class: "result-count", "aria-live": "polite" });
     var filterEmpty = el("p", {
       class: "filter-empty",
-      text: "इस filter पर कोई listing नहीं।",
+      text: "No listings for this filter.",
       hidden: true,
     });
     var list = el("div", { class: "bid-list" });
@@ -753,13 +753,13 @@
     var included = course.prebidListIncluded;
     if (included === true) {
       answer.textContent =
-        "इस batch में city-wise pre-bid list course के साथ included है। List में वही records होते हैं जो check किए गए हों। यह सारी GeM bids की complete coverage नहीं है।";
+        "In this batch, the city-wise pre-bid list is included with the course. The list only has records that have been checked. It is not complete coverage of all GeM bids.";
       if (extra) extra.hidden = true;
       return;
     }
     if (included === false) {
       answer.textContent =
-        "City-wise pre-bid list इस course की fee में included नहीं है। Course में pre-bid meetings समझना और questions तैयार करना proposed curriculum का हिस्सा है। List के लिए अलग से request करें।";
+        "The city-wise pre-bid list is not included in this course fee. Understanding pre-bid meetings and preparing questions is part of the proposed curriculum. Request the list separately.";
     }
     if (extra) extra.hidden = false;
   }

@@ -558,6 +558,7 @@ a, button { touch-action: manipulation; }
 }
 
 .lp-hero h1 {
+  color: #fff;
   font-size: 2.75rem;
   line-height: 1.15;
   margin-bottom: 1.5rem;

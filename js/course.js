@@ -2,16 +2,16 @@
 // Curriculum data → accordion
 (function () {
   var M = [
-    ['GeM क्या है', 'Portal overview', [['Portal overview', 'GeM portal कैसे काम करता है'], ['Buyer-seller roles', 'कौन खरीदता है, कौन बेचता है'], ['Basic workflow', 'Order से payment तक का flow']]],
-    ['Seller Registration', 'Step by step setup', [['Documents', 'PAN, bank, GST (अगर लागू हो), Aadhaar-linked mobile'], ['Verification', 'Verification के steps'], ['Profile setup', 'Seller profile पूरा करना']]],
-    ['OEM vs Reseller', 'Roles और authorisation', [['Manufacturer की role', 'OEM कब और कैसे'], ['Dealer / Reseller', 'Reseller की role'], ['Authorisation', 'कब और क्यों माँगा जाता है']]],
-    ['Product Listing & Categories', 'Catalogue बनाना', [['सही category', 'Product के लिए सही category चुनना'], ['Specifications', 'Specs सही भरना'], ['Catalogue', 'Listing live करना']]],
-    ['Tenders खोजना', 'Relevant bids', [['Bids ढूंढना', 'अपने काम के tenders'], ['Filters', 'Category, state, value से filter']]],
-    ['Eligibility पढ़ना', 'Tender की शर्तें', [['Turnover', 'Turnover requirement पढ़ना'], ['EMD / ePBG', 'EMD और ePBG समझना'], ['Experience', 'Past experience की शर्तें']]],
-    ['Pre-Bid Meetings', 'Meeting की तैयारी', [['Meeting का मतलब', 'Pre-bid meeting क्यों होती है'], ['Questions तैयार करना', 'Buyer से सही सवाल पूछना']]],
-    ['Pricing Strategy', 'सही rate', [['Costing', 'अपनी cost निकालना'], ['GST', 'Price में GST'], ['Competitive rates', 'Rate कैसे तय करें']]],
-    ['Bid Submit करना', 'Submission checklist', [['Documents', 'कौन-से documents लगेंगे'], ['Format', 'सही format में upload'], ['Checklist', 'Submit से पहले final check']]],
-    ['Order Fulfilment', 'Order मिलने के बाद', [['Delivery', 'Delivery process'], ['Invoice', 'Invoice बनाना'], ['Payment tracking', 'Payment track करना']]]
+    ['GeM kya hai', 'Portal overview', [['Portal overview', 'GeM portal kaise kaam karta hai'], ['Buyer-seller roles', 'Kaun khareedta hai, kaun bechta hai'], ['Basic workflow', 'Order se payment tak ka flow']]],
+    ['Seller Registration', 'Step by step setup', [['Documents', 'PAN, bank, GST (agar laagu ho), Aadhaar-linked mobile'], ['Verification', 'Verification ke steps'], ['Profile setup', 'Seller profile poora karna']]],
+    ['OEM vs Reseller', 'Roles aur authorisation', [['Manufacturer ka role', 'OEM kab aur kaise'], ['Dealer / Reseller', 'Reseller ka role'], ['Authorisation', 'Kab aur kyun maanga jata hai']]],
+    ['Product Listing & Categories', 'Catalogue banana', [['Sahi category', 'Product ke liye sahi category chunna'], ['Specifications', 'Specs sahi bharna'], ['Catalogue', 'Listing live karna']]],
+    ['Tenders khojna', 'Relevant bids', [['Bids dhoondhna', 'Apne kaam ke tenders'], ['Filters', 'Category, state, value se filter']]],
+    ['Eligibility padhna', 'Tender ki sharten', [['Turnover', 'Turnover requirement padhna'], ['EMD / ePBG', 'EMD aur ePBG samajhna'], ['Experience', 'Past experience ki sharten']]],
+    ['Pre-Bid Meetings', 'Meeting ki taiyari', [['Meeting ka matlab', 'Pre-bid meeting kyun hoti hai'], ['Questions taiyar karna', 'Buyer se sahi sawal poochna']]],
+    ['Pricing Strategy', 'Sahi rate', [['Costing', 'Apni cost nikalna'], ['GST', 'Price mein GST'], ['Competitive rates', 'Rate kaise tay karein']]],
+    ['Bid submit karna', 'Submission checklist', [['Documents', 'Kaunse documents lagenge'], ['Format', 'Sahi format mein upload'], ['Checklist', 'Submit se pehle final check']]],
+    ['Order Fulfilment', 'Order milne ke baad', [['Delivery', 'Delivery process'], ['Invoice', 'Invoice banana'], ['Payment tracking', 'Payment track karna']]]
   ];
   var chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
   var html = M.map(function (m, i) {

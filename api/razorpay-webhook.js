@@ -1,0 +1,53 @@
+// POST /api/razorpay-webhook — Razorpay Dashboard > Webhooks, events: payment.captured, order.paid
+// Backup for when the buyer closes the tab before /api/verify-payment runs.
+// Payments the portal did not create (e.g. old Payment Buttons) are saved as "unmatched";
+// admin can grant them with one click in /admin.html.
+const { env, json, handler, readRaw, httpError, db, q, grant, hmacHex, safeEqual } = require('./_lib');
+
+module.exports = handler(['POST'], async (req, res) => {
+  const raw = await readRaw(req);
+  const secret = env('RAZORPAY_WEBHOOK_SECRET');
+  if (!secret) throw httpError(500, 'RAZORPAY_WEBHOOK_SECRET not set');
+  if (!safeEqual(hmacHex(secret, raw), req.headers['x-razorpay-signature'])) throw httpError(400, 'Bad signature');
+
+  const evt = JSON.parse(raw);
+  if (!['payment.captured', 'order.paid'].includes(evt.event)) return json(res, 200, { ignored: evt.event });
+
+  const p = evt.payload && evt.payload.payment && evt.payload.payment.entity;
+  if (!p) return json(res, 200, { ignored: 'no payment' });
+
+  const [order] = p.order_id ? await db(`orders?select=id,email,course_id,amount_paise&id=eq.${q(p.order_id)}`) : [];
+  if (order && order.course_id) {
+    await grant({ email: order.email, course_id: order.course_id, source: 'razorpay', payment_id: p.id, amount_paise: p.amount });
+    await db(`orders?id=eq.${q(order.id)}`, {
+      method: 'PATCH', prefer: 'return=minimal',
+      body: { status: 'paid', payment_id: p.id, updated_at: new Date().toISOString() },
+    });
+    return json(res, 200, { granted: true });
+  }
+
+  // Not our order (e.g. old Payment Button on the landing pages).
+  // If exactly one published course has this price, grant it to the payer's email automatically.
+  const email = (p.email || (p.notes && p.notes.email) || '').toLowerCase();
+  const byPrice = await db(`courses?select=id&published=eq.true&price_paise=eq.${Number(p.amount) || 0}`);
+  if (email && byPrice.length === 1) {
+    await grant({ email, course_id: byPrice[0].id, source: 'razorpay', payment_id: p.id, amount_paise: p.amount, granted_by: 'auto:price-match' });
+    await db('orders?on_conflict=id', {
+      method: 'POST', prefer: 'resolution=ignore-duplicates,return=minimal',
+      body: { id: p.id, email, course_id: byPrice[0].id, amount_paise: p.amount, status: 'paid', payment_id: p.id },
+    });
+    return json(res, 200, { granted: true, matched_by: 'price' });
+  }
+
+  // Otherwise keep it for the admin to match by hand.
+  await db('orders?on_conflict=id', {
+    method: 'POST',
+    prefer: 'resolution=ignore-duplicates,return=minimal',
+    body: {
+      id: p.id, email: (p.email || (p.notes && p.notes.email) || '').toLowerCase() || null,
+      amount_paise: p.amount, status: 'unmatched', payment_id: p.id,
+      raw: { contact: p.contact, notes: p.notes, method: p.method, order_id: p.order_id, description: p.description },
+    },
+  });
+  json(res, 200, { unmatched: true });
+});

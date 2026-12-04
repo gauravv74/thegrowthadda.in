@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/course.css">
+  <link rel="stylesheet" href="css/portal.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/portal.js"></script>
+  <title>Login | The Growth Adda</title>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in" style="max-width:1120px">
+      <a class="brand" href="index.html">
+        <img src="assets/favicon.svg" alt="">
+        <div>The Growth Adda<small>GeM Learning in Hindi</small></div>
+      </a>
+      <div class="p-nav-right" id="navRight"></div>
+    </div>
+  </header>
+  <div class="p-wrap">
+    <div class="auth">
+      <form id="stepEmail">
+        <h1>Log in</h1>
+        <p>Enter your email. We'll send you a 6-digit code — no password needed.<br><small class="muted">Already bought a course? Use the same email you paid with.</small></p>
+        <label class="field"><span>Email</span><input id="email" type="email" autocomplete="email" required placeholder="you@email.com"></label>
+        <button class="btn" type="submit" id="sendBtn">Send code →</button>
+        <div class="msg" id="msg1"></div>
+      </form>
+      <form id="stepCode" hidden>
+        <h1>Enter your code</h1>
+        <p>We sent a code to <b id="sentTo"></b>. Check your Spam/Promotions folder too. You can also just click the login button in the email.</p>
+        <label class="field"><span>6-digit code</span><input id="code" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
+        <button class="btn" type="submit" id="verifyBtn">Login →</button>
+        <div class="msg" id="msg2"></div>
+        <p style="margin-top:1rem;margin-bottom:0"><button type="button" class="linkbtn" id="back">Change email</button> · <button type="button" class="linkbtn" id="resend">Resend code</button></p>
+      </form>
+    </div>
+  </div>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var next = TGA.safeNext(params.get('next'));
+  var $ = function (id) { return document.getElementById(id); };
+  var email = '';
+  TGA.nav('', false);
+
+  TGA.session().then(function (s) { if (s) location.replace(next); }).catch(function (e) { $('msg1').textContent = e.message; $('msg1').className = 'msg bad'; });
+  TGA.ready().then(function (st) {
+    st.sb.auth.onAuthStateChange(function (evt, s) { if (s && evt === 'SIGNED_IN') location.replace(next); });
+  }).catch(function () {});
+
+  function send() {
+    $('sendBtn').disabled = true; $('msg1').textContent = ''; $('msg1').className = 'msg';
+    return TGA.ready().then(function (st) {
+      return st.sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + next } });
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      $('sentTo').textContent = email;
+      $('stepEmail').hidden = true; $('stepCode').hidden = false; $('code').focus();
+    }).catch(function (e) {
+      $('msg1').textContent = /rate|seconds/i.test(e.message) ? 'Please wait a moment and try again (' + e.message + ')' : e.message;
+      $('msg1').className = 'msg bad';
+    }).then(function () { $('sendBtn').disabled = false; });
+  }
+
+  $('stepEmail').addEventListener('submit', function (ev) {
+    ev.preventDefault(); email = $('email').value.trim().toLowerCase(); send();
+  });
+  $('stepCode').addEventListener('submit', function (ev) {
+    ev.preventDefault(); $('verifyBtn').disabled = true; $('msg2').textContent = '';
+    TGA.ready().then(function (st) {
+      return st.sb.auth.verifyOtp({ email: email, token: $('code').value.replace(/\s/g, ''), type: 'email' });
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      location.replace(next);
+    }).catch(function (e) {
+      $('msg2').textContent = 'Wrong or expired code. ' + e.message; $('msg2').className = 'msg bad';
+      $('verifyBtn').disabled = false;
+    });
+  });
+  $('back').onclick = function () { $('stepCode').hidden = true; $('stepEmail').hidden = false; };
+  $('resend').onclick = function () { send().then(function () { TGA.toast('New code sent'); }); };
+})();
+</script>
+</body>
+</html>

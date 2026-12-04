@@ -1,0 +1,145 @@
+// Tiny SMTP client (implicit TLS, port 465) — zero npm deps. Used for "your course is ready" emails.
+const tls = require('tls');
+const crypto = require('crypto');
+
+const env = (k, d = '') => (process.env[k] || d).trim();
+
+function mailConfigured() {
+  return !!(env('SMTP_HOST') && env('SMTP_USER') && env('SMTP_PASS'));
+}
+
+const b64 = (s) => Buffer.from(String(s), 'utf8').toString('base64');
+const wrap76 = (s) => s.replace(/.{1,76}/g, '$&\r\n');
+const encHeader = (s) => '=?UTF-8?B?' + b64(String(s).replace(/[\r\n]+/g, ' ')) + '?=';
+const noCRLF = (s) => String(s).replace(/[\r\n<>]+/g, '');
+
+function buildMessage({ fromName, from, to, subject, text, html }) {
+  const boundary = 'b_' + crypto.randomBytes(12).toString('hex');
+  const domain = from.split('@')[1] || 'localhost';
+  return [
+    `From: ${encHeader(fromName)} <${noCRLF(from)}>`,
+    `To: <${noCRLF(to)}>`,
+    `Subject: ${encHeader(subject)}`,
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${crypto.randomUUID()}@${domain}>`,
+    'MIME-Version: 1.0',
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    '',
+    `--${boundary}`,
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    wrap76(b64(text)),
+    `--${boundary}`,
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    wrap76(b64(html)),
+    `--${boundary}--`,
+    '',
+  ].join('\r\n');
+}
+
+// Sends one email. Resolves when the server accepts it; rejects on any SMTP error or timeout.
+function sendMail({ to, subject, text, html, timeoutMs = 12000 }) {
+  const host = env('SMTP_HOST');
+  const port = Number(env('SMTP_PORT', '465'));
+  const user = env('SMTP_USER');
+  const pass = env('SMTP_PASS');
+  const from = env('MAIL_FROM', user);
+  const fromName = env('MAIL_FROM_NAME', 'The Growth Adda');
+  const message = buildMessage({ fromName, from, to, subject, text, html });
+
+  return new Promise((resolve, reject) => {
+    const sock = tls.connect({ host, port, servername: host });
+    let buf = '';
+    let waiter = null;
+    const timer = setTimeout(() => fail(new Error('SMTP timeout')), timeoutMs);
+
+    function fail(e) { clearTimeout(timer); sock.destroy(); reject(e); }
+
+    // Read one full (possibly multi-line) reply: "250-..." lines end with "250 ...".
+    function reply() {
+      return new Promise((res) => { waiter = res; drain(); });
+    }
+    function drain() {
+      if (!waiter) return;
+      const lines = buf.split('\r\n');
+      for (let i = 0; i < lines.length - 1; i++) {
+        if (/^\d{3} /.test(lines[i])) {
+          const text = lines.slice(0, i + 1).join('\n');
+          buf = lines.slice(i + 1).join('\r\n');
+          const w = waiter; waiter = null;
+          w({ code: Number(lines[i].slice(0, 3)), text });
+          return;
+        }
+      }
+    }
+    sock.on('data', (d) => { buf += d.toString('utf8'); drain(); });
+    sock.on('error', fail);
+
+    async function cmd(line, okCodes) {
+      if (line != null) sock.write(line + '\r\n');
+      const r = await reply();
+      if (!okCodes.includes(r.code)) {
+        const shown = /^AUTH|^[A-Za-z0-9+/=]+$/.test(line || '') ? '(auth step)' : line;
+        throw new Error(`SMTP ${r.code} after ${shown}: ${r.text.slice(0, 200)}`);
+      }
+      return r;
+    }
+
+    sock.once('secureConnect', async () => {
+      try {
+        await cmd(null, [220]);
+        await cmd('EHLO ' + (from.split('@')[1] || 'localhost'), [250]);
+        await cmd('AUTH LOGIN', [334]);
+        await cmd(b64(user), [334]);
+        await cmd(b64(pass), [235]);
+        await cmd(`MAIL FROM:<${noCRLF(from)}>`, [250]);
+        await cmd(`RCPT TO:<${noCRLF(to)}>`, [250, 251]);
+        await cmd('DATA', [354]);
+        await cmd(message + '\r\n.', [250]);
+        sock.write('QUIT\r\n');
+        clearTimeout(timer);
+        sock.end();
+        resolve();
+      } catch (e) { fail(e); }
+    });
+  });
+}
+
+const escHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function accessEmail({ email, course }) {
+  const site = env('SITE_URL', 'https://thegrowthadda.peerpays.in').replace(/\/+$/, '');
+  const link = `${site}/login.html?next=${encodeURIComponent('/learn.html?c=' + course.id)}`;
+  const title = course.title || course.id;
+  const subject = `Your course is ready: ${title}`;
+  const text = [
+    `Namaste!`,
+    ``,
+    `Your course "${title}" is now unlocked.`,
+    ``,
+    `How to watch:`,
+    `1. Open: ${link}`,
+    `2. Enter this email: ${email}`,
+    `3. Type the 6-digit code we send you. No password needed.`,
+    ``,
+    `Need help? WhatsApp us: +91 80079 74088`,
+    `— The Growth Adda`,
+  ].join('\n');
+  const html = `<!DOCTYPE html><html><body style="margin:0;background:#f5f6fa;font-family:Arial,Helvetica,sans-serif;color:#1d2540">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f6fa;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px;padding:28px">
+<tr><td>
+<p style="margin:0 0 6px;font-size:13px;color:#8a90a6;font-weight:bold">THE GROWTH ADDA</p>
+<h1 style="margin:0 0 14px;font-size:22px;line-height:1.3">🎉 Your course is ready</h1>
+<p style="margin:0 0 18px;font-size:15px;line-height:1.6"><b>${escHtml(title)}</b> is now unlocked in your account.</p>
+<p style="margin:0 0 22px"><a href="${escHtml(link)}" style="display:inline-block;background:#f2b63c;color:#1d2540;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px">Start watching →</a></p>
+<p style="margin:0 0 8px;font-size:14px;line-height:1.6">To log in, use this email: <b>${escHtml(email)}</b><br>We'll send you a 6-digit code. No password needed.</p>
+<p style="margin:18px 0 0;font-size:13px;color:#8a90a6;line-height:1.6">Need help? WhatsApp us: <a href="https://wa.me/918007974088" style="color:#1d2540">+91 80079 74088</a></p>
+</td></tr></table></td></tr></table></body></html>`;
+  return { subject, text, html };
+}
+
+module.exports = { sendMail, mailConfigured, accessEmail };

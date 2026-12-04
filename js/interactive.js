@@ -68,7 +68,7 @@
       if (tag && !match) tag.remove();
       if (match) {
         target = card;
-        if (!tag) card.prepend(el("span", { class: "plan-reco", text: "आपके लिए सही ✓" }));
+        if (!tag) card.prepend(el("span", { class: "plan-reco", text: "Aapke liye sahi ✓" }));
       }
     });
     return target;
@@ -87,28 +87,28 @@
     var steps = [
       {
         key: "who",
-        title: "आप कौन हैं?",
+        title: "Aap kaun hain?",
         options: [
-          { label: "GeM में नया हूँ", value: "Beginner" },
-          { label: "दुकान / supply business है", value: "Shop owner or supplier" },
-          { label: "Reseller हूँ", value: "Reseller" },
-          { label: "नौकरी के साथ सीखना है", value: "Working professional" },
+          { label: "GeM mein naya hoon", value: "Beginner" },
+          { label: "Dukaan / supply business hai", value: "Shop owner or supplier" },
+          { label: "Reseller hoon", value: "Reseller" },
+          { label: "Naukri ke saath seekhna hai", value: "Working professional" },
         ],
       },
       {
         key: "time",
-        title: "क्या आप fixed समय पर live classes attend कर सकते हैं?",
+        title: "Kya aap fixed time par live classes attend kar sakte hain?",
         options: [
-          { label: "हाँ, attend कर सकता/सकती हूँ", value: "can" },
-          { label: "नहीं, अपने समय पर सीखना है", value: "cannot" },
+          { label: "Haan, attend kar sakta/sakti hoon", value: "can" },
+          { label: "Nahi, apne time par seekhna hai", value: "cannot" },
         ],
       },
       {
         key: "budget",
-        title: "आपका budget कितना है?",
+        title: "Aapka budget kitna hai?",
         options: [
-          { label: recorded.price + " तक", value: "low" },
-          { label: live.price + " या उससे ज़्यादा", value: "high" },
+          { label: recorded.price + " tak", value: "low" },
+          { label: live.price + " ya usse zyada", value: "high" },
         ],
       },
     ];
@@ -128,15 +128,15 @@
     function recommend() {
       var a = state.answers;
       if (a.budget === "low") {
-        return { plan: recorded, why: "आपके budget के हिसाब से " + recorded.name + " सही रहेगा।" };
+        return { plan: recorded, why: "Aapke budget ke hisaab se " + recorded.name + " sahi rahega." };
       }
       if (a.time === "can") {
         return {
           plan: live,
-          why: "आप fixed समय पर बैठ सकते हैं और budget भी ठीक है, इसलिए " + live.name + " सही रहेंगी।",
+          why: "Aap fixed time par baith sakte hain aur budget bhi theek hai, isliye " + live.name + " sahi rahengi.",
         };
       }
-      return { plan: recorded, why: "आप अपने समय पर सीखना चाहते हैं, इसलिए " + recorded.name + " सही रहेगा।" };
+      return { plan: recorded, why: "Aap apne time par seekhna chahte hain, isliye " + recorded.name + " sahi rahega." };
     }
 
     function render(focusHeading) {
@@ -169,7 +169,7 @@
         });
         var nav = el("div", { class: "quiz-nav" });
         if (state.step > 0) {
-          var back = el("button", { type: "button", class: "quiz-link", text: "← पीछे" });
+          var back = el("button", { type: "button", class: "quiz-link", text: "← Peeche" });
           back.addEventListener("click", function () {
             state.step -= 1;
             render(true);
@@ -184,22 +184,22 @@
 
       var result = recommend();
       var plan = result.plan;
-      var heading2 = el("h3", { class: "quiz-q", tabindex: "-1", text: "आपके लिए: " + plan.name });
+      var heading2 = el("h3", { class: "quiz-q", tabindex: "-1", text: "Aapke liye: " + plan.name });
       var summary =
-        "Hi Growth Adda, मैंने plan finder भरा। Profile: " +
+        "Hi Growth Adda, maine plan finder bhara. Profile: " +
         labelFor("who") +
         ". Recommended: " +
         plan.name +
         " (" +
         plan.price +
         "). Please share payment link and batch details.";
-      var pick = el("button", { type: "button", class: "btn btn-gold", text: plan.name + " चुनें · " + plan.price });
+      var pick = el("button", { type: "button", class: "btn btn-gold", text: plan.name + " chuniye · " + plan.price });
       pick.addEventListener("click", function () {
         var card = highlightPlan(plan.id);
         scrollToNode(card || document.querySelector("[data-plans]"));
       });
-      var wa = el("a", { class: "btn btn-ghost", href: waUrl(summary), target: "_blank", rel: "noopener noreferrer", text: "WhatsApp पर भेजें" });
-      var again = el("button", { type: "button", class: "quiz-link", text: "फिर से शुरू करें" });
+      var wa = el("a", { class: "btn btn-ghost", href: waUrl(summary), target: "_blank", rel: "noopener noreferrer", text: "WhatsApp par bhejiye" });
+      var again = el("button", { type: "button", class: "quiz-link", text: "Phir se shuru kariye" });
       again.addEventListener("click", function () {
         state = { step: 0, answers: {} };
         highlightPlan(null);
@@ -212,7 +212,7 @@
           el("p", { class: "quiz-price", text: plan.price }),
           heading2,
           el("p", { class: "quiz-why", text: result.why }),
-          el("p", { class: "quiz-fine", text: "यह सिर्फ एक सुझाव है। Batch और access की details payment से पहले WhatsApp पर confirm करें।" }),
+          el("p", { class: "quiz-fine", text: "This is only a suggestion. Confirm batch and access details on WhatsApp before paying." }),
           el("div", { class: "quiz-actions" }, [pick, wa]),
           again,
         ])
@@ -230,16 +230,16 @@
     if (!mount) return;
 
     var items = [
-      "मेरा business / दुकान / service है",
-      "मेरे पास PAN card है",
-      "GST registration है (अगर आपके business पर लागू हो)",
-      "Business या personal bank account है",
-      "Aadhaar से linked mobile number है",
+      "Mera business / dukaan / service hai",
+      "Mere paas PAN card hai",
+      "GST registration hai (agar business par laagu ho)",
+      "Business ya personal bank account hai",
+      "Aadhaar se linked mobile number hai",
     ];
 
     var checks = [];
     var fieldset = el("fieldset", { class: "ready-list" }, [
-      el("legend", { class: "sr-only", text: "आपके पास क्या-क्या तैयार है?" }),
+      el("legend", { class: "sr-only", text: "Aapke paas kya-kya taiyar hai?" }),
     ]);
     items.forEach(function (label, index) {
       var input = el("input", { type: "checkbox", id: "ready-" + index });
@@ -257,8 +257,8 @@
     var meter = el("div", { class: "ready-meter", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(items.length), "aria-valuenow": "0", "aria-label": "Readiness" }, [el("span")]);
     var score = el("p", { class: "ready-score", text: "0 / " + items.length });
     var message = el("p", { class: "ready-msg", "aria-live": "polite" });
-    var cta = el("a", { class: "btn btn-gold", target: "_blank", rel: "noopener noreferrer", text: "अपना result WhatsApp पर भेजें" });
-    var note = el("p", { class: "ready-note", text: "यह सिर्फ self-check है। असली requirements GeM portal और हर bid की शर्तों पर निर्भर करती हैं।" });
+    var cta = el("a", { class: "btn btn-gold", target: "_blank", rel: "noopener noreferrer", text: "Apna result WhatsApp par bhejiye" });
+    var note = el("p", { class: "ready-note", text: "This is only a self-check. Actual requirements depend on the GeM portal and each bid’s conditions." });
 
     function update() {
       var picked = checks.filter(function (c) {
@@ -271,10 +271,10 @@
       mount.setAttribute("data-level", picked >= 4 ? "high" : picked >= 2 ? "mid" : "low");
 
       var text;
-      if (picked === 0) text = "जो चीज़ें आपके पास हैं, उन्हें tick करें।";
-      else if (picked < 3) text = "अच्छी शुरुआत। बाकी चीज़ें और process course में step by step समझें।";
-      else if (picked < items.length) text = "बढ़िया तैयारी। अब सही process सीखना बाकी है।";
-      else text = "सब कुछ तैयार है। अब process सीखने का सही समय है।";
+      if (picked === 0) text = "Jo cheezein aapke paas hain, unhe tick kariye.";
+      else if (picked < 3) text = "Achhi shuruaat. Baaki cheezein aur process course mein step by step samjhiye.";
+      else if (picked < items.length) text = "Badhiya taiyari. Ab sahi process seekhna baaki hai.";
+      else text = "Sab kuch taiyar hai. Ab process seekhne ka sahi time hai.";
       message.textContent = text;
 
       var haveList = items
@@ -285,7 +285,7 @@
       cta.setAttribute(
         "href",
         waUrl(
-          "Hi Growth Adda, मैंने GeM readiness check किया: " +
+          "Hi Growth Adda, maine GeM readiness check kiya: " +
             picked +
             "/" +
             items.length +
@@ -323,21 +323,21 @@
       };
     }
 
-    var name = el("input", { type: "text", id: "lead-name", name: "name", autocomplete: "name", required: true, maxlength: "60", placeholder: "आपका नाम" });
-    var city = el("input", { type: "text", id: "lead-city", name: "city", autocomplete: "address-level2", required: true, maxlength: "60", placeholder: "जैसे Indore, Jaipur" });
+    var name = el("input", { type: "text", id: "lead-name", name: "name", autocomplete: "name", required: true, maxlength: "60", placeholder: "Aapka naam" });
+    var city = el("input", { type: "text", id: "lead-city", name: "city", autocomplete: "address-level2", required: true, maxlength: "60", placeholder: "jaise Indore, Jaipur" });
     var type = el("select", { id: "lead-type", name: "type" }, [
-      el("option", { value: "Beginner", text: "GeM में नया हूँ" }),
-      el("option", { value: "Shop owner or supplier", text: "दुकान / supply business" }),
+      el("option", { value: "Beginner", text: "GeM mein naya hoon" }),
+      el("option", { value: "Shop owner or supplier", text: "Dukaan / supply business" }),
       el("option", { value: "Reseller", text: "Reseller" }),
       el("option", { value: "Manufacturer", text: "Manufacturer" }),
       el("option", { value: "Service provider", text: "Service provider" }),
-      el("option", { value: "Working professional", text: "नौकरी करता/करती हूँ" }),
+      el("option", { value: "Working professional", text: "Naukri karta/karti hoon" }),
     ]);
     var interest = el("select", { id: "lead-interest", name: "interest" });
     plans.forEach(function (plan) {
       interest.append(el("option", { value: plan.name + " (" + plan.price + ")", text: plan.name + " · " + plan.price }));
     });
-    interest.append(el("option", { value: "Not sure yet", text: "अभी पक्का नहीं" }));
+    interest.append(el("option", { value: "Not sure yet", text: "Abhi pakka nahi" }));
 
     var presetPlan = planById(document.body.getAttribute("data-focus-plan") || "");
     if (presetPlan) interest.value = presetPlan.name + " (" + presetPlan.price + ")";
@@ -345,14 +345,14 @@
     if (saved.city) city.value = saved.city;
     if (saved.type) type.value = saved.type;
 
-    var fName = field("lead-name", "नाम", name);
-    var fCity = field("lead-city", "शहर", city);
-    var fType = field("lead-type", "आप क्या करते हैं?", type);
-    var fInterest = field("lead-interest", "कौन सा plan?", interest);
+    var fName = field("lead-name", "Naam", name);
+    var fCity = field("lead-city", "Shehar", city);
+    var fType = field("lead-type", "Aap kya karte hain?", type);
+    var fInterest = field("lead-interest", "Kaunsa plan?", interest);
 
-    var submit = el("button", { type: "submit", class: "btn btn-gold", text: "WhatsApp पर भेजें" });
+    var submit = el("button", { type: "submit", class: "btn btn-gold", text: "WhatsApp par bhejiye" });
     var status = el("p", { class: "lead-status", "aria-live": "polite" });
-    var fine = el("p", { class: "field-hint", text: "बटन दबाने पर WhatsApp खुलेगा, message पहले से लिखा होगा। अगली बार दोबारा न लिखना पड़े, इसलिए नाम और शहर सिर्फ आपके browser में याद रहते हैं। हमारे server पर कुछ नहीं भेजा जाता।" });
+    var fine = el("p", { class: "field-hint", text: "Tapping the button opens WhatsApp with the message already written. Your name and city are remembered only in your browser so you don’t have to type them again. Nothing is sent to our server." });
 
     var form = el("form", { class: "lead-form", novalidate: true }, [
       el("div", { class: "lead-grid" }, [fName.node, fCity.node, fType.node, fInterest.node]),
@@ -381,18 +381,18 @@
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      var okName = check(fName, name, "कृपया अपना नाम लिखें।");
-      var okCity = check(fCity, city, "कृपया अपना शहर लिखें।");
+      var okName = check(fName, name, "Please apna naam likhiye.");
+      var okCity = check(fCity, city, "Please apna shehar likhiye.");
       if (!okName) return name.focus();
       if (!okCity) return city.focus();
 
       store("tga_lead", { name: name.value.trim(), city: city.value.trim(), type: type.value });
       var message =
-        "Hi Growth Adda, मेरा नाम " +
+        "Hi Growth Adda, mera naam " +
         name.value.trim() +
-        " है। शहर: " +
+        " hai. Shehar: " +
         city.value.trim() +
-        ". मैं: " +
+        ". Main: " +
         type.value +
         ". Interested in: " +
         interest.value +
@@ -400,9 +400,9 @@
       var url = waUrl(message);
       var win = window.open(url, "_blank", "noopener");
       status.replaceChildren(
-        document.createTextNode(win ? "WhatsApp खुल गया है। अगर नहीं खुला तो " : "WhatsApp नहीं खुला? "),
-        el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: "यहाँ दबाएँ" }),
-        document.createTextNode("।")
+        document.createTextNode(win ? "WhatsApp khul gaya hai. Agar nahi khula toh " : "WhatsApp nahi khula? "),
+        el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: "yahan dabaiye" }),
+        document.createTextNode(".")
       );
     });
 
@@ -518,9 +518,9 @@
     path.setAttribute("stroke-width", "1.8");
     path.setAttribute("stroke-linejoin", "round");
     svg.append(path);
-    var fab = el("a", { class: "wa-fab", href: source.getAttribute("href") || "#", target: "_blank", rel: "noopener noreferrer", "aria-label": "WhatsApp पर पूछें" }, [
+    var fab = el("a", { class: "wa-fab", href: source.getAttribute("href") || "#", target: "_blank", rel: "noopener noreferrer", "aria-label": "WhatsApp par poochiye" }, [
       svg,
-      el("span", { text: "WhatsApp पर पूछें" }),
+      el("span", { text: "WhatsApp par poochiye" }),
     ]);
     document.body.append(fab);
   }

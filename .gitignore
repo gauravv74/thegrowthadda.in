@@ -4,3 +4,8 @@
 # Python cache
 __pycache__/
 *.pyc
+
+# Secrets (Supabase service key, Razorpay, Oracle) — never commit
+.env
+.env.*
+!.env.example
