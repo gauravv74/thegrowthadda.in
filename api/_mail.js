@@ -114,11 +114,14 @@ function accessEmail({ email, course }) {
   const site = env('SITE_URL', 'https://thegrowthadda.peerpays.in').replace(/\/+$/, '');
   const link = `${site}/login.html?next=${encodeURIComponent('/learn.html?c=' + course.id)}`;
   const title = course.title || course.id;
+  const live = /live/.test(course.id || '');
   const subject = `Your course is ready: ${title}`;
+  const liveNote = live ? 'Live batch timing and the joining link will be sent on WhatsApp. Class recordings will appear in your account.' : '';
   const text = [
     `Namaste!`,
     ``,
     `Your course "${title}" is now unlocked.`,
+    ...(live ? [liveNote] : []),
     ``,
     `How to watch:`,
     `1. Open: ${link}`,
@@ -134,8 +137,8 @@ function accessEmail({ email, course }) {
 <tr><td>
 <p style="margin:0 0 6px;font-size:13px;color:#8a90a6;font-weight:bold">THE GROWTH ADDA</p>
 <h1 style="margin:0 0 14px;font-size:22px;line-height:1.3">🎉 Your course is ready</h1>
-<p style="margin:0 0 18px;font-size:15px;line-height:1.6"><b>${escHtml(title)}</b> is now unlocked in your account.</p>
-<p style="margin:0 0 22px"><a href="${escHtml(link)}" style="display:inline-block;background:#f2b63c;color:#1d2540;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px">Start watching →</a></p>
+<p style="margin:0 0 18px;font-size:15px;line-height:1.6"><b>${escHtml(title)}</b> is now unlocked in your account.${live ? '<br>' + liveNote : ''}</p>
+<p style="margin:0 0 22px"><a href="${escHtml(link)}" style="display:inline-block;background:#f2b63c;color:#1d2540;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px">${live ? 'Open my course →' : 'Start watching →'}</a></p>
 <p style="margin:0 0 8px;font-size:14px;line-height:1.6">To log in, use this email: <b>${escHtml(email)}</b><br>We'll send you a 6-digit code. No password needed.</p>
 <p style="margin:18px 0 0;font-size:13px;color:#8a90a6;line-height:1.6">Need help? WhatsApp us: <a href="https://wa.me/918007974088" style="color:#1d2540">+91 80079 74088</a></p>
 </td></tr></table></td></tr></table></body></html>`;

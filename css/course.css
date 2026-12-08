@@ -292,3 +292,15 @@ footer a:hover { color: var(--gold-ink); }
   .nav-actions .nav-cta { display: none; }   /* top bar already has the same CTA */
   .nav-login { padding: .5rem .9rem; }
 }
+
+/* Coupon box (js/coupon.js) */
+.coupon { margin-top: .7rem; }
+.cp-toggle { background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
+.cp-form { display: flex; gap: .5rem; }
+.cp-form[hidden] { display: none; }
+.cp-form input { flex: 1; min-width: 0; padding: .55rem .7rem; border: 1px solid #d6d6d6; border-radius: 8px; font: inherit; text-transform: uppercase; }
+.cp-form input:disabled { background: #f4f4f4; }
+.cp-msg { margin: .35rem 0 0; font-size: .8rem; min-height: 1em; color: var(--dim); }
+.cp-msg.ok { color: #16833a; font-weight: 700; }
+.cp-msg.bad { color: #c62828; }
+s.was { color: var(--dim); font-weight: 600; font-size: .55em; margin-right: .15em; }

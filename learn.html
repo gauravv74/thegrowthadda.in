@@ -87,7 +87,7 @@
     document.title = course.title + ' | The Growth Adda';
     app.className = '';
     var welcome = /[?&]welcome=1/.test(location.search)
-      ? '<div class="panel" style="background:#f0fdf4;border-color:#bbf7d0"><b>🎉 Payment successful!</b> The course is now in your account. Log in anytime with <b>' + TGA.esc(email) + '</b> to watch it.</div>' : '';
+      ? '<div class="panel" style="background:#f0fdf4;border-color:#bbf7d0"><b>🎉 Payment successful!</b> The course is now in your account' + (/live/.test(course.id) ? ' (batch details on WhatsApp, see below)' : '') + '. Log in anytime with <b>' + TGA.esc(email) + '</b> to watch it.</div>' : '';
     app.innerHTML = welcome +
       '<h1 class="p-h1">' + TGA.esc(course.title) + '</h1><p class="p-sub" id="lessonTitle"></p>' +
       '<div class="learn"><div><div class="player" id="player"></div></div>' +
@@ -101,6 +101,10 @@
       if (l) { play(l); if (window.innerWidth < 960) window.scrollTo({ top: 0, behavior: 'smooth' }); }
     };
     if (lessons.length) play(lessons[0]);
+    else if (/live/.test(course.id)) {
+      var wa = 'https://wa.me/918007974088?text=' + encodeURIComponent('Hi, maine ' + course.title + ' ka payment kar diya hai (' + email + '). Batch details bhej dijiye.');
+      document.getElementById('player').innerHTML = '<div style="padding:1.5rem;text-align:center;line-height:1.6"><b>Live classes ki batch timing aur joining link WhatsApp pe milegi.</b><br>Class recordings yahin aa jayengi.<br><a class="btn" style="margin-top:1rem" href="' + wa + '" target="_blank" rel="noopener">WhatsApp pe batch details lo →</a></div>';
+    }
     else document.getElementById('player').innerHTML = '<span>Videos coming soon.</span>';
   }
 

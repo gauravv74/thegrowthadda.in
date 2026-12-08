@@ -59,9 +59,9 @@
   }
 
   // Buy a course: create order on server → Razorpay Checkout → verify on server → go to course.
-  function buy(courseId) {
+  function buy(courseId, coupon) {
     return requireLogin().then(function () {
-      return Promise.all([api('/api/create-order', { body: { course_id: courseId } }), loadScript('https://checkout.razorpay.com/v1/checkout.js')]);
+      return Promise.all([api('/api/create-order', { body: { course_id: courseId, coupon: coupon || undefined } }), loadScript('https://checkout.razorpay.com/v1/checkout.js')]);
     }).then(function (r) {
       var o = r[0];
       return new Promise(function (resolve, reject) {
@@ -70,7 +70,7 @@
           name: 'The Growth Adda', description: o.course_title,
           prefill: { email: o.email }, theme: { color: '#f2b63c' },
           handler: function (resp) {
-            api('/api/verify-payment', { body: resp }).then(resolve, reject);
+            api('/api/verify-payment', { body: resp }).then(function (v) { v.amount = o.amount / 100; resolve(v); }, reject);
           },
           modal: { ondismiss: function () { reject(Object.assign(new Error('Payment cancelled'), { cancelled: true })); } },
         });
@@ -78,7 +78,7 @@
         rzp.open();
       });
     }).then(function (v) {
-      try { if (window.fbq) fbq('track', 'Purchase', { content_name: courseId, currency: 'INR' }); } catch (e) {}
+      try { if (window.fbq) fbq('track', 'Purchase', { content_name: courseId, value: v.amount, currency: 'INR' }); } catch (e) {}
       location.href = '/learn.html?c=' + encodeURIComponent(v.course_id) + '&welcome=1';
     }, function (e) {
       if (e.data && e.data.already) { location.href = '/learn.html?c=' + encodeURIComponent(courseId); return; }
