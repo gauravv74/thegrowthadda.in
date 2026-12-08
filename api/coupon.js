@@ -8,5 +8,5 @@ module.exports = handler(['POST'], async (req, res) => {
   if (!course_id || !code) throw httpError(400, 'Coupon code daaliye');
   const [course] = await db(`courses?select=id,price_paise&published=eq.true&id=eq.${q(course_id)}`);
   if (!course) throw httpError(404, 'Course not found');
-  json(res, 200, { price_paise: course.price_paise, ...applyCoupon(code, course) });
+  json(res, 200, { price_paise: course.price_paise, ...(await applyCoupon(code, course)) });
 });

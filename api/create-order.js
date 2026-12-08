@@ -3,7 +3,7 @@
 // the course is granted to it after payment and the access email goes there.
 // Price always comes from the database, never from the browser.
 const { env, json, handler, readJson, httpError, optionalUser, db, q, isEnrolled, razorpay } = require('./_lib');
-const { applyCoupon } = require('./_coupons');
+const { applyCoupon, loadCoupons } = require('./_coupons');
 
 module.exports = handler(['POST'], async (req, res) => {
   const body = await readJson(req);
@@ -15,12 +15,17 @@ module.exports = handler(['POST'], async (req, res) => {
   const phone = String(body.phone || '').replace(/\D/g, '').slice(-10);
   const user = { email };
 
-  const [course] = await db(`courses?select=id,title,price_paise&published=eq.true&id=eq.${q(course_id)}`);
+  // Course, "already bought?" and the coupon list are fetched in parallel to keep Pay Now fast.
+  const [[course], owned] = await Promise.all([
+    db(`courses?select=id,title,price_paise&published=eq.true&id=eq.${q(course_id)}`),
+    isEnrolled(user.email, course_id),
+    coupon ? loadCoupons() : null,
+  ]);
   if (!course) throw httpError(404, 'Course not found');
-  if (await isEnrolled(user.email, course.id)) return json(res, 409, { error: 'Ye course is email pe pehle se hai. Isi email se login karke dekhiye.', already: true });
+  if (owned) return json(res, 409, { error: 'Ye course is email pe pehle se hai. Isi email se login karke dekhiye.', already: true });
 
   // Optional coupon: re-checked here, so a tampered page can't lower the price.
-  const deal = coupon ? applyCoupon(coupon, course) : null;
+  const deal = coupon ? await applyCoupon(coupon, course) : null;
   const amount = deal ? deal.amount_paise : course.price_paise;
 
   const order = await razorpay('orders', {

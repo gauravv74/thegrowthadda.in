@@ -1,5 +1,6 @@
 // POST /api/admin { action, ... } — only for emails listed in ADMIN_EMAILS.
 const { json, handler, readJson, httpError, getUser, db, q, isAdmin, grant, ociObjectUrl } = require('./_lib');
+const coupons = require('./_coupons');
 
 const SLUG = /^[a-z0-9][a-z0-9-]{1,48}$/;
 const PART_SIZE = (Number(process.env.UPLOAD_PART_MB) || 10) * 1024 * 1024; // 10 MB (S3 minimum is 5 MB except the last part)
@@ -153,6 +154,30 @@ const actions = {
   async upload_abort({ key, upload_id }) {
     checkKey(key);
     await fetch(ociObjectUrl(key, { method: 'DELETE', query: { uploadId: String(upload_id) } }), { method: 'DELETE' }).catch(() => {});
+    return { ok: true };
+  },
+
+  async list_coupons() {
+    const [list, used] = await Promise.all([coupons.loadCoupons(true), coupons.usage()]);
+    return { coupons: list.map((c) => ({ ...c, used: used[c.code] || 0 })) };
+  },
+
+  // Create or update one coupon. `original` = its old code when the code itself was renamed.
+  async save_coupon({ coupon, original }) {
+    const c = coupons.normalize(coupon || {});
+    const list = await coupons.loadCoupons(true);
+    const old = String(original || '').toUpperCase();
+    if (list.some((x) => x.code === c.code && x.code !== old)) throw Object.assign(httpError(400, 'This code already exists'), { expose: true });
+    const i = list.findIndex((x) => x.code === (old || c.code));
+    const next = list.slice();
+    if (i >= 0) next[i] = c; else next.push(c);
+    await coupons.saveCoupons(next);
+    return { ok: true };
+  },
+
+  async delete_coupon({ code }) {
+    const list = await coupons.loadCoupons(true);
+    await coupons.saveCoupons(list.filter((x) => x.code !== String(code || '').toUpperCase()));
     return { ok: true };
   },
 

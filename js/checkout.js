@@ -7,6 +7,14 @@
   var cfgP = fetch('/api/config').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
   var NAMES = { 'gem-recorded': 'GeM Recorded Course', 'gem-live': 'GeM Live Course' };
   var KEY = 'tga_buyer_email';
+  // Speed: connect to Razorpay and load its script as soon as the page is idle, not after the click.
+  ['https://checkout.razorpay.com', 'https://api.razorpay.com'].forEach(function (h) {
+    var l = document.createElement('link'); l.rel = 'preconnect'; l.href = h; document.head.appendChild(l);
+  });
+  var idle = window.requestIdleCallback || function (f) { setTimeout(f, 1500); };
+  cfgP.then(function (c) { if (c.portalReady) idle(function () { loadRzp().catch(function () {}); }); });
+  // Wake the payment functions (cold start) while the buyer is typing the email.
+  function warm() { ['/api/create-order', '/api/verify-payment'].forEach(function (u) { fetch(u, { method: 'GET' }).catch(function () {}); }); }
 
   function loadRzp() {
     return new Promise(function (res, rej) {
@@ -49,6 +57,7 @@
     f.querySelector('.bx-x').onclick = close;
     setTimeout(function () { inp.focus(); }, 50);
     loadRzp().catch(function () {});
+    warm();
 
     f.onsubmit = function (e) {
       e.preventDefault();

@@ -32,6 +32,7 @@
       <button data-tab="access" class="on">Students / Access</button>
       <button data-tab="courses">Courses</button>
       <button data-tab="lessons">Lessons</button>
+      <button data-tab="coupons">🏷️ Coupons</button>
       <button data-tab="payments">Unmatched payments <span class="pill" id="unCount">0</span></button>
     </div>
     <div id="view" class="loading">Loading…</div>
@@ -200,6 +201,51 @@
     draw();
   }
 
+  // ─── Coupons ───
+  var CP = null;
+  function loadCoupons() {
+    return TGA.api('/api/admin', { body: { action: 'list_coupons' } }).then(function (d) { CP = d.coupons; if (tab === 'coupons') draw(); })
+      .catch(function (e) { TGA.toast(e.message, true); });
+  }
+  function couponAct(body, msg) {
+    return TGA.api('/api/admin', { body: body }).then(function () { TGA.toast(msg); return loadCoupons(); }).catch(function (e) { TGA.toast(e.message, true); });
+  }
+  function couponSummary(c) {
+    var off = c.type === 'percent' ? c.value + '% off' : '₹' + c.value + ' off';
+    var on = c.courses && c.courses.length ? c.courses.map(title).join(', ') : 'All courses';
+    var ex = c.expires && Date.now() > Date.parse(c.expires + 'T23:59:59+05:30');
+    var full = c.max_uses && c.used >= c.max_uses;
+    var state = !c.active ? '<span class="pill" style="background:#eee;color:#666">Off</span>' : ex ? '<span class="pill" style="background:#fde8e8;color:#c62828">Expired</span>' : full ? '<span class="pill" style="background:#fde8e8;color:#c62828">Limit full</span>' : '<span class="pill" style="background:#e7f7ec;color:#16833a">Live</span>';
+    return state + ' <b>' + off + '</b> · ' + E(on) + ' · used ' + (c.used || 0) + (c.max_uses ? '/' + c.max_uses : '') + (c.expires ? ' · till ' + E(c.expires) : '');
+  }
+  function couponForm(c) {
+    var isNew = !c.code, chosen = c.courses || [];
+    var prices = D.courses.map(function (k) {
+      if (!c.value) return '';
+      var off = c.type === 'percent' ? Math.round(k.price_paise * c.value / 100) : c.value * 100;
+      return E(k.title) + ': ' + TGA.rupees(k.price_paise) + ' → <b>' + TGA.rupees(Math.max(100, k.price_paise - off)) + '</b>';
+    }).filter(Boolean);
+    return '<form class="panel" data-coupon="' + E(c.code || '') + '">' +
+      (isNew ? '<b>New coupon</b>' : '<div style="margin-bottom:.8rem"><b style="font-size:1.15rem">' + E(c.code) + '</b> &nbsp;' + couponSummary(c) + '</div>') +
+      '<div class="grid2" style="margin-top:.6rem"><label class="field"><span>Code</span><input name="code" value="' + E(c.code || '') + '" placeholder="DIWALI300" required style="text-transform:uppercase"></label>' +
+      '<label class="field"><span>Discount type</span><select name="type"><option value="flat"' + (c.type !== 'percent' ? ' selected' : '') + '>₹ flat off</option><option value="percent"' + (c.type === 'percent' ? ' selected' : '') + '>% off</option></select></label>' +
+      '<label class="field"><span>Discount (₹ or %)</span><input name="value" type="number" min="1" step="1" value="' + E(c.value || '') + '" required></label>' +
+      '<label class="field"><span>Last date (optional)</span><input name="expires" type="date" value="' + E(c.expires || '') + '"></label>' +
+      '<label class="field"><span>Max uses (optional)</span><input name="max_uses" type="number" min="1" step="1" value="' + E(c.max_uses || '') + '" placeholder="Unlimited"></label>' +
+      '<label class="field"><span>Note (only for you)</span><input name="note" value="' + E(c.note || '') + '" placeholder="Reel 12 Dec"></label></div>' +
+      '<div style="margin:.2rem 0 1rem"><span style="font-weight:700;font-size:.85rem">Kis course pe chalega? <small class="muted">(kuch tick nahi = sab courses)</small></span><div style="display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin-top:.35rem">' +
+      D.courses.map(function (k) { return '<label style="display:inline-flex;align-items:center;gap:.45rem;margin:0;font-weight:600;cursor:pointer"><input type="checkbox" name="course" style="width:18px;height:18px;margin:0" value="' + E(k.id) + '"' + (chosen.indexOf(k.id) >= 0 ? ' checked' : '') + '> ' + E(k.title) + ' (' + TGA.rupees(k.price_paise) + ')</label>'; }).join('') + '</div></div>' +
+      '<label class="check"><input type="checkbox" name="active"' + (c.active !== false ? ' checked' : '') + '> Active (coupon chalu hai)</label>' +
+      (prices.length && !isNew ? '<p class="muted" style="font-size:.85rem;margin:.2rem 0 .8rem">' + prices.join(' &nbsp;·&nbsp; ') + '</p>' : '') +
+      '<button class="btn">' + (isNew ? 'Create coupon' : 'Save') + '</button>' +
+      (!isNew ? ' <button type="button" class="btn btn-ghost" data-cpcopy="' + E(c.code) + '">Copy link</button> <button type="button" class="btn btn-danger" data-cpdel="' + E(c.code) + '">Delete</button>' : '') + '</form>';
+  }
+  views.coupons = function () {
+    if (!CP) { loadCoupons(); return '<div class="loading">Loading coupons…</div>'; }
+    return '<div class="panel"><b>Coupons</b><p class="muted" style="font-size:.85rem;margin:.25rem 0 0">Buyer course page pe code daalega, ya link se coupon apne aap lagega (<code>…/gem-recorded-course.html?coupon=CODE</code>). Price hamesha server pe check hota hai.</p></div>' +
+      CP.map(couponForm).join('') + '<h2 class="p-h2">New coupon</h2>' + couponForm({ type: 'flat', active: true });
+  };
+
   function courseForm(c) {
     return '<form class="panel" data-course>' +
       '<div class="grid2"><label class="field"><span>Course ID (shown in the URL)</span><input name="id" value="' + E(c.id || '') + '"' + (c.id ? ' readonly' : '') + ' placeholder="gem-recorded" required></label>' +
@@ -238,6 +284,10 @@
     var f = ev.target;
     if (f.id === 'uploadForm') { if (!UP) startUpload(f); return; }
     if (f.id === 'grantForm') return act({ action: 'grant', email: val(f, 'email'), course_id: val(f, 'course_id') }, 'Access given ✓');
+    if (f.hasAttribute('data-coupon')) {
+      var picked = [].filter.call(f.querySelectorAll('input[name=course]'), function (x) { return x.checked; }).map(function (x) { return x.value; });
+      return couponAct({ action: 'save_coupon', original: f.getAttribute('data-coupon'), coupon: { code: val(f, 'code').trim().toUpperCase(), type: val(f, 'type'), value: val(f, 'value'), expires: val(f, 'expires'), max_uses: val(f, 'max_uses'), note: val(f, 'note'), courses: picked, active: val(f, 'active') } }, 'Coupon saved ✓');
+    }
     if (f.hasAttribute('data-course')) {
       return act({ action: 'save_course', course: { id: val(f, 'id').trim(), title: val(f, 'title'), price_rupees: val(f, 'price_rupees'), sort: val(f, 'sort'), description: val(f, 'description'), thumbnail: val(f, 'thumbnail').trim(), published: val(f, 'published') } }, 'Course saved ✓');
     }
@@ -254,6 +304,13 @@
       if (confirm('Delete this lesson?\n\nIts uploaded video file will also be deleted from storage. This cannot be undone.')) act({ action: 'delete_lesson', id: v }, 'Lesson and video deleted');
     } else if ((v = t.getAttribute('data-resolve'))) {
       act({ action: 'resolve_payment', id: v, email: view.querySelector('[data-em="' + v + '"]').value, course_id: view.querySelector('[data-co="' + v + '"]').value }, 'Access given ✓');
+    } else if ((v = t.getAttribute('data-cpdel'))) {
+      if (confirm('Delete coupon ' + v + '? Buyers will not be able to use it any more.')) couponAct({ action: 'delete_coupon', code: v }, 'Coupon deleted');
+    } else if ((v = t.getAttribute('data-cpcopy'))) {
+      var cp = CP.filter(function (x) { return x.code === v; })[0] || {};
+      var page = cp.courses && cp.courses.length === 1 && cp.courses[0] === 'gem-live' ? 'gem-live-course.html' : 'gem-recorded-course.html';
+      var link = location.origin + '/' + page + '?coupon=' + encodeURIComponent(v);
+      (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { TGA.toast('Link copied: ' + link); }, function () { prompt('Copy this link:', link); });
     } else if ((v = t.getAttribute('data-dismiss'))) {
       act({ action: 'dismiss_payment', id: v }, 'Ignored');
     }
