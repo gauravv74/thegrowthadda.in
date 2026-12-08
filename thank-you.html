@@ -19,6 +19,9 @@
     var TGA_COURSE = /[?&]c=recorded\b/.test(location.search)
       ? { key: 'recorded', name: 'GeM Recorded Course', value: 999 }
       : { key: 'live', name: 'GeM Live Course', value: 2999 };
+    // Portal checkout passes the amount actually paid (coupons), e.g. &v=499
+    var paid = Number((location.search.match(/[?&]v=(\d+(?:\.\d+)?)/) || [])[1]);
+    if (paid > 0) TGA_COURSE.value = paid;
     fbq('init', '1121105617218977');
     fbq('track', 'PageView');
     (function () {
@@ -72,6 +75,17 @@
       li[2].innerHTML = '<b>Live doubt session</b>Course ke end mein live doubt session ki date aur timing bhi WhatsApp par milegi.';
       var wa = document.querySelector('.wa');
       wa.href = wa.href.replace('GeM%20Live%20Course', 'GeM%20Recorded%20Course');
+    }
+    // Bought through the site checkout: access was emailed, the course is in their account already.
+    if (/[?&]portal=1/.test(location.search)) {
+      var d = document.querySelectorAll('ol li div');
+      d[0].innerHTML = '<b>Email check kariye 📧</b>Course access ka mail bhej diya hai (Spam/Promotions folder bhi dekh lijiye).';
+      if (TGA_COURSE.key === 'recorded') d[1].innerHTML = '<b>Videos dekhiye</b>Usi email se login kariye (6-digit code) aur turant lectures shuru kariye.';
+      var go = document.createElement('a');
+      go.className = 'wa'; go.style.background = '#1a2456'; go.style.marginBottom = '10px';
+      go.href = '/login.html?next=' + encodeURIComponent('/learn.html?c=' + (TGA_COURSE.key === 'recorded' ? 'gem-recorded' : 'gem-live'));
+      go.textContent = TGA_COURSE.key === 'recorded' ? '▶️ Abhi course kholiye' : '📚 Mera course kholiye';
+      var w = document.querySelector('.wa'); w.parentNode.insertBefore(go, w);
     }
   </script>
 </body>

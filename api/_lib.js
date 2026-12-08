@@ -72,6 +72,12 @@ async function getUser(req) {
   return { id: u.id, email: String(u.email).toLowerCase() };
 }
 
+// Same as getUser, but returns null when no login header is sent (guest checkout).
+async function optionalUser(req) {
+  if (!/^Bearer\s+\S/i.test(req.headers['authorization'] || '')) return null;
+  return getUser(req);
+}
+
 // PostgREST call with the service-role key (bypasses RLS). Server only.
 async function db(path, { method = 'GET', body, prefer } = {}) {
   need('SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY');
@@ -203,7 +209,7 @@ function signedVideoUrl(objectKey) {
 
 module.exports = {
   env, json, readRaw, readJson, httpError, handler, need,
-  getUser, db, q, isAdmin, isEnrolled, grant,
+  getUser, optionalUser, db, q, isAdmin, isEnrolled, grant,
   razorpay, hmacHex, safeEqual,
   presignV4, signedVideoUrl, ociObjectUrl,
 };

@@ -1,16 +1,23 @@
-// POST /api/create-order { course_id } → Razorpay order for the logged-in user.
+// POST /api/create-order { course_id, coupon?, email?, phone? } → Razorpay order.
+// Logged in: the account email is used. Guest ("Buy Now" without login): the email typed on the page;
+// the course is granted to it after payment and the access email goes there.
 // Price always comes from the database, never from the browser.
-const { env, json, handler, readJson, httpError, getUser, db, q, isEnrolled, razorpay } = require('./_lib');
+const { env, json, handler, readJson, httpError, optionalUser, db, q, isEnrolled, razorpay } = require('./_lib');
 const { applyCoupon } = require('./_coupons');
 
 module.exports = handler(['POST'], async (req, res) => {
-  const user = await getUser(req);
-  const { course_id, coupon } = await readJson(req);
+  const body = await readJson(req);
+  const { course_id, coupon } = body;
   if (!course_id) throw httpError(400, 'course_id missing');
+  const login = await optionalUser(req);
+  const email = login ? login.email : String(body.email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) throw httpError(400, 'Sahi email daaliye');
+  const phone = String(body.phone || '').replace(/\D/g, '').slice(-10);
+  const user = { email };
 
   const [course] = await db(`courses?select=id,title,price_paise&published=eq.true&id=eq.${q(course_id)}`);
   if (!course) throw httpError(404, 'Course not found');
-  if (await isEnrolled(user.email, course.id)) return json(res, 409, { error: 'You already own this course', already: true });
+  if (await isEnrolled(user.email, course.id)) return json(res, 409, { error: 'Ye course is email pe pehle se hai. Isi email se login karke dekhiye.', already: true });
 
   // Optional coupon: re-checked here, so a tampered page can't lower the price.
   const deal = coupon ? applyCoupon(coupon, course) : null;
@@ -22,7 +29,7 @@ module.exports = handler(['POST'], async (req, res) => {
       amount,
       currency: 'INR',
       receipt: ('tga_' + Date.now()).slice(0, 40),
-      notes: { course_id: course.id, email: user.email, coupon: deal ? deal.code : '' },
+      notes: { course_id: course.id, email: user.email, phone, coupon: deal ? deal.code : '', guest: login ? '' : '1' },
     },
   });
 
@@ -31,7 +38,7 @@ module.exports = handler(['POST'], async (req, res) => {
     prefer: 'return=minimal',
     body: {
       id: order.id, email: user.email, course_id: course.id, amount_paise: amount, status: 'created',
-      raw: deal ? { coupon: deal.code, list_price_paise: course.price_paise, off_paise: deal.off_paise } : null,
+      raw: { guest: !login, phone: phone || null, ...(deal ? { coupon: deal.code, list_price_paise: course.price_paise, off_paise: deal.off_paise } : {}) },
     },
   });
 
@@ -43,5 +50,6 @@ module.exports = handler(['POST'], async (req, res) => {
     key_id: env('RAZORPAY_KEY_ID'),
     course_title: course.title,
     email: user.email,
+    phone,
   });
 });
