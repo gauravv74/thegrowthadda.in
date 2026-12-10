@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var cfgP = fetch('/api/config').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
-  var NAMES = { 'gem-recorded': 'GeM Recorded Course', 'gem-live': 'GeM Live Course' };
+  var NAMES = { 'gem-recorded': 'GeM Recorded Course', 'gem-live': 'GeM Live Course', 'gem-masterclass': 'LIVE GeM Masterclass' };
   var KEY = 'tga_buyer_email';
   // Speed: connect to Razorpay and load its script as soon as the page is idle, not after the click.
   ['https://checkout.razorpay.com', 'https://api.razorpay.com'].forEach(function (h) {
@@ -74,7 +74,7 @@
           prefill: { email: o.email }, readonly: { email: true }, theme: { color: '#f2b63c' },
           notes: { course_id: course },
           handler: function (resp) {
-            var go = function () { location.href = '/thank-you.html?c=' + (course === 'gem-recorded' ? 'recorded' : 'live') + '&v=' + (o.amount / 100) + '&portal=1'; };
+            var go = function () { location.href = '/thank-you.html?c=' + (course === 'gem-recorded' ? 'recorded' : course === 'gem-masterclass' ? 'masterclass' : 'live') + '&v=' + (o.amount / 100) + '&portal=1'; };
             // The webhook also grants the course if this call fails, so always continue to the thank-you page.
             post('/api/verify-payment', resp).then(go, go);
           },

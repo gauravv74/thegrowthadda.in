@@ -18,6 +18,8 @@
     // ?c=recorded → ₹999 Recorded course; anything else → ₹2,999 Live course (Razorpay redirect URL decides)
     var TGA_COURSE = /[?&]c=recorded\b/.test(location.search)
       ? { key: 'recorded', name: 'GeM Recorded Course', value: 999 }
+      : /[?&]c=masterclass\b/.test(location.search)
+      ? { key: 'masterclass', name: 'GeM Live Masterclass', value: 9 }
       : { key: 'live', name: 'GeM Live Course', value: 2999 };
     // Portal checkout passes the amount actually paid (coupons), e.g. &v=499
     var paid = Number((location.search.match(/[?&]v=(\d+(?:\.\d+)?)/) || [])[1]);
@@ -76,8 +78,17 @@
       var wa = document.querySelector('.wa');
       wa.href = wa.href.replace('GeM%20Live%20Course', 'GeM%20Recorded%20Course');
     }
+    if (TGA_COURSE.key === 'masterclass') {
+      document.querySelector('.sub').textContent = 'LIVE GeM Masterclass mein aapki seat book ho gayi hai.';
+      var m = document.querySelectorAll('ol li div');
+      m[0].innerHTML = '<b>Email check kariye 📧</b>Seat confirmation ka mail bhej diya hai (Spam/Promotions folder bhi dekh lijiye).';
+      m[1].innerHTML = '<b>Joining link</b>Masterclass se pehle live link email aur WhatsApp pe aayega.';
+      m[2].innerHTML = '<b>Time pe aa jaiye</b>Notebook saath rakhiye, live doubts bhi le sakte hain.';
+      var wm = document.querySelector('.wa');
+      wm.href = 'https://wa.me/918007974088?text=' + encodeURIComponent('Namaste, maine ₹9 GeM masterclass ki seat book kar li hai.');
+    }
     // Bought through the site checkout: access was emailed, the course is in their account already.
-    if (/[?&]portal=1/.test(location.search)) {
+    if (/[?&]portal=1/.test(location.search) && TGA_COURSE.key !== 'masterclass') {
       var d = document.querySelectorAll('ol li div');
       d[0].innerHTML = '<b>Email check kariye 📧</b>Course access ka mail bhej diya hai (Spam/Promotions folder bhi dekh lijiye).';
       if (TGA_COURSE.key === 'recorded') d[1].innerHTML = '<b>Videos dekhiye</b>Usi email se login kariye (6-digit code) aur turant lectures shuru kariye.';
