@@ -27,7 +27,7 @@ async function list(query, res) {
   const cats = csv(query.cat).filter((c) => C.BY_ID[c]);
   if (cats.length) f.push('category=' + q(inList(cats)));
   const states = csv(query.states);
-  if (states.length) f.push('states=ov.' + q(arr(states.map(C.stateName))));
+  if (states.length) f.push('and=(or(states.ov.' + q(arr(states.map(C.stateName))) + ',states.eq.{}))');
   const days = Number(query.closing);
   if (days > 0 && days < 90) f.push(`end_at=lt.${q(new Date(Date.now() + days * 86400e3).toISOString())}`);
   if (query.hv === '1') f.push('is_high_value=eq.true');

@@ -1,0 +1,50 @@
+name: Sync Live GeM Tenders
+
+on:
+  schedule:
+    # Runs every 4 hours (UTC)
+    - cron: '0 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: 'Number of GeM bid pages to sync (1-30)'
+        required: false
+        default: '10'
+
+concurrency:
+  group: sync-gem-tenders
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check required secret
+        env:
+          TGA_INGEST_TOKEN: ${{ secrets.TGA_INGEST_TOKEN }}
+        run: |
+          if [ -z "$TGA_INGEST_TOKEN" ]; then
+            echo "::error::Missing repository secret TGA_INGEST_TOKEN. Create a token in /admin.html -> Tenders and add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright & Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Sync GeM tenders to The Growth Adda
+        env:
+          TGA_INGEST_TOKEN: ${{ secrets.TGA_INGEST_TOKEN }}
+          TGA_SITE_URL: ${{ vars.TGA_SITE_URL || 'https://thegrowthadda.peerpays.in' }}
+          GEM_SYNC_PAGES: ${{ github.event.inputs.pages || '10' }}
+        run: node tools/sync-gem-tenders.js
