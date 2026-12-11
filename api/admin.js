@@ -181,6 +181,40 @@ const actions = {
     return { ok: true };
   },
 
+  // ─── GeM Tenders ───
+  async tender_overview() {
+    const T = require('./_tenders');
+    const [recent, statuses, tokens, subs] = await Promise.all([
+      db('tenders?select=bid_id,bid_number,title,ai_status,ai_error,end_at,created_at,saved_by,ai->>plain_title&order=created_at.desc&limit=40'),
+      db('tenders?select=ai_status&limit=50000'),
+      db('tender_tokens?select=id,label,created_by,created_at,last_used_at,revoked&order=created_at.desc'),
+      db('tender_subs?select=email,plan,valid_until,updated_at&order=updated_at.desc&limit=200'),
+    ]);
+    const counts = statuses.reduce((m, r) => ((m[r.ai_status] = (m[r.ai_status] || 0) + 1), m), {});
+    return { recent, counts, total: statuses.length, tokens, subs, ai: T.aiConfigured(), plans: Object.values(T.plans()) };
+  },
+
+  async tender_token({ label }, admin) {
+    return { token: await require('./_tenders').newToken({ label: label || 'Chrome', created_by: admin }) };
+  },
+
+  async tender_revoke({ id }) {
+    await db(`tender_tokens?id=eq.${q(id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { revoked: true } });
+    return { ok: true };
+  },
+
+  async tender_analyze({ bid_id }) {
+    return require('./_tenders').analyze(Number(bid_id));
+  },
+
+  async tender_delete({ bid_id }) {
+    const id = Number(bid_id);
+    const [t] = await db(`tenders?select=pdf_key&bid_id=eq.${id}`);
+    if (t && t.pdf_key) await fetch(ociObjectUrl(t.pdf_key, { method: 'DELETE' }), { method: 'DELETE' }).catch(() => {});
+    await db(`tenders?bid_id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' });
+    return { ok: true };
+  },
+
   async dismiss_payment({ id }) {
     await db(`orders?id=eq.${q(id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'dismissed' } });
     return { ok: true };

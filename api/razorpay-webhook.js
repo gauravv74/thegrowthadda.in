@@ -16,7 +16,12 @@ module.exports = handler(['POST'], async (req, res) => {
   const p = evt.payload && evt.payload.payment && evt.payload.payment.entity;
   if (!p) return json(res, 200, { ignored: 'no payment' });
 
-  const [order] = p.order_id ? await db(`orders?select=id,email,course_id,amount_paise&id=eq.${q(p.order_id)}`) : [];
+  const [order] = p.order_id ? await db(`orders?select=id,email,course_id,amount_paise,raw&id=eq.${q(p.order_id)}`) : [];
+  if (order && !order.course_id && order.raw && order.raw.tender_plan) {
+    await require('./_tenders').activatePlan({ email: order.email, plan: order.raw.tender_plan, payment_id: p.id, amount_paise: p.amount });
+    await db(`orders?id=eq.${q(order.id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', payment_id: p.id, updated_at: new Date().toISOString() } });
+    return json(res, 200, { tender_plan: true });
+  }
   if (order && order.course_id) {
     await grant({ email: order.email, course_id: order.course_id, source: 'razorpay', payment_id: p.id, amount_paise: p.amount });
     await db(`orders?id=eq.${q(order.id)}`, {

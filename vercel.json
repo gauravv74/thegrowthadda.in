@@ -1,3 +1,10 @@
 {
-  "regions": ["bom1"]
+  "regions": ["bom1"],
+  "functions": {
+    "api/tender-ingest.js": { "maxDuration": 180 },
+    "api/admin.js": { "maxDuration": 180 }
+  },
+  "crons": [
+    { "path": "/api/tender-ingest?cron=1", "schedule": "30 2 * * *" }
+  ]
 }

@@ -33,6 +33,7 @@
       <button data-tab="courses">Courses</button>
       <button data-tab="lessons">Lessons</button>
       <button data-tab="coupons">🏷️ Coupons</button>
+      <button data-tab="tenders">📑 Tenders</button>
       <button data-tab="payments">Unmatched payments <span class="pill" id="unCount">0</span></button>
     </div>
     <div id="view" class="loading">Loading…</div>
@@ -245,6 +246,54 @@
     return '<div class="panel"><b>Coupons</b><p class="muted" style="font-size:.85rem;margin:.25rem 0 0">Buyer course page pe code daalega, ya link se coupon apne aap lagega (<code>…/gem-recorded-course.html?coupon=CODE</code>). Price hamesha server pe check hota hai.</p></div>' +
       CP.map(couponForm).join('') + '<h2 class="p-h2">New coupon</h2>' + couponForm({ type: 'flat', active: true });
   };
+
+  // ─── GeM Tenders ───
+  var TD = null, NEWTOKEN = '';
+  function loadTenders() {
+    return TGA.api('/api/admin', { body: { action: 'tender_overview' } }).then(function (d) { TD = d; if (tab === 'tenders') draw(); })
+      .catch(function (e) { TGA.toast(e.message, true); });
+  }
+  function tAct(body, msg) {
+    return TGA.api('/api/admin', { body: body }).then(function (r) { if (msg) TGA.toast(msg); return loadTenders().then(function () { return r; }); }).catch(function (e) { TGA.toast(e.message, true); });
+  }
+  views.tenders = function () {
+    if (!TD) { loadTenders(); return '<div class="loading">Loading tenders…</div>'; }
+    var c = TD.counts || {};
+    var ago = function (d) { return d ? new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '—'; };
+    var badge = { done: '<span class="pill" style="background:#e7f7ec;color:#16833a">AI ✓</span>', pending: '<span class="pill" style="background:#eef1f8;color:#3c4566">Pending</span>', failed: '<span class="pill" style="background:#fde8e8;color:#c62828">Failed</span>', nopdf: '<span class="pill" style="background:#eee;color:#666">No PDF</span>' };
+    return '<div class="panel"><b>GeM Tenders</b> &nbsp;<a class="linkbtn" href="/tenders.html" target="_blank">Open /tenders ↗</a>' +
+      '<p class="muted" style="font-size:.88rem;margin:.35rem 0 0">Total <b>' + (TD.total || 0) + '</b> · AI read <b>' + (c.done || 0) + '</b> · pending ' + (c.pending || 0) + ' · failed ' + (c.failed || 0) + ' · without PDF ' + (c.nopdf || 0) +
+      ' · AI key: ' + (TD.ai ? '<b style="color:#16833a">set ✓</b>' : '<b style="color:#c62828">missing (ANTHROPIC_API_KEY)</b>') + '</p></div>' +
+      '<div class="panel"><b>Chrome extension: “Save to TGA”</b><ol style="font-size:.88rem;margin:.5rem 0 .8rem 1.1rem;line-height:1.8">' +
+      '<li><a class="linkbtn" href="/assets/tga-tender-saver.zip" download>Extension zip download karo</a> aur unzip karo.</li>' +
+      '<li>Chrome mein <code>chrome://extensions</code> kholo → <b>Developer mode</b> on → <b>Load unpacked</b> → unzip kiya folder chuno.</li>' +
+      '<li>Neeche se token banao, extension icon pe click karke paste karo → Save &amp; test.</li>' +
+      '<li><a class="linkbtn" href="https://bidplus.gem.gov.in/all-bids" target="_blank">GeM bid list</a> kholo, Sort mein <b>“Bid Start Date: Latest”</b> chuno (naye bids upar), phir “Save this page” dabao. Har page pe 10 bids; RA wale apne aap skip.</li></ol>' +
+      (NEWTOKEN ? '<div style="background:#fffbea;border:1px solid #f2b63c;border-radius:10px;padding:.7rem;margin-bottom:.8rem"><b>Naya token (sirf abhi dikhega, copy kar lo):</b><br><code style="word-break:break-all;font-size:.85rem" id="newTok">' + E(NEWTOKEN) + '</code><br><button type="button" class="btn btn-sm" data-tcopy>Copy</button></div>' : '') +
+      '<form id="tokForm" style="display:flex;gap:.5rem;flex-wrap:wrap"><input name="label" placeholder="Kiska? e.g. Omkar laptop" style="flex:1;min-width:180px;padding:.5rem .7rem;border:1px solid #d6d3d1;border-radius:9px"><button class="btn btn-sm">New extension token</button></form>' +
+      (TD.tokens.length ? '<div class="tscroll" style="margin-top:.8rem"><table class="t"><thead><tr><th>Token</th><th>Made</th><th>Last used</th><th></th></tr></thead><tbody>' + TD.tokens.map(function (t) {
+        return '<tr><td>' + E(t.label || '—') + (t.revoked ? ' <span class="pill">off</span>' : '') + '</td><td>' + ago(t.created_at) + '</td><td>' + ago(t.last_used_at) + '</td><td>' + (t.revoked ? '' : '<button class="btn btn-sm btn-danger" data-trevoke="' + E(t.id) + '">Band karo</button>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '') + '</div>' +
+      '<div class="panel tscroll"><b>Recently saved</b><table class="t" style="margin-top:.6rem"><thead><tr><th>Bid</th><th>Item</th><th>AI</th><th>Saved</th><th></th></tr></thead><tbody>' +
+      (TD.recent.length ? TD.recent.map(function (t) {
+        return '<tr><td><a class="linkbtn" href="/tender.html?id=' + t.bid_id + '" target="_blank">' + E(t.bid_number) + '</a></td><td style="max-width:320px">' + E(t.plain_title || t.title) + (t.ai_error ? '<br><small style="color:#c62828">' + E(t.ai_error) + '</small>' : '') + '</td><td>' + (badge[t.ai_status] || E(t.ai_status)) + '</td><td>' + ago(t.created_at) + '<br><small class="muted">' + E(t.saved_by || '') + '</small></td>' +
+          '<td style="white-space:nowrap"><button class="btn btn-sm btn-ghost" data-tread="' + t.bid_id + '">Read again</button> <button class="btn btn-sm btn-danger" data-tdel="' + t.bid_id + '">Delete</button></td></tr>';
+      }).join('') : '<tr><td colspan="5" class="muted">Abhi koi tender nahi. Extension se GeM page save karo.</td></tr>') + '</tbody></table></div>' +
+      '<div class="panel tscroll"><b>Pro members</b> <small class="muted">(' + TD.plans.map(function (p) { return p.label + ' ₹' + p.rupees; }).join(' · ') + ')</small><table class="t" style="margin-top:.6rem"><thead><tr><th>Email</th><th>Plan</th><th>Valid till</th></tr></thead><tbody>' +
+      (TD.subs.length ? TD.subs.map(function (s) { return '<tr><td>' + E(s.email) + '</td><td>' + E(s.plan) + '</td><td>' + (new Date(s.valid_until) > new Date() ? '' : '❌ ') + ago(s.valid_until) + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="muted">Abhi koi nahi</td></tr>') + '</tbody></table></div>';
+  };
+  view.addEventListener('submit', function (ev) {
+    if (ev.target.id !== 'tokForm') return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    tAct({ action: 'tender_token', label: ev.target.label.value }, 'Token bana ✓').then(function (r) { if (r && r.token) { NEWTOKEN = r.token; draw(); } });
+  }, true);
+  view.addEventListener('click', function (ev) {
+    var t = ev.target, v;
+    if (t.hasAttribute('data-tcopy')) { navigator.clipboard.writeText(NEWTOKEN).then(function () { TGA.toast('Copied ✓'); }); }
+    else if ((v = t.getAttribute('data-trevoke'))) { if (confirm('Is token wala extension band ho jayega. Pakka?')) tAct({ action: 'tender_revoke', id: v }, 'Token band ✓'); }
+    else if ((v = t.getAttribute('data-tread'))) { t.disabled = true; t.textContent = 'Reading…'; tAct({ action: 'tender_analyze', bid_id: v }, 'Done'); }
+    else if ((v = t.getAttribute('data-tdel'))) { if (confirm('Ye tender aur uska PDF delete ho jayega. Pakka?')) tAct({ action: 'tender_delete', bid_id: v }, 'Deleted ✓'); }
+  });
 
   function courseForm(c) {
     return '<form class="panel" data-course>' +

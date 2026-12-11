@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "TGA Tender Saver",
+  "version": "1.0.0",
+  "description": "Save the GeM bids you are looking at to The Growth Adda tenders section, one page at a time.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://bidplus.gem.gov.in/*",
+    "https://thegrowthadda.peerpays.in/*",
+    "http://localhost:3000/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://bidplus.gem.gov.in/*"],
+      "js": ["hook.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://bidplus.gem.gov.in/*"],
+      "js": ["panel.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "TGA Tender Saver", "default_icon": "icon128.png" },
+  "icons": { "128": "icon128.png" }
+}

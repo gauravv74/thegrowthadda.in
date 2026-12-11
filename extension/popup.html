@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  body { width: 300px; margin: 0; font: 13px/1.45 system-ui, -apple-system, Segoe UI, Arial, sans-serif; color: #1d2540; }
+  header { background: linear-gradient(135deg, #f2b63c, #ffd25a); padding: 14px 16px; font-weight: 800; font-size: 15px; }
+  main { padding: 14px 16px 16px; }
+  label { display: block; font-weight: 700; font-size: 12px; margin: 10px 0 4px; }
+  input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #d6d3d1; border-radius: 8px; font: inherit; }
+  button { margin-top: 12px; width: 100%; padding: 9px; border: 0; border-radius: 9px; background: #1d2540; color: #fff; font-weight: 800; cursor: pointer; }
+  p { color: #57534e; font-size: 12px; margin: 8px 0 0; }
+  #msg { min-height: 1.2em; font-weight: 700; }
+  .ok { color: #15803d; } .bad { color: #b91c1c; }
+  a { color: #b45309; }
+</style>
+</head>
+<body>
+<header>📑 TGA Tender Saver</header>
+<main>
+  <label for="token">Extension token</label>
+  <input id="token" placeholder="tga_…" autocomplete="off" spellcheck="false">
+  <p>Token: TGA Admin → Tenders → “New extension token”.</p>
+  <label for="site">Website</label>
+  <input id="site">
+  <button id="save">Save &amp; test</button>
+  <p id="msg"></p>
+  <p>Phir <a href="https://bidplus.gem.gov.in/all-bids" target="_blank">GeM bid list</a> kholo. Neeche right mein “Save to TGA” panel aayega.</p>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>
