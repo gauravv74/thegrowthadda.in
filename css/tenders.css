@@ -238,20 +238,21 @@ body.t-page { background: var(--soft); }
 @media (max-width: 979px) { .t-mail { transform: none; } }
 @media (max-width: 560px) { .t-mail { display: none; } }
 
-.t-cats { background: #fff; border-bottom: 1px solid var(--line3); padding: 1.6rem 0 1.4rem; }
+.t-cats { background: #fff; border-bottom: 1px solid var(--line3); padding: 1.2rem 0 1.1rem; }
 .t-cats-head { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin-bottom: .9rem; }
 .t-cats-head h2 { font-size: 1.25rem; font-weight: 900; color: var(--ink); }
 .t-cats-head span { font-size: .82rem; color: #8a90a6; font-weight: 600; }
-.t-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .55rem; }
-.t-tile { display: flex; align-items: center; gap: .6rem; text-align: left; border: 1px solid var(--line3); background: var(--soft); border-radius: 14px; padding: .7rem .75rem; cursor: pointer; font: inherit; color: var(--ink); transition: border-color .15s, transform .15s, background .15s; }
-.t-tile:hover { border-color: var(--gold); background: #fff8e6; transform: translateY(-1px); }
-.t-tile i { font-style: normal; font-size: 1.35rem; line-height: 1; }
-.t-tile b { display: block; font-size: .84rem; font-weight: 800; line-height: 1.2; }
-.t-tile small { display: block; font-size: .72rem; color: #8a90a6; font-weight: 600; }
-.t-tile > span { min-width: 0; }
+.t-tiles { display: flex; flex-wrap: wrap; gap: .45rem; }
+.t-tile { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--line3); background: var(--soft); border-radius: 999px; padding: .42rem .75rem .42rem .6rem; cursor: pointer; font: inherit; color: var(--ink); transition: border-color .15s, background .15s; white-space: nowrap; }
+.t-tile:hover { border-color: var(--gold); background: #fff8e6; }
+.t-tile.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+.t-tile.on small { background: rgba(255,255,255,.18); color: #fff; }
+.t-tile i { font-style: normal; font-size: 1rem; line-height: 1; }
+.t-tile b { font-size: .84rem; font-weight: 700; }
+.t-tile small { font-size: .7rem; font-weight: 800; color: #5b6280; background: #fff; border-radius: 999px; padding: .05rem .4rem; }
 @media (max-width: 640px) {
-  .t-tiles { grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-template-columns: none; grid-auto-columns: 46%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .3rem; scrollbar-width: none; }
-  .t-tile { scroll-snap-align: start; }
+  .t-tiles { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem; padding: 0 1rem .2rem; }
+  .t-tiles::-webkit-scrollbar { display: none; }
 }
 
 .t-steps { display: grid; gap: 1rem; margin-top: 1.8rem; }
@@ -314,3 +315,15 @@ body.t-page { background: var(--soft); }
 .a-dists label { display: flex; align-items: center; gap: .4rem; font-size: .84rem; cursor: pointer; }
 .a-add { margin: .3rem 0 .2rem; max-width: 100%; }
 .t-saved { margin-top: .9rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: .8rem 1rem; font-size: .92rem; color: #14532d; }
+
+/* ─── Item lists, list heading, locked fade ─── */
+.t-items { font-size: .8rem; color: #8a90a6; margin-top: -.3rem; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.t-list-h { font-size: 1.25rem; font-weight: 900; color: var(--ink); margin-bottom: .2rem; }
+.t-lock:nth-last-of-type(-n+2) { opacity: .7; }
+.d-items { display: flex; flex-wrap: wrap; gap: .35rem; font-weight: 600; }
+.d-items i { font-style: normal; font-size: .85rem; background: var(--soft); border: 1px solid var(--line3); border-radius: 8px; padding: .2rem .5rem; }
+@media (max-width: 640px) {
+  .t-hero { padding: 2rem 0 1.7rem; }
+  .t-hero .t-chips { display: none; } /* the category pills just below do the same job */
+  .t-hero p.t-lead { font-size: .95rem; }
+}

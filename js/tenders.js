@@ -39,7 +39,21 @@
     return parts.join(', ') + (cs.length + ss.length > parts.length ? ' +' + (cs.length + ss.length - parts.length) : '');
   }
 
-  function titleOf(t) { return t.title || t.bid_number; }
+  // GeM joins a bid's items with "," (no space) and often repeats them: "Chair,Chair,Table".
+  // Names that have their own ", " (with a space) stay whole.
+  function itemsOf(t) {
+    var seen = {}, out = [];
+    String(t.title || '').split(/,(?!\s)/).forEach(function (x) {
+      x = x.replace(/\s+/g, ' ').trim(); var k = x.toLowerCase();
+      if (x && !seen[k]) { seen[k] = 1; out.push(x); }
+    });
+    return out;
+  }
+  function titleOf(t) { return itemsOf(t)[0] || t.bid_number; }
+  function moreItems(t) {
+    var it = itemsOf(t);
+    return it.length > 1 ? '<div class="t-items">+' + (it.length - 1) + ' aur item' + (it.length > 2 ? 's' : '') + ': ' + E(it.slice(1, 4).join(', ')) + (it.length > 4 ? '…' : '') + '</div>' : '';
+  }
 
   function card(t) {
     var c = closes(t.end_at);
@@ -51,7 +65,7 @@
     if (c.cls === 'red' && c.ms > 0) badges.push('<span class="t-badge red">Closing soon</span>');
     return '<article class="' + cls + '">' +
       '<div class="t-top">' + badges.join('') + '<span class="t-num" style="margin-left:auto">' + E(t.bid_number) + '</span></div>' +
-      '<h3><a href="/tender.html?id=' + t.bid_id + '">' + E(titleOf(t)) + '</a></h3>' +
+      '<h3><a href="/tender.html?id=' + t.bid_id + '">' + E(titleOf(t)) + '</a></h3>' + moreItems(t) +
       '<div class="t-buyer">' + E([t.department, t.ministry].filter(Boolean).filter(function (v, i, s) { return s.indexOf(v) === i; }).join(' · ') || 'GeM buyer') + '</div>' +
       '<div class="t-loc">📍 ' + (where ? '<b>' + E(where) + '</b>' : '<span>Location: bid PDF mein</span>') + '</div>' +
       '<div class="t-meta">' +
@@ -186,5 +200,5 @@
     }).catch(function () {});
   }
 
-  window.TT = { inr: inr, closes: closes, date: date, card: card, lockedCard: lockedCard, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, navInto: navInto, setCats: setCats, CATS: CATS, placeOf: placeOf, setPlans: setPlans, planCards: planCards, showPlans: showPlans, start: start, me: me };
+  window.TT = { inr: inr, closes: closes, date: date, card: card, lockedCard: lockedCard, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, itemsOf: itemsOf, navInto: navInto, setCats: setCats, CATS: CATS, placeOf: placeOf, setPlans: setPlans, planCards: planCards, showPlans: showPlans, start: start, me: me };
 })();

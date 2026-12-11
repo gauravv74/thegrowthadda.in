@@ -8,7 +8,8 @@ const T = require('./_tenders');
 const C = require('./_categories');
 
 const PAGE = 20;
-const SAMPLE = 4; // free visitors see this many full tenders per search; the rest come locked (no title, buyer or link)
+const SAMPLE = 4; // free visitors see this many full tenders per search…
+const LOCKED = 4; // …then this many locked ones (no title, buyer or link) and the total count
 const clean = (s, n = 80) => String(s || '').replace(/[,()*"\\%]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const SELECT = 'bid_id,bid_number,title,category,quantity,ministry,department,is_high_value,start_at,end_at,state,city,states,cities,created_at';
 const csv = (v, n = 40) => String(v || '').split(',').map((x) => clean(x, 60)).filter(Boolean).slice(0, n);
@@ -64,7 +65,8 @@ async function list(query, req, res) {
   if (query.hv === '1') f.push('is_high_value=eq.true');
   const order = query.sort === 'closing' ? 'end_at.asc' : 'created_at.desc';
   const page = pro ? Math.max(1, Math.min(200, Number(query.page) || 1)) : 1;
-  const { rows, total } = await rowsAndCount(`tenders?select=${SELECT}&${f.join('&')}&order=${order}&limit=${PAGE + 1}&offset=${(page - 1) * PAGE}`);
+  const limit = pro ? PAGE + 1 : SAMPLE + LOCKED;
+  const { rows, total } = await rowsAndCount(`tenders?select=${SELECT}&${f.join('&')}&order=${order}&limit=${limit}&offset=${(page - 1) * PAGE}`);
   res.setHeader('Cache-Control', user ? 'private, no-store' : 'public, max-age=60');
   const items = rows.slice(0, PAGE).map((t, i) => (pro || i < SAMPLE ? T.publicRow(t) : lockedRow(t)));
   json(res, 200, { items, more: pro && rows.length > PAGE, page, total, pro, logged_in: !!user, sample: pro ? null : SAMPLE });

@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="css/course.css">
   <link rel="stylesheet" href="css/portal.css">
-  <link rel="stylesheet" href="css/tenders.css?v=20261212">
+  <link rel="stylesheet" href="css/tenders.css?v=20261212b">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="js/portal.js" defer></script>
-  <script src="js/tenders.js?v=20261212" defer></script>
+  <script src="js/tenders.js?v=20261212b" defer></script>
 </head>
 <body class="t-page">
   <header class="nav">
@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', function () {
       '<h1>' + E(TT.titleOf(T)) + '</h1><div class="d-buyer">' + E([T.department, T.ministry].filter(Boolean).filter(function (v, i, s) { return s.indexOf(v) === i; }).join(' · ')) + '</div>';
 
     var main = '<div class="d-card"><h2>📦 Kya chahiye</h2><div class="d-facts">' +
-      fact('Item', E(T.title), true) +
+      fact(TT.itemsOf(T).length > 1 ? TT.itemsOf(T).length + ' items' : 'Item', TT.itemsOf(T).length > 1 ? '<span class="d-items">' + TT.itemsOf(T).map(function (x) { return '<i>' + E(x) + '</i>'; }).join('') + '</span>' : E(TT.titleOf(T)), true) +
       fact('Quantity', T.quantity ? Number(T.quantity).toLocaleString('en-IN') : null) +
       fact('Category', cat.emoji + ' ' + E(cat.label)) +
       fact('Delivery location', loc ? E(loc) : 'Bid PDF mein dekhiye', true) +
