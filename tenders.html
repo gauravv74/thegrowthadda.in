@@ -44,12 +44,12 @@
         <button type="submit">Search</button>
       </form>
       <div class="t-chips" id="chips"><span>Try</span>
-        <button class="t-chip" data-q="furniture">Furniture</button>
-        <button class="t-chip" data-q="computer">Computers</button>
-        <button class="t-chip" data-q="cctv">CCTV</button>
-        <button class="t-chip" data-q="manpower">Manpower</button>
-        <button class="t-chip" data-q="medical">Medical</button>
-        <button class="t-chip" data-q="stationery">Stationery</button>
+        <button class="t-chip" data-cat="furniture">🪑 Furniture</button>
+        <button class="t-chip" data-cat="it">💻 Computers</button>
+        <button class="t-chip" data-cat="cctv">📹 CCTV</button>
+        <button class="t-chip" data-cat="manpower">👷 Manpower</button>
+        <button class="t-chip" data-cat="medical">🩺 Medical</button>
+        <button class="t-chip" data-cat="stationery">📎 Stationery</button>
       </div>
       <div class="t-stats">
         <div class="t-stat"><b id="sOpen">—</b><small>Open tenders</small></div>
@@ -61,6 +61,7 @@
 
   <div class="t-bar">
     <div class="t-wrap" id="filters">
+      <select class="t-sel" id="fCat" aria-label="Category"><option value="">All categories</option></select>
       <select class="t-sel" id="fState" aria-label="State"><option value="">All states</option></select>
       <select class="t-sel" id="fMin" aria-label="Ministry"><option value="">All ministries</option></select>
       <select class="t-sel" id="fClose" aria-label="Closing">
@@ -74,6 +75,7 @@
 
   <main class="t-main">
     <div class="t-wrap">
+      <div class="t-mine" id="mine" hidden></div>
       <div class="t-count"><span id="count">Loading tenders…</span><button class="t-clear" id="clear" hidden>Clear filters</button></div>
       <div class="t-grid" id="grid"></div>
       <button class="btn btn-ghost t-more" id="more" hidden>Load more tenders</button>
@@ -146,7 +148,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var $ = function (id) { return document.getElementById(id); };
-  var grid = $('grid'), state = { q: '', state: '', ministry: '', closing: '', sort: 'new', hv: '', read: '', page: 1 };
+  var grid = $('grid'), state = { q: '', cat: '', state: '', states: '', ministry: '', closing: '', sort: 'new', hv: '', read: '', page: 1 };
   var p = new URLSearchParams(location.search);
   Object.keys(state).forEach(function (k) { if (p.get(k)) state[k] = p.get(k); });
   state.page = 1;
@@ -154,10 +156,11 @@ document.addEventListener('DOMContentLoaded', function () {
   TT.navInto($('navRight'));
 
   function sync() {
-    $('fState').value = state.state; $('fMin').value = state.ministry; $('fClose').value = state.closing; $('fSort').value = state.sort;
+    if (state.cat && !$('fCat').querySelector('option[value="' + state.cat + '"]')) $('fCat').insertAdjacentHTML('beforeend', '<option value="' + TGA.esc(state.cat) + '">' + (state.cat.indexOf(',') > 0 ? 'My categories' : TGA.esc(state.cat)) + '</option>');
+    $('fCat').value = state.cat; $('fState').value = state.state; $('fMin').value = state.ministry; $('fClose').value = state.closing; $('fSort').value = state.sort;
     $('fHv').classList.toggle('on', state.hv === '1'); $('fRead').classList.toggle('on', state.read === '1');
-    ['fState', 'fMin', 'fClose'].forEach(function (id) { $(id).classList.toggle('on', !!$(id).value); });
-    var any = state.q || state.state || state.ministry || state.closing || state.hv || state.read;
+    ['fCat', 'fState', 'fMin', 'fClose'].forEach(function (id) { $(id).classList.toggle('on', !!$(id).value); });
+    var any = state.q || state.cat || state.states || state.state || state.ministry || state.closing || state.hv || state.read;
     $('clear').hidden = !any;
     var qs = Object.keys(state).filter(function (k) { return state[k] && k !== 'page' && !(k === 'sort' && state[k] === 'new'); }).map(function (k) { return k + '=' + encodeURIComponent(state[k]); }).join('&');
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
@@ -189,6 +192,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (s.error) return;
     $('sOpen').textContent = Number(s.open || 0).toLocaleString('en-IN');
     $('sToday').textContent = Number(s.today || 0).toLocaleString('en-IN');
+    TT.setCats(s.categories);
+    var keep = $('fCat').value;
+    $('fCat').innerHTML = '<option value="">All categories</option>' + (s.categories || []).map(function (c) { return '<option value="' + c.id + '">' + c.emoji + ' ' + TGA.esc(c.label) + (c.n ? ' (' + c.n + ')' : '') + '</option>'; }).join('');
+    if (keep) state.cat = keep;
+    if (grid.querySelector('.t-card')) load();
     if (s.today) $('kick').textContent = s.today + ' new GeM bids in the last 24 hours';
     s.states.forEach(function (x) { $('fState').insertAdjacentHTML('beforeend', '<option value="' + TGA.esc(x.name) + '">' + TGA.esc(x.name) + ' (' + x.n + ')</option>'); });
     s.ministries.forEach(function (x) { $('fMin').insertAdjacentHTML('beforeend', '<option value="' + TGA.esc(x.name) + '">' + TGA.esc(x.name.replace(/^Ministry of /, '')) + ' (' + x.n + ')</option>'); });
@@ -205,17 +213,32 @@ document.addEventListener('DOMContentLoaded', function () {
   }).catch(function () {});
 
   $('searchForm').onsubmit = function (e) { e.preventDefault(); state.q = $('q').value.trim(); load(); $('grid').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-  $('chips').onclick = function (e) { var b = e.target.closest('[data-q]'); if (!b) return; $('q').value = state.q = b.getAttribute('data-q'); load(); };
+  $('chips').onclick = function (e) { var b = e.target.closest('[data-cat]'); if (!b) return; state.cat = b.getAttribute('data-cat'); load(); $('grid').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  $('fCat').onchange = function () { state.cat = this.value; load(); };
   $('fState').onchange = function () { state.state = this.value; load(); };
   $('fMin').onchange = function () { state.ministry = this.value; load(); };
   $('fClose').onchange = function () { state.closing = this.value; load(); };
   $('fSort').onchange = function () { state.sort = this.value; load(); };
   $('fHv').onclick = function () { state.hv = state.hv ? '' : '1'; load(); };
   $('fRead').onclick = function () { state.read = state.read ? '' : '1'; load(); };
-  $('clear').onclick = function () { state = { q: '', state: '', ministry: '', closing: '', sort: 'new', hv: '', read: '', page: 1 }; $('q').value = ''; load(); };
+  $('clear').onclick = function () { state = { q: '', cat: '', state: '', states: '', ministry: '', closing: '', sort: 'new', hv: '', read: '', page: 1 }; $('q').value = ''; $('mine').hidden = true; load(); };
   $('more').onclick = function () { this.disabled = true; state.page++; load(true); };
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-plan]'); if (b) TT.buyPlan(b.getAttribute('data-plan'), b); });
-  load();
+  // ?mine=1 (link in the daily email): show the member's own groups and area.
+  if (p.get('mine')) {
+    TGA.session().then(function (s) {
+      if (!s) { location.href = '/login.html?next=' + encodeURIComponent('/tenders.html?mine=1'); return; }
+      return TGA.api('/api/tenders', { body: { action: 'me' } }).then(function (me) {
+        var pr = me.profile || {}, cats = pr.alert_categories || [], sts = pr.alert_states || [];
+        TT.setCats(me.categories);
+        state.cat = cats.join(','); state.states = sts.join(',');
+        var names = cats.map(function (c) { return TT.CATS[c] ? TT.CATS[c].emoji + ' ' + TT.CATS[c].label : c; });
+        $('mine').innerHTML = '<b>Aapke tenders</b><span>' + TGA.esc(names.join(', ') || 'Sab categories') + ' · ' + TGA.esc(sts.join(', ') || 'All India') + '</span><a href="/tender-account.html">Badlo</a>';
+        $('mine').hidden = false;
+        load();
+      });
+    }).catch(function () { load(); });
+  } else load();
 });
 </script>
 </body>

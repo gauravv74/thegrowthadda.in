@@ -24,7 +24,8 @@ const actions = {
     const had = new Map(existing.map((r) => [r.bid_id, r]));
     // New rows get saved_by; known rows only get their listing fields refreshed (closing date can move).
     const fresh = list.filter((t) => !had.has(t.bid_id)).map((t) => ({ ...t, saved_by: who }));
-    const old = list.filter((t) => had.has(t.bid_id));
+    // Known rows keep their group (the AI may have corrected it), so only listing fields are refreshed.
+    const old = list.filter((t) => had.has(t.bid_id)).map(({ category, ...t }) => t);
     if (fresh.length) await db('tenders?on_conflict=bid_id', { method: 'POST', prefer: 'resolution=ignore-duplicates,return=minimal', body: fresh });
     if (old.length) await db('tenders?on_conflict=bid_id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: old });
     const needPdf = list.filter((t) => !(had.get(t.bid_id) || {}).pdf_key).map((t) => ({ bid_id: t.bid_id, bid_number: t.bid_number }));

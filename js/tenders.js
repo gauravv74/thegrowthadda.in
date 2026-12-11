@@ -29,12 +29,16 @@
     return new Date(d).toLocaleString('en-IN', o);
   }
 
+  var CATS = {};
+  function setCats(list) { (list || []).forEach(function (c) { CATS[c.id] = c; }); }
+
   function titleOf(t) { return (t.ai && t.ai.plain_title) || t.title || t.bid_number; }
 
   function card(t) {
     var c = closes(t.end_at), a = t.ai || {};
     var cls = 't-card' + (c.cls === 'red' ? ' urgent' : c.cls === 'amber' ? ' soon' : t.is_high_value ? ' hv' : '');
-    var badges = [];
+    var badges = [], cat = CATS[t.category];
+    if (cat && cat.id !== 'other') badges.push('<span class="t-badge cat">' + cat.emoji + ' ' + E(cat.label) + '</span>');
     if (a.state || t.state) badges.push('<span class="t-badge">📍 ' + E(a.state || t.state) + '</span>');
     if (t.is_high_value) badges.push('<span class="t-badge gold">★ High value</span>');
     if (t.ai_status === 'done') badges.push('<span class="t-badge ai">✨ AI read</span>');
@@ -99,5 +103,5 @@
     }).catch(function () {});
   }
 
-  window.TT = { inr: inr, closes: closes, date: date, card: card, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, navInto: navInto };
+  window.TT = { inr: inr, closes: closes, date: date, card: card, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, navInto: navInto, setCats: setCats, CATS: CATS };
 })();

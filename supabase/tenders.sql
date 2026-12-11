@@ -71,4 +71,5 @@ alter table public.tender_subs     enable row level security;
 alter table public.tender_profiles enable row level security;
 alter table public.tender_tokens   enable row level security;
 -- No policies: only the server (service-role key) reads or writes these tables.
+-- Groups and member areas: see tenders-categories.sql (run it after this file).
 grant all on public.tenders, public.tender_subs, public.tender_profiles, public.tender_tokens to service_role;

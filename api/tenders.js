@@ -1,14 +1,17 @@
 // /api/tenders — the public GeM Tenders section.
-//   GET  ?q=&ministry=&state=&closing=7&hv=1&sort=new|closing&page=1   → list of open tenders
+//   GET  ?q=&cat=furniture,it&state=&states=A,B&ministry=&closing=7&hv=1&sort=new|closing&page=1 → open tenders
 //   GET  ?id=<bid_id>                                                   → one tender (paid members see everything)
 //   GET  ?stats=1                                                       → counts + filter options
 //   POST { action: 'me' | 'save_profile' | 'checkout', ... }           → member actions (login required)
 const { env, json, handler, readJson, httpError, getUser, optionalUser, db, q, razorpay } = require('./_lib');
 const T = require('./_tenders');
+const C = require('./_categories');
 
 const PAGE = 20;
 const clean = (s, n = 80) => String(s || '').replace(/[,()*"\\%]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-const SELECT = 'bid_id,bid_number,title,quantity,ministry,department,is_high_value,start_at,end_at,state,value_inr,emd_inr,ai_status,created_at,ai';
+const SELECT = 'bid_id,bid_number,title,category,quantity,ministry,department,is_high_value,start_at,end_at,state,value_inr,emd_inr,ai_status,created_at,ai';
+const csv = (v, n = 40) => String(v || '').split(',').map((x) => clean(x, 60)).filter(Boolean).slice(0, n);
+const inList = (vals) => 'in.(' + vals.map((v) => '"' + v + '"').join(',') + ')';
 
 async function list(query, res) {
   const now = new Date().toISOString();
@@ -20,6 +23,10 @@ async function list(query, res) {
   }
   if (query.ministry) f.push(`ministry=eq.${q(String(query.ministry).slice(0, 200))}`);
   if (query.state) f.push(`state=eq.${q(String(query.state).slice(0, 60))}`);
+  const cats = csv(query.cat).filter((c) => C.BY_ID[c]);
+  if (cats.length) f.push('category=' + q(inList(cats)));
+  const states = csv(query.states);
+  if (states.length) f.push('state=' + q(inList(states)));
   const days = Number(query.closing);
   if (days > 0 && days < 90) f.push(`end_at=lt.${q(new Date(Date.now() + days * 86400e3).toISOString())}`);
   if (query.hv === '1') f.push('is_high_value=eq.true');
@@ -33,7 +40,7 @@ async function list(query, res) {
 
 async function stats(res) {
   const now = new Date();
-  const rows = await db(`tenders?select=ministry,state,created_at&end_at=gt.${q(now.toISOString())}&limit=20000`);
+  const rows = await db(`tenders?select=ministry,state,category,created_at&end_at=gt.${q(now.toISOString())}&limit=20000`);
   const count = (k) => Object.entries(rows.reduce((m, r) => (r[k] ? ((m[r[k]] = (m[r[k]] || 0) + 1), m) : m), {}))
     .sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ name, n }));
   const dayAgo = now.getTime() - 86400e3;
@@ -43,6 +50,7 @@ async function stats(res) {
     today: rows.filter((r) => new Date(r.created_at).getTime() > dayAgo).length,
     ministries: count('ministry').slice(0, 40),
     states: count('state'),
+    categories: C.publicList().map((c) => ({ ...c, n: rows.filter((r) => (r.category || 'other') === c.id).length })),
     plans: Object.values(T.plans()),
   });
 }
@@ -62,9 +70,9 @@ const actions = {
   async me(user) {
     const [sub, [profile]] = await Promise.all([
       T.subscription(user.email),
-      db(`tender_profiles?select=company,alert_keywords,alerts_on&email=eq.${q(user.email)}`),
+      db(`tender_profiles?select=company,alert_keywords,alert_categories,alert_states,alert_cities,alerts_on&email=eq.${q(user.email)}`),
     ]);
-    return { email: user.email, pro: await T.isPro(user.email), sub, profile: profile || null, plans: Object.values(T.plans()) };
+    return { email: user.email, pro: await T.isPro(user.email), sub, profile: profile || null, plans: Object.values(T.plans()), categories: C.publicList() };
   },
 
   async save_profile(user, body) {
@@ -77,11 +85,14 @@ const actions = {
       mse: !!c.mse, startup: !!c.startup, oem: !!c.oem,
       states: (Array.isArray(c.states) ? c.states : []).map((s) => String(s).slice(0, 40)).slice(0, 40),
     };
-    const keywords = (Array.isArray(body.alert_keywords) ? body.alert_keywords : String(body.alert_keywords || '').split(','))
-      .map((k) => String(k).trim().toLowerCase().slice(0, 40)).filter(Boolean).slice(0, 30);
+    const list = (v, n, len) => (Array.isArray(v) ? v : String(v || '').split(',')).map((k) => String(k).trim().slice(0, len)).filter(Boolean).slice(0, n);
+    const keywords = list(body.alert_keywords, 30, 40).map((k) => k.toLowerCase());
+    const categories = list(body.alert_categories, 20, 30).filter((c) => C.BY_ID[c]);
+    const states = [...new Set(list(body.alert_states, 40, 60).map(C.stateName))];
+    const cities = list(body.alert_cities, 30, 40);
     await db('tender_profiles?on_conflict=email', {
       method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
-      body: { email: user.email, company, alert_keywords: keywords, alerts_on: body.alerts_on !== false, updated_at: new Date().toISOString() },
+      body: { email: user.email, company, alert_keywords: keywords, alert_categories: categories, alert_states: states, alert_cities: cities, alerts_on: body.alerts_on !== false, updated_at: new Date().toISOString() },
     });
     return { ok: true };
   },

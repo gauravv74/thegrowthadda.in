@@ -1,6 +1,7 @@
 // Shared code for the GeM Tenders section: plans, access rules, the AI reader and alert emails.
 const crypto = require('crypto');
 const { env, db, q, httpError, isAdmin, ociObjectUrl } = require('./_lib');
+const C = require('./_categories');
 
 // ─── Plans (prices in rupees; change with TENDER_PRICE_MONTHLY / TENDER_PRICE_YEARLY on Vercel) ───
 function plans() {
@@ -55,7 +56,7 @@ function publicRow(t, { pro = false, detail = false } = {}) {
     bid_id: t.bid_id, bid_number: t.bid_number, title: t.title, quantity: t.quantity,
     ministry: t.ministry, department: t.department, is_high_value: t.is_high_value,
     start_at: t.start_at, end_at: t.end_at, state: t.state, value_inr: t.value_inr, emd_inr: t.emd_inr,
-    ai_status: t.ai_status, created_at: t.created_at,
+    ai_status: t.ai_status, created_at: t.created_at, category: t.category || 'other',
     gem_url: 'https://bidplus.gem.gov.in/showbidDocument/' + t.bid_id,
   };
   if (ai) {
@@ -100,6 +101,7 @@ function fromGem(doc) {
     bid_id: bidId,
     bid_number: bidNumber,
     title: String(first(doc.bd_category_name) || first(doc.b_category_name) || '').slice(0, 2000),
+    category: C.categorize(first(doc.bd_category_name) || first(doc.b_category_name)),
     quantity: Number(first(doc.b_total_quantity)) || null,
     ministry: first(doc.ba_official_details_minName) || null,
     department: first(doc.ba_official_details_deptName) || null,
@@ -119,11 +121,12 @@ const nul = (type) => ({ anyOf: [{ type }, { type: 'null' }] });
 const SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['plain_title', 'summary', 'hinglish', 'state', 'city', 'estimated_value_inr', 'emd_inr', 'epbg_percent', 'delivery_days',
+  required: ['plain_title', 'category', 'summary', 'hinglish', 'state', 'city', 'estimated_value_inr', 'emd_inr', 'epbg_percent', 'delivery_days',
     'bid_end', 'bid_open', 'pre_bid', 'evaluation', 'eligibility', 'min_turnover_lakh', 'min_experience_years', 'past_performance_percent',
     'mse_exemption', 'startup_exemption', 'documents', 'watch_out'],
   properties: {
     plain_title: { type: 'string' },
+    category: { type: 'string', enum: C.IDS },
     summary: { type: 'string' },
     hinglish: { type: 'string' },
     state: nul('string'),
@@ -156,6 +159,7 @@ const SCHEMA = {
 const PROMPT = `You are reading an Indian GeM (Government e-Marketplace) bid document for small sellers who will decide whether to bid.
 Read every page. Fill the JSON fields:
 - plain_title: what is being bought, in at most 9 plain English words with the quantity (e.g. "4,500 bed mattresses for UP schools").
+- category: the one group that best fits what is being bought: ${C.CATEGORIES.map((c) => c.id + ' (' + c.label + ')').join(', ')}.
 - summary: 2-3 short sentences: what, how many, where it goes, how long to deliver, and who can bid.
 - hinglish: the same idea in one simple Hinglish line written in Latin script (e.g. "UP ke schools ko 4,500 gadde chahiye, 60 din mein delivery").
 - state / city: consignee (delivery) location. If several, the main one.
@@ -177,7 +181,7 @@ function aiConfigured() {
 
 // Read one saved bid PDF with Claude and store the result on the tender row.
 async function analyze(bidId) {
-  const [t] = await db(`tenders?select=bid_id,pdf_key&bid_id=eq.${Number(bidId)}`);
+  const [t] = await db(`tenders?select=bid_id,pdf_key,category&bid_id=eq.${Number(bidId)}`);
   if (!t) throw httpError(404, 'Tender not found');
   if (!t.pdf_key) {
     await db(`tenders?bid_id=eq.${t.bid_id}`, { method: 'PATCH', prefer: 'return=minimal', body: { ai_status: 'nopdf' } });
@@ -195,11 +199,13 @@ async function analyze(bidId) {
   const client = new Anthropic();
   let res;
   try {
+    const model = env('TENDER_AI_MODEL', 'claude-opus-5-5');
+    // Server-side refusal fallbacks exist for Opus/Sonnet/Fable only; Haiku has none.
+    const fb = /haiku/.test(model) ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' };
     res = await client.beta.messages.create({
-      model: env('TENDER_AI_MODEL', 'claude-opus-5-5'),
+      model,
       max_tokens: 16000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
+      ...fb,
       output_config: { effort: env('TENDER_AI_EFFORT', 'low'), format: { type: 'json_schema', schema: SCHEMA } },
       messages: [{
         role: 'user',
@@ -224,7 +230,9 @@ async function analyze(bidId) {
     method: 'PATCH', prefer: 'return=minimal',
     body: {
       ai, ai_status: 'done', ai_error: null,
-      state: ai.state || null, value_inr: ai.estimated_value_inr, emd_inr: ai.emd_inr,
+      state: ai.state ? C.stateName(ai.state) : null, value_inr: ai.estimated_value_inr, emd_inr: ai.emd_inr,
+      // The AI has read the whole PDF, so its group wins over the guess from the GeM category name.
+      category: C.BY_ID[ai.category] && ai.category !== 'other' ? ai.category : t.category || 'other',
       updated_at: new Date().toISOString(),
     },
   });
@@ -244,7 +252,7 @@ const inr = (n) => (n == null ? '' : n >= 1e7 ? '₹' + (n / 1e7).toFixed(2).rep
 const day = (d) => (d ? new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
 
 function shell(title, inner) {
-  return `<!DOCTYPE html><html><body style="margin:0;background:#f5f6fa;font-family:Arial,Helvetica,sans-serif;color:#1d2540">
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#f5f6fa;font-family:Arial,Helvetica,sans-serif;color:#1d2540">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f6fa;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;padding:26px">
 <tr><td><p style="margin:0 0 6px;font-size:12px;color:#8a90a6;font-weight:bold;letter-spacing:.06em">THE GROWTH ADDA · GeM TENDERS</p>
@@ -264,44 +272,87 @@ async function sendPlanEmail(email, plan, until) {
   await sendMail({ to: email, subject: 'GeM Tenders plan active ✓', text, html });
 }
 
-function alertEmail(tenders) {
+function alertEmail(tenders, forWhat, total) {
   const rows = tenders.map((t) => {
     const a = t.ai || {};
-    const meta = [a.state || t.state, inr(t.value_inr), 'closes ' + day(t.end_at)].filter(Boolean).join(' · ');
-    return `<tr><td style="padding:12px 0;border-top:1px solid #eceef4"><a href="${site()}/tender.html?id=${t.bid_id}" style="color:#1d2540;text-decoration:none;font-weight:bold;font-size:15px">${esc(a.plain_title || t.title)}</a>
+    const where = [a.city, a.state || t.state].filter(Boolean).join(', ') || (t.where_unknown ? 'Location: PDF mein dekhiye' : '');
+    const meta = [where, inr(t.value_inr), 'closes ' + day(t.end_at)].filter(Boolean).join(' · ');
+    const cat = C.BY_ID[t.category] || C.BY_ID.other;
+    return `<tr><td style="padding:12px 0;border-top:1px solid #eceef4"><div style="font-size:11px;color:#8a90a6;font-weight:bold;margin-bottom:3px">${cat.emoji} ${esc(cat.label.toUpperCase())}</div><a href="${site()}/tender.html?id=${t.bid_id}" style="color:#1d2540;text-decoration:none;font-weight:bold;font-size:15px">${esc(a.plain_title || t.title)}</a>
 <div style="font-size:13px;color:#5b6280;margin-top:3px">${esc(t.department || t.ministry || '')}</div><div style="font-size:13px;color:#8a90a6;margin-top:2px">${esc(meta)}</div></td></tr>`;
   }).join('');
-  const html = shell(`${tenders.length} new GeM tender${tenders.length > 1 ? 's' : ''} for you`, `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
-<p style="margin:18px 0 0"><a href="${site()}/tenders.html" style="display:inline-block;background:#f2b63c;color:#1d2540;text-decoration:none;font-weight:bold;padding:11px 20px;border-radius:10px">See all tenders →</a></p>`);
-  const text = tenders.map((t) => `• ${(t.ai && t.ai.plain_title) || t.title} — ${site()}/tender.html?id=${t.bid_id}`).join('\n') + '\n\n— The Growth Adda';
-  return { subject: `${tenders.length} new GeM tender${tenders.length > 1 ? 's' : ''} for your keywords`, html, text };
+  const n = total || tenders.length;
+  const head = `${n} new GeM tender${n > 1 ? 's' : ''} for you`;
+  const more = n > tenders.length ? `<p style="margin:12px 0 0;font-size:13px;color:#5b6280">+${n - tenders.length} aur, website pe dekhiye.</p>` : '';
+  const html = shell(head, `${forWhat ? `<p style="margin:0 0 8px;font-size:14px;color:#5b6280">Aapke liye: <b>${esc(forWhat)}</b></p>` : ''}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${more}
+<p style="margin:18px 0 0"><a href="${site()}/tenders.html?mine=1" style="display:inline-block;background:#f2b63c;color:#1d2540;text-decoration:none;font-weight:bold;padding:11px 20px;border-radius:10px">See my tenders →</a></p>`);
+  const text = (forWhat ? 'For: ' + forWhat + '\n\n' : '') + tenders.map((t) => `• ${(t.ai && t.ai.plain_title) || t.title} — ${site()}/tender.html?id=${t.bid_id}`).join('\n') + '\n\n— The Growth Adda';
+  return { subject: `${head}${forWhat ? ' · ' + forWhat : ''}`.slice(0, 140), html, text };
 }
 
-// Daily: each paid member with alerts on gets one email with new tenders matching their keywords.
+// ─── Matching: what a member asked for → which tenders are theirs ───
+// A tender matches when it is in one of their groups (or has one of their keywords) AND it is in their area.
+// Area = chosen states or cities; none chosen means all India. A tender not read by the AI yet has no
+// location, so it is still sent, marked "location PDF mein dekhiye", rather than missed.
+const low = (s) => String(s || '').toLowerCase().trim();
+
+function wants(p) {
+  return {
+    cats: new Set(p.alert_categories || []),
+    kws: (p.alert_keywords || []).map(low).filter(Boolean),
+    states: new Set((p.alert_states || []).map(low).filter(Boolean)),
+    cities: (p.alert_cities || []).map(low).filter(Boolean),
+  };
+}
+
+function matches(w, t) {
+  const a = t.ai || {};
+  const hay = low([t.title, t.ministry, t.department, a.plain_title, a.summary].join(' '));
+  const what = (w.cats.size && w.cats.has(t.category || 'other')) || w.kws.some((k) => hay.includes(k));
+  if (!what) return false;
+  if (!w.states.size && !w.cities.length) return true;
+  const st = low(a.state || t.state), city = low(a.city);
+  if (!st && !city) return 'unknown';
+  return (st && w.states.has(st)) || (city && w.cities.some((c) => city.includes(c) || c.includes(city))) || false;
+}
+
+const hasWish = (w) => w.cats.size || w.kws.length;
+
+function alertTitle(p) {
+  const names = (p.alert_categories || []).map((id) => C.BY_ID[id] && C.BY_ID[id].label).filter(Boolean);
+  const where = [].concat(p.alert_cities || [], p.alert_states || []).filter(Boolean);
+  return [names.slice(0, 2).join(', ') + (names.length > 2 ? ' +' + (names.length - 2) : ''), where.slice(0, 2).join(', ') + (where.length > 2 ? ' +' + (where.length - 2) : '')].filter(Boolean).join(' · ');
+}
+
+// Daily: each paid member with alerts on gets one email with the new tenders that match them.
 async function sendAlerts() {
   const { sendMail, mailConfigured } = require('./_mail');
   if (!mailConfigured()) return { skipped: 'SMTP not configured' };
   const now = new Date();
   const [profiles, subs] = await Promise.all([
-    db('tender_profiles?select=email,alert_keywords,last_alert_at&alerts_on=eq.true'),
+    db('tender_profiles?select=email,alert_keywords,alert_categories,alert_states,alert_cities,last_alert_at&alerts_on=eq.true'),
     db(`tender_subs?select=email&valid_until=gt.${q(now.toISOString())}`),
   ]);
   const active = new Set(subs.map((s) => s.email));
   const since = new Date(now.getTime() - 3 * 86400e3).toISOString();
-  const fresh = await db(`tenders?select=bid_id,bid_number,title,ministry,department,state,value_inr,end_at,created_at,ai&created_at=gt.${q(since)}&end_at=gt.${q(now.toISOString())}&order=created_at.desc&limit=3000`);
+  const fresh = await db(`tenders?select=bid_id,bid_number,title,category,ministry,department,state,value_inr,end_at,created_at,ai&created_at=gt.${q(since)}&end_at=gt.${q(now.toISOString())}&order=created_at.desc&limit=3000`);
   let sent = 0;
   for (const p of profiles) {
-    const kws = (p.alert_keywords || []).map((k) => String(k).toLowerCase().trim()).filter(Boolean);
     if (!active.has(p.email) && !isAdmin(p.email)) continue;
-    if (!kws.length) continue;
+    const w = wants(p);
+    if (!hasWish(w)) continue;
     const after = p.last_alert_at ? new Date(p.last_alert_at) : new Date(now.getTime() - 86400e3);
-    const hits = fresh.filter((t) => new Date(t.created_at) > after).filter((t) => {
-      const hay = [t.title, t.ministry, t.department, t.state, t.ai && t.ai.plain_title, t.ai && t.ai.summary].join(' ').toLowerCase();
-      return kws.some((k) => hay.includes(k));
-    }).slice(0, 25);
+    const hits = [];
+    for (const t of fresh) {
+      if (new Date(t.created_at) <= after) continue;
+      const m = matches(w, t);
+      if (m) hits.push(Object.assign({}, t, { where_unknown: m === 'unknown' }));
+    }
+    // Known-location matches first, then the ones still waiting for the AI read.
+    hits.sort((x, y) => x.where_unknown - y.where_unknown);
     if (!hits.length) continue;
     try {
-      await sendMail({ to: p.email, ...alertEmail(hits) });
+      await sendMail({ to: p.email, ...alertEmail(hits.slice(0, 30), alertTitle(p), hits.length) });
       sent++;
       await db(`tender_profiles?email=eq.${q(p.email)}`, { method: 'PATCH', prefer: 'return=minimal', body: { last_alert_at: now.toISOString() } });
     } catch (e) { console.error('[tenders] alert failed', p.email, e.message); }
@@ -309,4 +360,4 @@ async function sendAlerts() {
   return { profiles: profiles.length, sent };
 }
 
-module.exports = { plans, subscription, isPro, activatePlan, publicRow, newToken, checkToken, fromGem, pdfKey, analyze, aiConfigured, sendAlerts };
+module.exports = { plans, subscription, isPro, activatePlan, publicRow, newToken, checkToken, fromGem, pdfKey, analyze, aiConfigured, sendAlerts, wants, matches };
