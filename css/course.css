@@ -311,3 +311,19 @@ s.was { color: var(--dim); font-weight: 600; font-size: .55em; margin-right: .15
 .nav-tenders-m { display: none; font-size: .8rem; font-weight: 700; color: var(--text); white-space: nowrap; padding: .4rem .65rem; border-radius: 999px; background: #fff6df; border: 1px solid #f2d48a; }
 @media (max-width: 859px) { .nav-tenders-m { display: inline-block; } }
 @media (max-width: 400px) { .nav-actions { gap: .35rem; } .nav-actions .nav-login { padding: .45rem .7rem; } }
+
+/* ─── hero video (course landing pages) ─── */
+.media.has-video { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "txt vid" "steps vid"; align-items: center; column-gap: clamp(1.25rem, 4vw, 2.5rem); row-gap: 1.25rem; }
+.media.has-video .media-txt { grid-area: txt; align-self: end; }
+.media.has-video .media-steps { grid-area: steps; align-self: start; grid-template-columns: 1fr 1fr; }
+.vbox { grid-area: vid; position: relative; z-index: 1; width: clamp(240px, 30vw, 330px); display: flex; flex-direction: column; align-items: center; gap: .7rem; }
+.vframe { position: relative; width: 100%; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #05060d; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 22px 55px rgba(0,0,0,.5); cursor: pointer; }
+.vframe video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vsound { display: inline-flex; align-items: center; gap: .5rem; font: inherit; font-size: .88rem; font-weight: 800; color: #111; background: var(--gold); border: 0; border-radius: 999px; padding: .6rem 1.1rem; cursor: pointer; box-shadow: 0 10px 26px rgba(242,182,60,.35); }
+.vsound:hover { filter: brightness(1.05); }
+.vsound[hidden] { display: none; }
+@media (max-width: 699px) {
+  .media.has-video { grid-template-columns: 1fr; grid-template-areas: "vid" "steps"; }
+  .media.has-video .media-txt { display: none; }
+  .vbox { width: min(330px, 100%); justify-self: center; }
+}
