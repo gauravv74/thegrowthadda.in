@@ -260,7 +260,12 @@
     if (!TD) { loadTenders(); return '<div class="loading">Loading tenders…</div>'; }
     var ago = function (d) { return d ? new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '—'; };
     return '<div class="panel"><b>GeM Tenders</b> &nbsp;<a class="linkbtn" href="/tenders.html" target="_blank">Open /tenders ↗</a>' +
-      '<p class="muted" style="font-size:.88rem;margin:.35rem 0 0">Total <b>' + (TD.total || 0) + '</b> · location ke saath <b>' + (TD.placed || 0) + '</b> · bina location ' + ((TD.total || 0) - (TD.placed || 0)) + '</p></div>' +
+      '<p class="muted" style="font-size:.88rem;margin:.35rem 0 .7rem">Total <b>' + (TD.total || 0) + '</b> · location ke saath <b>' + (TD.placed || 0) + '</b> · bina location ' + ((TD.total || 0) - (TD.placed || 0)) + '</p>' +
+      '<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">' +
+      '<select id="syncPages" style="padding:.45rem .6rem;border:1px solid #d6d3d1;border-radius:9px;font-size:.86rem"><option value="10">10 pages (~100 bids)</option><option value="30" selected>30 pages (~300 bids)</option><option value="60">60 pages (~600 bids)</option><option value="100">100 pages (~1000 bids)</option></select>' +
+      '<button type="button" class="btn btn-sm" data-tsync>🔄 Sync Bids Now</button>' +
+      '<button type="button" class="btn btn-sm btn-ghost" data-tsync-status>Check status</button>' +
+      '<span id="syncStatus" class="muted" style="font-size:.84rem"></span></div></div>' +
       '<div class="panel"><b>Chrome extension: “Save to TGA”</b><ol style="font-size:.88rem;margin:.5rem 0 .8rem 1.1rem;line-height:1.8">' +
       '<li><a class="linkbtn" href="/assets/tga-tender-saver.zip" download>Extension zip download karo</a> aur unzip karo.</li>' +
       '<li>Chrome mein <code>chrome://extensions</code> kholo → <b>Developer mode</b> on → <b>Load unpacked</b> → unzip kiya folder chuno.</li>' +
@@ -288,6 +293,30 @@
   view.addEventListener('click', function (ev) {
     var t = ev.target, v;
     if (t.hasAttribute('data-tcopy')) { navigator.clipboard.writeText(NEWTOKEN).then(function () { TGA.toast('Copied ✓'); }); }
+    else if (t.hasAttribute('data-tsync')) {
+      var sel = document.getElementById('syncPages'), st = document.getElementById('syncStatus');
+      t.disabled = true; if (st) st.textContent = 'Starting sync…';
+      TGA.api('/api/admin', { body: { action: 'tender_sync', pages: sel ? Number(sel.value) : 30 } })
+        .then(function (r) {
+          TGA.toast(r.alreadyRunning ? 'Sync pehle se chal raha hai' : 'Sync shuru ho gaya ✓');
+          if (st) st.textContent = r.alreadyRunning ? 'Already running…' : 'Running in background…';
+        }, function (e) {
+          TGA.toast(e.message, true);
+          if (st) st.textContent = e.message;
+        }).then(function () { t.disabled = false; });
+    }
+    else if (t.hasAttribute('data-tsync-status')) {
+      var st2 = document.getElementById('syncStatus');
+      if (st2) st2.textContent = 'Checking…';
+      TGA.api('/api/admin', { body: { action: 'tender_sync_status' } }).then(function (r) {
+        if (!r.configured) { if (st2) st2.textContent = 'Worker not configured (set SYNC_WORKER_URL on Vercel)'; return; }
+        var msg = r.running ? 'Running since ' + new Date(r.startedAt).toLocaleTimeString('en-IN')
+          : r.finishedAt ? 'Last run: ' + (r.exitCode === 0 ? 'OK ✓' : 'exit ' + r.exitCode) + ' at ' + new Date(r.finishedAt).toLocaleTimeString('en-IN')
+          : 'Idle';
+        if (st2) st2.textContent = msg;
+        if (!r.running) loadTenders();
+      }, function (e) { if (st2) st2.textContent = e.message; });
+    }
     else if ((v = t.getAttribute('data-trevoke'))) { if (confirm('Is token wala extension band ho jayega. Pakka?')) tAct({ action: 'tender_revoke', id: v }, 'Token band ✓'); }
     else if ((v = t.getAttribute('data-tdel'))) { if (confirm('Ye tender delete ho jayega. Pakka?')) tAct({ action: 'tender_delete', bid_id: v }, 'Deleted ✓'); }
   });

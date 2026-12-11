@@ -211,6 +211,36 @@ const actions = {
     return { ok: true };
   },
 
+  async tender_sync({ pages, byType }) {
+    const url = env('SYNC_WORKER_URL', '').replace(/\/+$/, '');
+    const secret = env('SYNC_WORKER_SECRET', '');
+    if (!url || !secret) {
+      throw httpError(503, 'Sync worker configure nahi hai. Vercel pe SYNC_WORKER_URL aur SYNC_WORKER_SECRET set kariye.');
+    }
+    const r = await fetch(`${url}/sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + secret },
+      body: JSON.stringify({ pages: Math.max(1, Math.min(100, Number(pages) || 30)), byType: byType || 'product' }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw httpError(502, data.error || `Sync worker HTTP ${r.status}`);
+    return data;
+  },
+
+  async tender_sync_status() {
+    const url = env('SYNC_WORKER_URL', '').replace(/\/+$/, '');
+    const secret = env('SYNC_WORKER_SECRET', '');
+    if (!url || !secret) return { configured: false };
+    const r = await fetch(`${url}/status`, {
+      headers: { Authorization: 'Bearer ' + secret },
+      signal: AbortSignal.timeout(10000),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw httpError(502, data.error || `Sync worker HTTP ${r.status}`);
+    return { configured: true, ...data };
+  },
+
   async dismiss_payment({ id }) {
     await db(`orders?id=eq.${q(id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'dismissed' } });
     return { ok: true };
