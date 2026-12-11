@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aapke kaam ke GeM Tenders, roz | The Growth Adda</title>
-  <meta name="description" content="New GeM tenders every day, sorted by category and location. Get the ones for your work and your area by email every morning. Free to search.">
+  <meta name="description" content="New GeM tenders every day, sorted by category, state and district. Get the ones for your work and your area by email every morning.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <meta property="og:title" content="Aapke kaam ke GeM Tenders, roz | The Growth Adda">
   <meta property="og:description" content="Aapke kaam aur aapke area ke naye GeM tenders, roz subah aapke email pe.">
@@ -14,10 +14,10 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="css/course.css">
   <link rel="stylesheet" href="css/portal.css">
-  <link rel="stylesheet" href="css/tenders.css">
+  <link rel="stylesheet" href="css/tenders.css?v=20261212">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="js/portal.js" defer></script>
-  <script src="js/tenders.js" defer></script>
+  <script src="js/tenders.js?v=20261212" defer></script>
 </head>
 <body class="t-page">
   <header class="nav">
@@ -41,7 +41,7 @@
         <h1>Aapke kaam ke GeM tenders, <em>roz subah aapke paas.</em></h1>
         <p class="t-lead">Batao aap kya supply karte ho aur kahan. Roz ke naye GeM tenders mein se sirf aapke kaam aur aapke area wale, seedha aapke email pe. GeM pe ghanton dhoondhne ki zaroorat nahi.</p>
         <div class="t-cta">
-          <a class="btn t-cta-main" href="/tender-account.html">🔔 Mere tenders set karo</a>
+          <a class="btn t-cta-main" id="heroCta" href="/tender-account.html" data-start>🔔 Mere tenders set karo</a>
           <a class="t-cta-sub" href="#list">Aaj ke tenders dekho ↓</a>
         </div>
         <form class="t-search" id="searchForm" role="search">
@@ -80,6 +80,7 @@
     <div class="t-wrap" id="filters">
       <select class="t-sel" id="fCat" aria-label="Category"><option value="">All categories</option></select>
       <select class="t-sel" id="fState" aria-label="State"><option value="">All states</option></select>
+      <select class="t-sel" id="fDist" aria-label="District" hidden></select>
       <select class="t-sel" id="fMin" aria-label="Ministry"><option value="">All ministries</option></select>
       <select class="t-sel" id="fClose" aria-label="Closing">
         <option value="">Any closing date</option><option value="2">Closing in 2 days</option><option value="7">Closing in 7 days</option><option value="15">Closing in 15 days</option>
@@ -104,7 +105,7 @@
       <h2 class="t-h2">Ek baar batao, phir roz aapke tenders khud aayenge.</h2>
       <p>GeM pe roz hazaaron bids aate hain. Aapko sirf wahi chahiye jo aap supply kar sakte ho, aapke area mein.</p>
       <div class="t-steps">
-        <div class="t-step"><span>1</span><h3>Apna kaam aur area chuno</h3><p>Furniture, CCTV, Manpower… aur states ya city. 1 minute ka kaam.</p></div>
+        <div class="t-step"><span>1</span><h3>Plan lo, apna kaam aur area chuno</h3><p>Furniture, CCTV, Manpower… aur state ya sirf aapke districts. 1 minute ka kaam.</p></div>
         <div class="t-step"><span>2</span><h3>Hum roz naye tenders laate hain</h3><p>GeM ke naye bids apne aap category aur location mein sort hote hain.</p></div>
         <div class="t-step"><span>3</span><h3>Subah 8 baje aapke email pe</h3><p>Sirf aapke matching tenders, location aur closing date ke saath. WhatsApp jaldi aa raha hai.</p></div>
       </div>
@@ -121,19 +122,19 @@
   <section class="t-sec" id="pricing">
     <div class="t-wrap">
       <div class="t-eyebrow">Pricing</div>
-      <h2 class="t-h2">Dekhna free. Roz aapke tenders, Pro mein.</h2>
-      <p>Koi auto-renew nahi. Jitne din ka plan, utne din access.</p>
+      <h2 class="t-h2">Sample free. Saare tenders aur roz email, Pro mein.</h2>
+      <p>Plan lo → email se login + payment → apna kaam aur area chuno. Koi auto-renew nahi.</p>
       <div class="t-plans">
         <div class="t-plan">
           <h3>Free</h3>
           <div class="price">₹0</div><div class="per">Login bhi zaroori nahi</div>
-          <ul><li>Saare tenders search karo</li><li>Category, state aur closing date filters</li><li>Seedha GeM link</li><li class="no">Roz subah aapke tenders email pe</li><li class="no">"Mere tenders" page</li></ul>
-          <a class="btn btn-ghost" href="#list">Tenders dekho</a>
+          <ul><li>Har search mein sample tenders</li><li>Category, state, district filters</li><li>Kitne tenders hain, count dikhta hai</li><li class="no">Poori list aur GeM link</li><li class="no">Roz subah aapke tenders email pe</li></ul>
+          <a class="btn btn-ghost" href="#list">Sample dekho</a>
         </div>
         <div class="t-plan">
           <h3>Pro Monthly</h3>
           <div class="price" id="pM">₹499<small> /month</small></div><div class="per">Try karne ke liye best</div>
-          <ul><li><b>Roz subah aapke kaam + area ke tenders email pe</b></li><li>Jitni chahe categories aur states</li><li>"Mere tenders" page: sirf aapke wale</li><li>Koi naya tender miss nahi</li></ul>
+          <ul><li><b>Saare tenders, poori list</b></li><li><b>Roz subah aapke kaam + area ke tenders email pe</b></li><li>Jitni chahe categories, states, districts</li><li>"Mere tenders" page: sirf aapke wale</li><li>Koi naya tender miss nahi</li></ul>
           <button class="btn" data-plan="monthly">Get Monthly</button>
         </div>
         <div class="t-plan best">
@@ -152,7 +153,8 @@
       <div class="t-eyebrow">Questions</div>
       <h2 class="t-h2">Aapke sawaal</h2>
       <div class="t-faq">
-        <details><summary>Mujhe kaunse tenders bhejoge?</summary><p>Account mein aap apna kaam (jaise Furniture, CCTV) aur area (states ya city) chunte ho. Roz subah sirf wahi naye tenders email pe aate hain jo dono se match karein. Koi khaas item ho toh extra keyword bhi daal sakte ho.</p></details>
+        <details><summary>Mujhe kaunse tenders bhejoge?</summary><p>Plan lene ke baad aap apna kaam (jaise Furniture, CCTV) aur area (poora state, ya us state ke sirf kuch districts) chunte ho. Roz subah sirf wahi naye tenders email pe aate hain jo dono se match karein. Koi khaas item ho toh extra keyword bhi daal sakte ho.</p></details>
+        <details><summary>Free mein kya dikhta hai?</summary><p>Har search aur filter mein pehle kuch tenders poore dikhte hain, baaki ki sirf category, location aur closing date. Kitne tenders hain, wo count bhi dikhta hai. Poori list, GeM link aur roz ka email Pro mein.</p></details>
         <details><summary>WhatsApp pe milega?</summary><p>Abhi email pe aata hai. WhatsApp alerts jaldi chalu honge, aur Pro members ke liye bina extra charge ke.</p></details>
         <details><summary>Tenders kahan se aate hain?</summary><p>GeM (bidplus.gem.gov.in) ke public bids se. Hamari team roz naye bids yahan daalti hai, aur har bid apne aap category aur location mein sort hota hai. Har tender pe GeM ka original link hai.</p></details>
         <details><summary>Payment ke baad access kaise milega?</summary><p>Jis email se login karke payment kiya, usi pe Pro turant chalu ho jata hai. Plan khatam hone pe apne aap paise nahi katenge.</p></details>
@@ -170,22 +172,41 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var $ = function (id) { return document.getElementById(id); };
-  var grid = $('grid'), state = { q: '', cat: '', state: '', states: '', ministry: '', closing: '', sort: 'new', hv: '', read: '', page: 1 };
+  var BLANK = { q: '', cat: '', state: '', city: '', states: '', cities: '', ministry: '', closing: '', sort: 'new', hv: '', page: 1 };
+  var grid = $('grid'), state = Object.assign({}, BLANK), DIST = {}, PRO = false;
   var p = new URLSearchParams(location.search);
   Object.keys(state).forEach(function (k) { if (p.get(k)) state[k] = p.get(k); });
   state.page = 1;
   $('q').value = state.q;
   TT.navInto($('navRight'));
 
+  function districts() {
+    var list = DIST[state.state] || [];
+    $('fDist').hidden = !state.state;
+    $('fDist').innerHTML = '<option value="">' + (state.state ? 'All districts' : '') + '</option>' + list.map(function (d) { return '<option value="' + TGA.esc(d) + '">' + TGA.esc(d) + '</option>'; }).join('');
+    if (state.city && list.indexOf(state.city) < 0) $('fDist').insertAdjacentHTML('beforeend', '<option value="' + TGA.esc(state.city) + '">' + TGA.esc(state.city) + '</option>');
+    $('fDist').value = state.city;
+  }
+
   function sync() {
     if (state.cat && !$('fCat').querySelector('option[value="' + state.cat + '"]')) $('fCat').insertAdjacentHTML('beforeend', '<option value="' + TGA.esc(state.cat) + '">' + (state.cat.indexOf(',') > 0 ? 'My categories' : TGA.esc(state.cat)) + '</option>');
+    if (state.state && !$('fState').querySelector('option[value="' + state.state + '"]')) $('fState').insertAdjacentHTML('beforeend', '<option value="' + TGA.esc(state.state) + '">' + TGA.esc(state.state) + '</option>');
     $('fCat').value = state.cat; $('fState').value = state.state; $('fMin').value = state.ministry; $('fClose').value = state.closing; $('fSort').value = state.sort;
+    districts();
     $('fHv').classList.toggle('on', state.hv === '1');
-    ['fCat', 'fState', 'fMin', 'fClose'].forEach(function (id) { $(id).classList.toggle('on', !!$(id).value); });
-    var any = state.q || state.cat || state.states || state.state || state.ministry || state.closing || state.hv || state.read;
+    ['fCat', 'fState', 'fDist', 'fMin', 'fClose'].forEach(function (id) { $(id).classList.toggle('on', !!$(id).value); });
+    var any = state.q || state.cat || state.states || state.cities || state.state || state.ministry || state.closing || state.hv;
     $('clear').hidden = !any;
     var qs = Object.keys(state).filter(function (k) { return state[k] && k !== 'page' && !(k === 'sort' && state[k] === 'new'); }).map(function (k) { return k + '=' + encodeURIComponent(state[k]); }).join('&');
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }
+
+  function n(x) { return Number(x).toLocaleString('en-IN'); }
+  function gate(total, shown) {
+    var left = Math.max(0, total - shown);
+    return '<div class="t-gate" style="grid-column:1/-1"><div><b>🔒 ' + (left ? n(left) + ' aur tenders' : 'Baaki tenders') + ' is search mein</b>' +
+      '<span>Upar ' + shown + ' sample hain. Pro mein poori list, aur roz subah aapke kaam + area ke naye tenders email pe.</span></div>' +
+      '<button class="btn" data-start="Saare tenders kholo">Plans dekho →</button></div>';
   }
 
   var seq = 0;
@@ -194,15 +215,20 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!append) { state.page = 1; grid.innerHTML = TT.skeleton(4); $('more').hidden = true; }
     sync();
     var qs = Object.keys(state).filter(function (k) { return state[k]; }).map(function (k) { return k + '=' + encodeURIComponent(state[k]); }).join('&');
-    fetch('/api/tenders?' + qs).then(function (r) { return r.json(); }).then(function (d) {
+    TGA.api('/api/tenders?' + qs).then(function (d) {
       if (my !== seq) return;
-      if (d.error) throw new Error(d.error);
-      var html = d.items.map(TT.card).join('');
+      PRO = !!d.pro;
+      var html = d.items.map(function (t, i) { return (!PRO && i === d.sample && !append ? gate(d.total, d.sample) : '') + (t.locked ? TT.lockedCard(t) : TT.card(t)); }).join('');
+      if (!PRO && d.total > Math.min(d.sample, d.items.length)) html += gate(d.total, Math.min(d.sample, d.items.length));
       if (append) grid.insertAdjacentHTML('beforeend', html); else grid.innerHTML = html;
       $('more').hidden = !d.more; $('more').disabled = false;
-      var shown = grid.querySelectorAll('.t-card').length;
-      $('count').innerHTML = shown ? 'Showing <b>' + shown + (d.more ? '+' : '') + '</b> open tenders' + (state.q ? ' for “' + TGA.esc(state.q) + '”' : '') : '';
-      if (!shown) grid.innerHTML = '<div class="t-empty" style="grid-column:1/-1"><b>Koi open tender nahi mila</b>Filter hata ke ya doosra keyword try kariye.</div>';
+      var shown = grid.querySelectorAll('.t-card').length, total = d.total == null ? shown : d.total;
+      var what = (state.q ? ' for “' + TGA.esc(state.q) + '”' : '') + (state.city ? ' in ' + TGA.esc(state.city) : state.state ? ' in ' + TGA.esc(state.state) : '');
+      $('count').innerHTML = !shown ? '' : PRO
+        ? '<b>' + n(total) + '</b> open tenders' + what + (total > shown ? ' · showing ' + n(shown) : '')
+        : '<b>' + n(total) + '</b> open tenders' + what + ' · <span class="t-free">' + Math.min(d.sample, shown) + ' free sample, baaki 🔒 Pro</span>';
+      if (!shown) grid.innerHTML = '<div class="t-empty" style="grid-column:1/-1"><b>Koi open tender nahi mila</b>' +
+        (state.state ? 'Bahut se tenders ki location sirf GeM ke PDF mein hoti hai, isliye state filter mein kam dikhte hain. State hata ke category se dekhiye.' : 'Filter hata ke ya doosra keyword try kariye.') + '</div>';
     }).catch(function (e) {
       if (my !== seq) return;
       grid.innerHTML = '<div class="t-empty" style="grid-column:1/-1"><b>Tenders load nahi hue</b>' + TGA.esc(e.message) + '</div>';
@@ -210,19 +236,19 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  fetch('/api/tenders?places=1').then(function (r) { return r.json(); }).then(function (pl) { DIST = pl.districts || {}; districts(); }).catch(function () {});
+
   fetch('/api/tenders?stats=1').then(function (r) { return r.json(); }).then(function (s) {
     if (s.error) return;
     $('tiles').innerHTML = (s.categories || []).filter(function (c) { return c.id !== 'other'; }).map(function (c) {
-      return '<button class="t-tile" data-cat="' + c.id + '"><i>' + c.emoji + '</i><span><b>' + TGA.esc(c.label) + '</b><small>' + (c.n ? c.n.toLocaleString('en-IN') + ' open' : 'Abhi 0 open') + '</small></span></button>';
+      return '<button class="t-tile" data-cat="' + c.id + '"><i>' + c.emoji + '</i><span><b>' + TGA.esc(c.label) + '</b><small>' + (c.n ? n(c.n) + ' open' : 'Abhi 0 open') + '</small></span></button>';
     }).join('');
-    if (s.open) $('catsNote').textContent = Number(s.open).toLocaleString('en-IN') + ' open tenders, har ek apni category mein';
-    TT.setCats(s.categories);
-    var keep = $('fCat').value;
+    if (s.open) $('catsNote').textContent = n(s.open) + ' open tenders, har ek apni category mein';
+    TT.setCats(s.categories); TT.setPlans(s.plans);
     $('fCat').innerHTML = '<option value="">All categories</option>' + (s.categories || []).map(function (c) { return '<option value="' + c.id + '">' + c.emoji + ' ' + TGA.esc(c.label) + (c.n ? ' (' + c.n + ')' : '') + '</option>'; }).join('');
-    if (keep) state.cat = keep;
     if (grid.querySelector('.t-card')) load();
-    if (s.today) $('kick').textContent = s.today + ' new GeM bids in the last 24 hours';
-    s.states.forEach(function (x) { $('fState').insertAdjacentHTML('beforeend', '<option value="' + TGA.esc(x.name) + '">' + TGA.esc(x.name) + ' (' + x.n + ')</option>'); });
+    if (s.today) $('kick').textContent = n(s.today) + ' new GeM bids in the last 24 hours';
+    $('fState').innerHTML = '<option value="">All states</option>' + s.states.map(function (x) { return '<option value="' + TGA.esc(x.name) + '">' + TGA.esc(x.name) + (x.n ? ' (' + x.n + ')' : '') + '</option>'; }).join('');
     s.ministries.forEach(function (x) { $('fMin').insertAdjacentHTML('beforeend', '<option value="' + TGA.esc(x.name) + '">' + TGA.esc(x.name.replace(/^Ministry of /, '')) + ' (' + x.n + ')</option>'); });
     (s.plans || []).forEach(function (pl) {
       if (pl.id === 'monthly') $('pM').innerHTML = '₹' + pl.rupees.toLocaleString('en-IN') + '<small> /month</small>';
@@ -236,32 +262,40 @@ document.addEventListener('DOMContentLoaded', function () {
     sync();
   }).catch(function () {});
 
+  // A Pro member doesn't need "Get Monthly" here: point them to their tenders instead.
+  TT.me().then(function (m) {
+    if (!m || !m.pro) return;
+    [].forEach.call(document.querySelectorAll('.t-plans [data-plan]'), function (b) { b.outerHTML = '<a class="btn btn-ghost" href="/tender-account.html">✅ Aap Pro ho · Mere tenders</a>'; });
+    $('heroCta').textContent = '🔔 Mere tenders'; $('heroCta').removeAttribute('data-start');
+  });
+
   $('searchForm').onsubmit = function (e) { e.preventDefault(); state.q = $('q').value.trim(); load(); $('grid').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   function pickCat(e) { var b = e.target.closest('[data-cat]'); if (!b) return; state.cat = b.getAttribute('data-cat'); load(); $('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   $('chips').onclick = pickCat; $('tiles').onclick = pickCat;
   $('fCat').onchange = function () { state.cat = this.value; load(); };
-  $('fState').onchange = function () { state.state = this.value; load(); };
+  $('fState').onchange = function () { state.state = this.value; state.city = ''; load(); };
+  $('fDist').onchange = function () { state.city = this.value; load(); };
   $('fMin').onchange = function () { state.ministry = this.value; load(); };
   $('fClose').onchange = function () { state.closing = this.value; load(); };
   $('fSort').onchange = function () { state.sort = this.value; load(); };
   $('fHv').onclick = function () { state.hv = state.hv ? '' : '1'; load(); };
-  $('clear').onclick = function () { state = { q: '', cat: '', state: '', states: '', ministry: '', closing: '', sort: 'new', hv: '', read: '', page: 1 }; $('q').value = ''; $('mine').hidden = true; load(); };
+  $('clear').onclick = function () { state = Object.assign({}, BLANK); $('q').value = ''; $('mine').hidden = true; load(); };
   $('more').onclick = function () { this.disabled = true; state.page++; load(true); };
-  document.addEventListener('click', function (e) { var b = e.target.closest('[data-plan]'); if (b) TT.buyPlan(b.getAttribute('data-plan'), b); });
-  // ?mine=1 (link in the daily email): show the member's own groups and area.
+
+  // ?mine=1 (link in the daily email and the account page): the member's own work and area. Pro only.
   if (p.get('mine')) {
-    TGA.session().then(function (s) {
-      if (!s) { location.href = '/login.html?next=' + encodeURIComponent('/tenders.html?mine=1'); return; }
-      return TGA.api('/api/tenders', { body: { action: 'me' } }).then(function (me) {
-        var pr = me.profile || {}, cats = pr.alert_categories || [], sts = pr.alert_states || [];
-        TT.setCats(me.categories);
-        state.cat = cats.join(','); state.states = sts.join(',');
-        var names = cats.map(function (c) { return TT.CATS[c] ? TT.CATS[c].emoji + ' ' + TT.CATS[c].label : c; });
-        $('mine').innerHTML = '<b>Aapke tenders</b><span>' + TGA.esc(names.join(', ') || 'Sab categories') + ' · ' + TGA.esc(sts.join(', ') || 'All India') + '</span><a href="/tender-account.html">Badlo</a>';
-        $('mine').hidden = false;
-        load();
-      });
-    }).catch(function () { load(); });
+    TT.me().then(function (me) {
+      if (!me) { location.href = '/login.html?next=' + encodeURIComponent('/tenders.html?mine=1'); return; }
+      if (!me.pro) { load(); TT.showPlans('"Mere tenders" Pro mein hai'); return; }
+      var pr = me.profile || {}, cats = pr.alert_categories || [], sts = pr.alert_states || [], cts = pr.alert_cities || [];
+      if (!cats.length && !(pr.alert_keywords || []).length) { location.href = '/tender-account.html?setup=1'; return; }
+      TT.setCats(me.categories);
+      state.cat = cats.join(','); state.states = sts.join(','); state.cities = cts.join(',');
+      var names = cats.map(function (c) { return TT.CATS[c] ? TT.CATS[c].emoji + ' ' + TT.CATS[c].label : c; });
+      $('mine').innerHTML = '<b>Aapke tenders</b><span>' + TGA.esc(names.join(', ') || 'Keywords') + ' · ' + TGA.esc(cts.concat(sts).join(', ') || 'All India') + '</span><a href="/tender-account.html">Badlo</a>';
+      $('mine').hidden = false;
+      load();
+    });
   } else load();
 });
 </script>

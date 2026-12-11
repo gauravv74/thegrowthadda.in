@@ -61,6 +61,84 @@
       '</div></article>';
   }
 
+  // A tender a free visitor can't open: real category, place and closing time, everything else blurred.
+  // The blurred lines are filler, not the real text, so nothing is hidden in the page.
+  function lockedCard(t) {
+    var c = closes(t.end_at), cat = CATS[t.category], where = placeOf(t);
+    return '<article class="t-card t-lock" data-locked tabindex="0" role="button" aria-label="Locked tender. Pro mein dekho">' +
+      '<div class="t-top">' + (cat && cat.id !== 'other' ? '<span class="t-badge cat">' + cat.emoji + ' ' + E(cat.label) + '</span>' : '') +
+        (t.is_high_value ? '<span class="t-badge gold">★ High value</span>' : '') + '<span class="t-num t-lock-ico" style="margin-left:auto">🔒 Pro</span></div>' +
+      '<div class="t-blur"><i style="width:92%"></i><i style="width:64%"></i></div>' +
+      '<div class="t-blur sm"><i style="width:55%"></i></div>' +
+      '<div class="t-loc">📍 ' + (where ? '<b>' + E(where) + '</b>' : '<span>Location: bid PDF mein</span>') + '</div>' +
+      '<div class="t-meta">' +
+        '<div><small>Qty</small><b class="t-fog">000</b></div>' +
+        '<div><small>Published</small><b class="t-fog">00 Dec</b></div>' +
+        '<div><small>Closes in</small><b class="' + c.cls + '">' + c.label + '</b></div>' +
+      '</div></article>';
+  }
+
+  // ─── Plans first: "Mere tenders set karo" → plan → login + payment → choose work & area ───
+  var PLANS = [{ id: 'monthly', label: 'Monthly', rupees: 499 }, { id: 'yearly', label: 'Yearly', rupees: 3999 }];
+  function setPlans(list) { if (list && list.length) PLANS = list; }
+
+  function planCards(opts) {
+    opts = opts || {};
+    var m = (PLANS.filter(function (p) { return p.id === 'monthly'; })[0] || {}).rupees;
+    return '<div class="t-pick">' + PLANS.slice().sort(function (a, b) { return a.id === 'yearly' ? -1 : b.id === 'yearly' ? 1 : 0; }).map(function (p) {
+      var yr = p.id === 'yearly', save = yr && m && m * 12 > p.rupees ? Math.round(100 - p.rupees * 100 / (m * 12)) : 0;
+      return '<div class="t-pick-c' + (yr ? ' best' : '') + '">' + (save ? '<span class="tag">Save ' + save + '%</span>' : '') +
+        '<b>Pro ' + E(p.label) + '</b><div class="pr">₹' + p.rupees.toLocaleString('en-IN') + '<small>' + (yr ? ' /saal' : ' /mahina') + '</small></div>' +
+        '<small class="muted">' + (yr ? '≈ ₹' + Math.round(p.rupees / 12).toLocaleString('en-IN') + ' mahina · ' + 366 + ' din' : '31 din · try karne ke liye') + '</small>' +
+        '<button class="btn' + (yr ? '' : ' btn-ghost') + '" data-plan="' + p.id + '">' + (opts.extend ? 'Extend' : 'Choose') + ' ' + E(p.label) + ' →</button></div>';
+    }).join('') + '</div>';
+  }
+
+  function showPlans(why) {
+    var old = document.getElementById('tPlans'); if (old) old.remove();
+    var el = document.createElement('div');
+    el.id = 'tPlans'; el.className = 't-modal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="t-modal-box"><button class="t-x" aria-label="Close" data-close>×</button>' +
+      '<div class="t-flow"><span class="on">1 · Plan</span><span>2 · Payment</span><span>3 · Kaam &amp; area</span></div>' +
+      '<h2>' + E(why || 'Pehle plan chuno') + '</h2>' +
+      '<p class="muted">Pro mein saare tenders khulte hain, aur roz subah 8 baje sirf aapke kaam aur area ke naye tenders email pe.</p>' +
+      planCards() +
+      '<ul class="t-pick-why"><li>✅ Saare tenders, poori list</li><li>✅ Roz subah aapke tenders email pe</li><li>✅ Payment ke baad 1 minute mein kaam aur area chuno</li></ul>' +
+      '<p class="t-fine">Login sirf email pe code se. Koi auto-renew nahi: plan khatam, paise katna band.</p></div>';
+    document.body.appendChild(el);
+    document.body.style.overflow = 'hidden';
+    var close = function () { el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', esc); };
+    var esc = function (e) { if (e.key === 'Escape') close(); };
+    el.addEventListener('click', function (e) { if (e.target === el || e.target.closest('[data-close]')) close(); });
+    document.addEventListener('keydown', esc);
+    var b = el.querySelector('.best [data-plan]'); if (b) b.focus();
+  }
+
+  // Where "Mere tenders set karo" goes: Pro → set work & area; everyone else → plans first.
+  var ME = null;
+  function me() {
+    if (ME) return ME;
+    ME = TGA.session().then(function (s) { return s ? TGA.api('/api/tenders', { body: { action: 'me' } }) : null; }).catch(function () { return null; });
+    return ME;
+  }
+  function start(why) {
+    return me().then(function (m) {
+      if (m && m.pro) { location.href = '/tender-account.html'; return; }
+      if (m && m.plans) setPlans(m.plans);
+      showPlans(why);
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest('[data-start]');
+    if (s) { e.preventDefault(); start(s.getAttribute('data-start') || ''); return; }
+    var l = e.target.closest('[data-locked]');
+    if (l) { e.preventDefault(); start('Ye tender Pro mein khulega'); return; }
+    var b = e.target.closest('[data-plan]');
+    if (b) { e.preventDefault(); buyPlan(b.getAttribute('data-plan'), b); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-locked]')) start('Ye tender Pro mein khulega'); });
+
   function skeleton(n) {
     var one = '<article class="t-card"><div class="sk" style="height:14px;width:40%"></div><div class="sk" style="height:20px;width:90%"></div><div class="sk" style="height:14px;width:60%"></div><div class="sk" style="height:40px"></div><div class="sk" style="height:30px"></div></article>';
     return new Array(n + 1).join(one);
@@ -104,9 +182,9 @@
     TGA.session().then(function (s) {
       el.innerHTML = s
         ? '<a class="btn btn-sm btn-ghost" href="/tender-account.html">My account</a>'
-        : '<a class="btn btn-sm btn-ghost" href="/login.html?next=' + encodeURIComponent(location.pathname + location.search) + '">Login</a><a class="btn btn-sm" href="/tenders.html#pricing">Get Pro</a>';
+        : '<a class="btn btn-sm btn-ghost" href="/login.html?next=' + encodeURIComponent(location.pathname + location.search) + '">Login</a><a class="btn btn-sm" href="/tenders.html#pricing" data-start>Get Pro</a>';
     }).catch(function () {});
   }
 
-  window.TT = { inr: inr, closes: closes, date: date, card: card, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, navInto: navInto, setCats: setCats, CATS: CATS, placeOf: placeOf };
+  window.TT = { inr: inr, closes: closes, date: date, card: card, lockedCard: lockedCard, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, navInto: navInto, setCats: setCats, CATS: CATS, placeOf: placeOf, setPlans: setPlans, planCards: planCards, showPlans: showPlans, start: start, me: me };
 })();

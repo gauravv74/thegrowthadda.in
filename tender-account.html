@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="css/course.css">
   <link rel="stylesheet" href="css/portal.css">
-  <link rel="stylesheet" href="css/tenders.css">
+  <link rel="stylesheet" href="css/tenders.css?v=20261212">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="js/portal.js"></script>
-  <script src="js/tenders.js"></script>
+  <script src="js/tenders.js?v=20261212"></script>
 </head>
 <body class="t-page">
   <header class="nav">
@@ -28,76 +28,138 @@
   <div class="t-wrap">
     <h1 class="p-h1" style="margin-top:1.6rem">My Tenders Account</h1>
     <p class="p-sub" id="who">Loading…</p>
-    <div class="a-grid a-one">
-      <div>
-        <div class="d-card"><h2>💳 Plan</h2><div id="plan"></div></div>
-        <div class="d-card"><h2>🔔 Mere tenders <span class="cnt">roz subah 8 baje email</span></h2>
-          <p class="muted" style="font-size:.88rem;margin-bottom:.4rem">Aap kya supply karte ho aur kahan. Roz ke naye GeM tenders mein se sirf aapke wale email pe aayenge.</p>
-          <div class="a-step">1 · Aapka kaam</div>
-          <div class="cat-pick" id="cats"></div>
-          <div class="a-step">2 · Aapka area</div>
-          <label class="field"><span>States (comma se alag; khaali = poora India)</span><input id="aStates" placeholder="Maharashtra, Gujarat" list="stateList"></label>
-          <label class="field"><span>Cities / districts (optional)</span><input id="aCities" placeholder="Pune, Nashik"></label>
-          <div class="a-step">3 · Extra keywords (optional)</div>
-          <label class="field"><span>Koi khaas item jo category mein na ho</span><input id="kw" placeholder="mattress, solar pump"></label>
-          <label class="check" style="margin-top:.6rem"><input type="checkbox" id="alertsOn" checked> Email alerts chalu rakho</label>
-          <div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap"><button class="btn" id="saveAlerts" type="button">Save</button><a class="btn btn-ghost" href="/tenders.html?mine=1">See my tenders →</a></div>
-          <datalist id="stateList"></datalist>
-        </div>
+    <div class="a-grid a-one" id="cards">
+      <div class="t-welcome" id="welcome" hidden>🎉 <b>Payment ho gaya, Pro chalu!</b> Ab bas apna kaam aur area chuno. Kal subah 8 baje se aapke tenders email pe aayenge.</div>
+      <div class="d-card" id="planCard"><h2>💳 Plan</h2><div id="plan"><div class="sk" style="height:60px"></div></div></div>
+      <div class="d-card" id="setup" hidden><h2>🔔 Mere tenders <span class="cnt">roz subah 8 baje email</span></h2>
+        <p class="muted" style="font-size:.88rem;margin-bottom:.4rem">Aap kya supply karte ho aur kahan. Roz ke naye GeM tenders mein se sirf aapke wale email pe aayenge.</p>
+        <div class="a-step">1 · Aapka kaam <small>(kam se kam ek)</small></div>
+        <div class="cat-pick" id="cats"></div>
+        <div class="a-step">2 · Aapka area <small>(koi state nahi = poora India)</small></div>
+        <div id="areas"></div>
+        <select class="t-sel a-add" id="addState" aria-label="Add a state"><option value="">+ State jodo</option></select>
+        <div class="a-step">3 · Extra keywords <small>(optional)</small></div>
+        <label class="field"><span>Koi khaas item jo category mein na ho</span><input id="kw" placeholder="mattress, solar pump"></label>
+        <label class="check" style="margin-top:.6rem"><input type="checkbox" id="alertsOn" checked> Email alerts chalu rakho</label>
+        <div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap;align-items:center"><button class="btn" id="saveAlerts" type="button">Save</button><a class="btn btn-ghost" href="/tenders.html?mine=1" id="seeMine">See my tenders →</a></div>
+        <div class="t-saved" id="saved" hidden></div>
       </div>
     </div>
   </div>
 
 <script>
 (function () {
-  var $ = function (id) { return document.getElementById(id); }, E = TGA.esc, ME = null;
+  var $ = function (id) { return document.getElementById(id); }, E = TGA.esc, ME = null, DIST = {}, EXTRA = [];
   var params = new URLSearchParams(location.search);
   $('logout').onclick = TGA.logout;
+  var fmt = function (d) { return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }); };
 
   function planHtml(me) {
-    var s = me.sub, on = me.pro, till = s && new Date(s.valid_until);
-    var plans = me.plans.map(function (p) { return '<button class="btn' + (p.id === 'yearly' ? '' : ' btn-ghost') + '" data-plan="' + p.id + '" style="flex:1">' + (on ? 'Extend ' : 'Get ') + p.label + ' · ₹' + p.rupees.toLocaleString('en-IN') + '</button>'; }).join('');
-    return '<div class="a-plan' + (on ? ' on' : '') + '"><span style="font-size:1.6rem">' + (on ? '✅' : '🆓') + '</span><div><b>' + (on ? 'Pro ' + (s ? (s.plan === 'yearly' ? 'Yearly' : 'Monthly') : '(admin)') : 'Free') + '</b><br><small class="muted">' +
-      (on && till ? 'Valid till ' + till.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : s ? 'Plan khatam ho gaya, ' + till.toLocaleDateString('en-IN') : 'Tenders dekhna free. Roz subah aapke tenders email pe, Pro mein.') + '</small></div></div>' +
-      '<div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap">' + plans + '</div>' +
-      (params.get('welcome') ? '<p class="msg" style="color:#166534;font-weight:700">🎉 Payment ho gaya. Ab neeche apna kaam aur area chun lo.</p>' : '');
+    var s = me.sub, on = me.pro;
+    if (on) return '<div class="a-plan on"><span style="font-size:1.6rem">✅</span><div><b>Pro ' + (s ? (s.plan === 'yearly' ? 'Yearly' : 'Monthly') : '(admin)') + '</b><br><small class="muted">' +
+      (s ? 'Valid till ' + fmt(s.valid_until) : 'Admin access') + '</small></div><button class="linkbtn" id="extendBtn" style="margin-left:auto">Extend</button></div><div id="extend" hidden>' + TT.planCards({ extend: true }) + '</div>';
+    return '<div class="t-flow"><span class="on">1 · Plan</span><span>2 · Payment</span><span>3 · Kaam &amp; area</span></div>' +
+      (s ? '<p class="msg" style="color:#b45309;font-weight:700">Aapka plan ' + fmt(s.valid_until) + ' ko khatam ho gaya. Renew karke apne tenders wapas chalu karo.</p>' : '<p class="muted" style="font-size:.9rem">Pehle plan chuno. Payment ke turant baad yahin apna kaam aur area set karoge.</p>') +
+      TT.planCards() + '<p class="t-fine">Koi auto-renew nahi. UPI, card, netbanking: Razorpay se.</p>';
+  }
+
+  // ─── Area: whole states, or some districts of a state ───
+  function areaBlock(st, picked) {
+    var ds = DIST[st] || [], some = picked && picked.length;
+    var id = 'a' + Math.random().toString(36).slice(2, 8);
+    var el = document.createElement('div');
+    el.className = 'a-area'; el.setAttribute('data-state', st);
+    el.innerHTML = '<div class="a-area-h"><b>📍 ' + E(st) + '</b>' +
+      '<label><input type="radio" name="' + id + '" value="all"' + (some ? '' : ' checked') + '> Poora state</label>' +
+      (ds.length > 1 ? '<label><input type="radio" name="' + id + '" value="some"' + (some ? ' checked' : '') + '> Sirf kuch districts</label>' : '') +
+      '<button type="button" class="a-rm" aria-label="Remove ' + E(st) + '">×</button></div>' +
+      '<div class="a-dists"' + (some ? '' : ' hidden') + '>' + ds.map(function (d) { return '<label><input type="checkbox" value="' + E(d) + '"' + (picked && picked.indexOf(d) >= 0 ? ' checked' : '') + '>' + E(d) + '</label>'; }).join('') + '</div>';
+    el.querySelector('.a-rm').onclick = function () { el.remove(); stateOptions(); };
+    el.addEventListener('change', function (e) { if (e.target.type === 'radio') el.querySelector('.a-dists').hidden = e.target.value !== 'some'; });
+    $('areas').appendChild(el);
+  }
+  function chosenStates() { return [].map.call(document.querySelectorAll('.a-area'), function (b) { return b.getAttribute('data-state'); }); }
+  function stateOptions() {
+    var have = chosenStates();
+    $('addState').innerHTML = '<option value="">' + (have.length ? '+ Aur state jodo' : '+ State jodo') + '</option>' + Object.keys(DIST).filter(function (s) { return have.indexOf(s) < 0; }).map(function (s) { return '<option>' + E(s) + '</option>'; }).join('');
+  }
+  $('addState').onchange = function () { if (this.value) { areaBlock(this.value); stateOptions(); } };
+
+  function readArea() {
+    var states = [], cities = EXTRA.slice();
+    [].forEach.call(document.querySelectorAll('.a-area'), function (b) {
+      var st = b.getAttribute('data-state'), some = b.querySelector('input[value="some"]:checked');
+      var ds = [].map.call(b.querySelectorAll('.a-dists input:checked'), function (i) { return i.value; });
+      if (some && ds.length) cities = cities.concat(ds); else states.push(st);
+    });
+    return { states: states, cities: cities };
   }
 
   function fill(me) {
     ME = me;
     $('who').textContent = me.email;
+    TT.setPlans(me.plans);
     $('plan').innerHTML = planHtml(me);
+    var ex = $('extendBtn'); if (ex) ex.onclick = function () { $('extend').hidden = !$('extend').hidden; };
+    $('setup').hidden = !me.pro;
+    if (me.pro) $('cards').insertBefore($('setup'), $('planCard'));
+    $('welcome').hidden = !(me.pro && params.get('welcome'));
     var pr = me.profile || {}, mineCats = pr.alert_categories || [];
     $('cats').innerHTML = (me.categories || []).filter(function (c) { return c.id !== 'other'; }).map(function (c) {
       return '<label><input type="checkbox" value="' + c.id + '"' + (mineCats.indexOf(c.id) >= 0 ? ' checked' : '') + '>' + c.emoji + ' ' + E(c.label) + '</label>';
     }).join('');
-    $('aStates').value = (pr.alert_states || []).join(', ');
-    $('aCities').value = (pr.alert_cities || []).join(', ');
+    // Saved districts go back under their state; names we don't know are kept as they are.
+    $('areas').innerHTML = ''; EXTRA = [];
+    var byState = {};
+    (pr.alert_cities || []).forEach(function (c) {
+      var st = Object.keys(DIST).filter(function (s) { return DIST[s].indexOf(c) >= 0; })[0];
+      if (st) (byState[st] = byState[st] || []).push(c); else EXTRA.push(c);
+    });
+    (pr.alert_states || []).forEach(function (s) { if (!byState[s]) areaBlock(s); });
+    Object.keys(byState).forEach(function (s) { areaBlock(s, byState[s]); });
+    stateOptions();
     $('kw').value = (pr.alert_keywords || []).join(', ');
     $('alertsOn').checked = !me.profile || me.profile.alerts_on !== false;
+    if (me.pro && (params.get('welcome') || params.get('setup'))) setTimeout(function () { $('setup').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200);
   }
 
-  function save(btn) {
+  function save(btn, quiet) {
+    var cats = [].map.call(document.querySelectorAll('#cats input:checked'), function (i) { return i.value; });
+    if (!quiet && !cats.length && !$('kw').value.trim()) { TGA.toast('Kam se kam ek kaam chuno (ya ek keyword likho)', true); $('cats').scrollIntoView({ behavior: 'smooth', block: 'center' }); return Promise.resolve(); }
+    var area = readArea();
     if (btn) btn.disabled = true;
     return TGA.api('/api/tenders', { body: { action: 'save_profile',
       company: (ME && ME.profile && ME.profile.company) || {},
-      alert_keywords: $('kw').value, alert_states: $('aStates').value, alert_cities: $('aCities').value,
-      alert_categories: [].map.call(document.querySelectorAll('#cats input:checked'), function (i) { return i.value; }),
-      alerts_on: $('alertsOn').checked } })
-      .then(function () { TGA.toast('Saved ✓' + (ME && !ME.pro ? ' (email alerts Pro plan mein aate hain)' : '')); }, function (e) { TGA.toast(e.message, true); })
+      alert_keywords: $('kw').value, alert_states: area.states, alert_cities: area.cities,
+      alert_categories: cats, alerts_on: $('alertsOn').checked } })
+      .then(function () {
+        ME.profile = Object.assign({}, ME.profile, { alert_categories: cats, alert_states: area.states, alert_cities: area.cities });
+        if (quiet) return TGA.toast($('alertsOn').checked ? 'Email alerts chalu ✓' : 'Email alerts band');
+        var where = area.cities.concat(area.states).join(', ') || 'Poora India';
+        $('saved').innerHTML = '✅ <b>Saved.</b> ' + ($('alertsOn').checked ? 'Kal subah 8 baje se naye matching tenders email pe aayenge.' : 'Email alerts abhi band hain.') + '<br><small>Area: ' + E(where) + '</small><br><a class="btn" href="/tenders.html?mine=1" style="margin-top:.6rem">Abhi ke matching tenders dekho →</a>';
+        $('saved').hidden = false; $('welcome').hidden = true;
+      }, function (e) { TGA.toast(e.message, true); })
       .then(function () { if (btn) btn.disabled = false; });
   }
 
   $('saveAlerts').onclick = function () { save(this); };
-  $('alertsOn').onchange = function () { save(); };
-  ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Delhi','Jammu and Kashmir','Ladakh','Chandigarh','Puducherry','Andaman and Nicobar Islands','Dadra and Nagar Haveli and Daman and Diu','Lakshadweep']
-    .forEach(function (n) { $('stateList').insertAdjacentHTML('beforeend', '<option value="' + n + '">'); });
-  document.addEventListener('click', function (e) { var b = e.target.closest('[data-plan]'); if (b) TT.buyPlan(b.getAttribute('data-plan'), b); });
+  $('alertsOn').onchange = function () { if (ME && ME.profile) save(null, true); };
+  $('seeMine').onclick = function (e) {
+    var pr = ME && ME.profile;
+    if (!pr || !((pr.alert_categories || []).length || (pr.alert_keywords || []).length)) { e.preventDefault(); TGA.toast('Pehle apna kaam chun ke Save karo', true); }
+  };
 
-  TGA.requireLogin().then(function () { return TGA.api('/api/tenders', { body: { action: 'me' } }); }).then(function (me) {
-    fill(me);
+  TGA.requireLogin().then(function () {
+    return Promise.all([
+      TGA.api('/api/tenders', { body: { action: 'me' } }),
+      fetch('/api/tenders?places=1').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    ]);
+  }).then(function (r) {
+    DIST = r[1].districts || {};
+    fill(r[0]);
     var buy = params.get('buy');
-    if (buy && !me.pro) { history.replaceState(null, '', location.pathname); TT.buyPlan(buy); }
+    if (buy) history.replaceState(null, '', location.pathname);
+    if (buy && !r[0].pro) TT.buyPlan(buy);
   }).catch(function (e) { $('who').textContent = e.message; });
 })();
 </script>

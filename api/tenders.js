@@ -1,20 +1,47 @@
 // /api/tenders — the public GeM Tenders section.
-//   GET  ?q=&cat=furniture,it&state=&states=A,B&ministry=&closing=7&hv=1&sort=new|closing&page=1 → open tenders
+//   GET  ?q=&cat=furniture,it&state=&city=&states=A,B&cities=X,Y&ministry=&closing=7&hv=1&sort=new|closing&page=1\n//        → open tenders (free visitors: first page only, the first few full and the rest locked)
 //   GET  ?id=<bid_id>                                                   → one tender
-//   GET  ?stats=1                                                       → counts + filter options
+//   GET  ?stats=1                                                       → counts + filter options\n//   GET  ?places=1                                                      → states and their districts
 //   POST { action: 'me' | 'save_profile' | 'checkout', ... }           → member actions (login required)
 const { env, json, handler, readJson, httpError, getUser, optionalUser, db, q, razorpay } = require('./_lib');
 const T = require('./_tenders');
 const C = require('./_categories');
 
 const PAGE = 20;
+const SAMPLE = 4; // free visitors see this many full tenders per search; the rest come locked (no title, buyer or link)
 const clean = (s, n = 80) => String(s || '').replace(/[,()*"\\%]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const SELECT = 'bid_id,bid_number,title,category,quantity,ministry,department,is_high_value,start_at,end_at,state,city,states,cities,created_at';
 const csv = (v, n = 40) => String(v || '').split(',').map((x) => clean(x, 60)).filter(Boolean).slice(0, n);
 const inList = (vals) => 'in.(' + vals.map((v) => '"' + v + '"').join(',') + ')';
 const arr = (vals) => '{' + vals.map((v) => '"' + v + '"').join(',') + '}';
 
-async function list(query, res) {
+// Rows matching a filter, with the total count (PostgREST returns at most 1000 rows per call).
+async function rowsAndCount(path) {
+  const r = await fetch(env('SUPABASE_URL') + '/rest/v1/' + path, {
+    headers: { apikey: env('SUPABASE_SERVICE_ROLE_KEY'), Authorization: 'Bearer ' + env('SUPABASE_SERVICE_ROLE_KEY'), Prefer: 'count=exact' },
+  });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`Supabase ${path} → ${r.status}: ${text}`);
+  const total = Number(String(r.headers.get('content-range') || '').split('/')[1]);
+  return { rows: JSON.parse(text), total: Number.isFinite(total) ? total : null };
+}
+
+async function allRows(path, max = 20000) {
+  const out = [];
+  for (let off = 0; off < max; off += 1000) {
+    const part = await db(`${path}&limit=1000&offset=${off}`);
+    out.push(...part);
+    if (part.length < 1000) break;
+  }
+  return out;
+}
+
+// What a locked card may show: enough to see the tender exists and where, not enough to find it on GeM.
+const lockedRow = (t) => ({ locked: true, category: t.category || 'other', states: t.states || [], cities: t.cities || [], state: t.state || null, city: t.city || null, end_at: t.end_at, is_high_value: t.is_high_value });
+
+async function list(query, req, res) {
+  const user = await optionalUser(req).catch(() => null);
+  const pro = user ? await T.isPro(user.email) : false;
   const now = new Date().toISOString();
   const f = [`end_at=gt.${q(now)}`];
   const text = clean(query.q);
@@ -24,32 +51,39 @@ async function list(query, res) {
   }
   if (query.ministry) f.push(`ministry=eq.${q(String(query.ministry).slice(0, 200))}`);
   if (query.state) f.push('states=cs.' + q(arr([C.stateName(clean(query.state, 60))])));
+  if (query.city) f.push('cities=cs.' + q(arr([clean(query.city, 60)])));
   const cats = csv(query.cat).filter((c) => C.BY_ID[c]);
   if (cats.length) f.push('category=' + q(inList(cats)));
-  const states = csv(query.states);
-  if (states.length) f.push('and=(or(states.ov.' + q(arr(states.map(C.stateName))) + ',states.eq.{}))');
+  // A member's area: their whole states, or just some districts. Bids saved without a location are
+  // kept too, the same as the daily alert emails (which send them marked "PDF mein dekhiye").
+  const states = csv(query.states).map(C.stateName), cities = csv(query.cities);
+  const area = [states.length ? 'states.ov.' + arr(states) : '', cities.length ? 'cities.ov.' + arr(cities) : ''].filter(Boolean);
+  if (area.length) f.push('and=' + q('(or(' + area.concat('states.eq.{}').join(',') + '))'));
   const days = Number(query.closing);
   if (days > 0 && days < 90) f.push(`end_at=lt.${q(new Date(Date.now() + days * 86400e3).toISOString())}`);
   if (query.hv === '1') f.push('is_high_value=eq.true');
   const order = query.sort === 'closing' ? 'end_at.asc' : 'created_at.desc';
-  const page = Math.max(1, Math.min(200, Number(query.page) || 1));
-  const rows = await db(`tenders?select=${SELECT}&${f.join('&')}&order=${order}&limit=${PAGE + 1}&offset=${(page - 1) * PAGE}`);
-  res.setHeader('Cache-Control', 'public, max-age=60');
-  json(res, 200, { items: rows.slice(0, PAGE).map((t) => T.publicRow(t)), more: rows.length > PAGE, page });
+  const page = pro ? Math.max(1, Math.min(200, Number(query.page) || 1)) : 1;
+  const { rows, total } = await rowsAndCount(`tenders?select=${SELECT}&${f.join('&')}&order=${order}&limit=${PAGE + 1}&offset=${(page - 1) * PAGE}`);
+  res.setHeader('Cache-Control', user ? 'private, no-store' : 'public, max-age=60');
+  const items = rows.slice(0, PAGE).map((t, i) => (pro || i < SAMPLE ? T.publicRow(t) : lockedRow(t)));
+  json(res, 200, { items, more: pro && rows.length > PAGE, page, total, pro, logged_in: !!user, sample: pro ? null : SAMPLE });
 }
 
 async function stats(res) {
   const now = new Date();
-  const rows = await db(`tenders?select=ministry,states,category,created_at&end_at=gt.${q(now.toISOString())}&limit=20000`);
+  const rows = await allRows(`tenders?select=ministry,states,category,created_at&end_at=gt.${q(now.toISOString())}&order=bid_id.asc`);
   const count = (k) => Object.entries(rows.reduce((m, r) => (r[k] ? ((m[r[k]] = (m[r[k]] || 0) + 1), m) : m), {}))
     .sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ name, n }));
+  const byState = rows.reduce((m, r) => { (r.states || []).forEach((x) => { m[x] = (m[x] || 0) + 1; }); return m; }, {});
   const dayAgo = now.getTime() - 86400e3;
   res.setHeader('Cache-Control', 'public, max-age=300');
   json(res, 200, {
     open: rows.length,
     today: rows.filter((r) => new Date(r.created_at).getTime() > dayAgo).length,
     ministries: count('ministry').slice(0, 40),
-    states: Object.entries(rows.reduce((m, r) => { (r.states || []).forEach((x) => { m[x] = (m[x] || 0) + 1; }); return m; }, {})).sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ name, n })),
+    // Every state, so the filter always lists them; ones with tenders first.
+    states: C.STATES.map((name) => ({ name, n: byState[name] || 0 })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)),
     categories: C.publicList().map((c) => ({ ...c, n: rows.filter((r) => (r.category || 'other') === c.id).length })),
     plans: Object.values(T.plans()),
   });
@@ -119,7 +153,8 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     const query = Object.fromEntries(new URL(req.url, 'http://x').searchParams);
     if (query.id) return detail(query.id, req, res);
     if (query.stats) return stats(res);
-    return list(query, res);
+    if (query.places) { res.setHeader('Cache-Control', 'public, max-age=86400'); return json(res, 200, { states: C.STATES, districts: C.DISTRICTS }); }
+    return list(query, req, res);
   }
   const body = await readJson(req);
   const fn = actions[body.action];

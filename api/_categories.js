@@ -53,10 +53,39 @@ const STATES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhatt
   'Puducherry', 'Andaman and Nicobar Islands', 'Dadra and Nagar Haveli and Daman and Diu', 'Lakshadweep'];
 const STATE_BY_LOW = Object.fromEntries(STATES.map((n) => [n.toLowerCase(), n]));
 Object.assign(STATE_BY_LOW, { up: 'Uttar Pradesh', mp: 'Madhya Pradesh', ap: 'Andhra Pradesh', hp: 'Himachal Pradesh', uk: 'Uttarakhand', wb: 'West Bengal', tn: 'Tamil Nadu', jk: 'Jammu and Kashmir', 'j&k': 'Jammu and Kashmir', orissa: 'Odisha', 'new delhi': 'Delhi', 'nct of delhi': 'Delhi', 'andaman and nicobar': 'Andaman and Nicobar Islands', 'dadra and nagar haveli': 'Dadra and Nagar Haveli and Daman and Diu', 'daman and diu': 'Dadra and Nagar Haveli and Daman and Diu', pondicherry: 'Puducherry', uttaranchal: 'Uttarakhand' });
-// "maharashtra" / "UP" → "Maharashtra" / "Uttar Pradesh", so it matches the state the AI writes.
+// "maharashtra" / "UP" → "Maharashtra" / "Uttar Pradesh", so every saved place uses one spelling.
 const stateName = (s) => {
   const k = String(s || '').trim().toLowerCase().replace(/\s*&\s*/g, ' and ').replace(/\s+/g, ' ');
   return STATE_BY_LOW[k] || STATE_BY_LOW[k.replace(/ islands$/, '')] || String(s || '').trim();
 };
 
-module.exports = { CATEGORIES, IDS, BY_ID, categorize, publicList, STATES, stateName };
+const DISTRICTS = require('./_districts');
+
+// The buyer's place from its own name, for bids saved without a GeM location search:
+// "Science & Technology Department Bihar" → Bihar, "Municipal Corporation of Greater Mumbai" → Maharashtra, Mumbai.
+// Only state names and district names found in one state alone (5+ letters) count, so a guess is rarely wrong.
+const SKIP = new Set(['krishna', 'narmada', 'central delhi', 'new delhi', 'north goa', 'south goa', 'nicobar', 'siang', 'kamrup', 'bastar', 'mandi', 'lakshadweep', 'chandigarh', 'puducherry', 'jammu']);
+const ALIAS = { mumbai: ['Maharashtra', 'Mumbai City'], bombay: ['Maharashtra', 'Mumbai City'], bangalore: ['Karnataka', 'Bengaluru Urban'], bengaluru: ['Karnataka', 'Bengaluru Urban'], calcutta: ['West Bengal', 'Kolkata'], madras: ['Tamil Nadu', 'Chennai'], gurgaon: ['Haryana', 'Gurugram'], noida: ['Uttar Pradesh', 'Gautam Buddha Nagar'], allahabad: ['Uttar Pradesh', 'Prayagraj'], vizag: ['Andhra Pradesh', 'Visakhapatnam'], trivandrum: ['Kerala', 'Thiruvananthapuram'], mysore: ['Karnataka', 'Mysuru'], belgaum: ['Karnataka', 'Belagavi'], mangalore: ['Karnataka', 'Dakshina Kannada'], cochin: ['Kerala', 'Ernakulam'], kochi: ['Kerala', 'Ernakulam'], baroda: ['Gujarat', 'Vadodara'], bhubaneswar: ['Odisha', 'Khordha'], guwahati: ['Assam', 'Kamrup Metropolitan'], dehradun: ['Uttarakhand', 'Dehradun'], pune: ['Maharashtra', 'Pune'], agra: ['Uttar Pradesh', 'Agra'], kota: ['Rajasthan', 'Kota'] };
+const seen = {};
+for (const [st, ds] of Object.entries(DISTRICTS)) for (const d of ds) (seen[d.toLowerCase()] = seen[d.toLowerCase()] || []).push([st, d]);
+const WORDS = [];
+for (const st of STATES) WORDS.push([st.toLowerCase(), st, null]);
+for (const [k, v] of Object.entries(seen)) if (v.length === 1 && k.length >= 5 && !SKIP.has(k)) WORDS.push([k, v[0][0], v[0][1]]);
+for (const [k, v] of Object.entries(ALIAS)) WORDS.push([k, v[0], v[1]]);
+WORDS.sort((a, b) => b[0].length - a[0].length);
+const WORD_RE = WORDS.map(([w, st, d]) => [new RegExp('(^|[^a-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '([^a-z]|$)'), st, d]);
+
+function placeFromBuyer(...names) {
+  const t = names.filter(Boolean).join(' | ').toLowerCase().replace(/jammu,? kashmir and ladakh affairs/g, '');
+  if (!t) return null;
+  let state = null, city = null;
+  for (const [re, st, d] of WORD_RE) {
+    if (!re.test(t)) continue;
+    if (state && st !== state) continue;
+    state = st;
+    if (d && !city) city = d;
+  }
+  return state ? { state, city } : null;
+}
+
+module.exports = { CATEGORIES, IDS, BY_ID, categorize, publicList, STATES, stateName, DISTRICTS, placeFromBuyer };

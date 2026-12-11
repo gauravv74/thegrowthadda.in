@@ -121,8 +121,13 @@ function addPlace(row, old, place) {
   if (place) { states.add(place.state); if (place.city) cities.add(place.city); }
   row.states = [...states];
   row.cities = [...cities];
-  row.state = (old && old.state) || (place && place.state) || null;
-  row.city = (old && old.city) || (place && place.city) || null;
+  // No GeM location search behind it: read the place from the buyer's name (state govt departments, city bodies).
+  if (!row.states.length) {
+    const guess = C.placeFromBuyer(row.ministry || (old && old.ministry), row.department || (old && old.department));
+    if (guess) { row.states = [guess.state]; if (guess.city) row.cities = [guess.city]; }
+  }
+  row.state = (old && old.state) || row.states[0] || null;
+  row.city = (old && old.city) || row.cities[0] || null;
   return row;
 }
 
@@ -181,6 +186,8 @@ function wants(p) {
     kws: (p.alert_keywords || []).map(low).filter(Boolean),
     states: new Set((p.alert_states || []).map(low).filter(Boolean)),
     cities: (p.alert_cities || []).map(low).filter(Boolean),
+    // States the chosen districts are in: a bid there whose district is not known is still sent, marked.
+    cityStates: new Set(Object.entries(C.DISTRICTS).filter(([, ds]) => ds.some((d) => (p.alert_cities || []).map(low).includes(low(d)))).map(([st]) => low(st))),
   };
 }
 
@@ -199,7 +206,8 @@ function matches(w, t) {
   const sts = (t.states && t.states.length ? t.states : [t.state]).map(low).filter(Boolean);
   const cts = (t.cities && t.cities.length ? t.cities : [t.city]).map(low).filter(Boolean);
   if (!sts.length && !cts.length) return 'unknown';
-  return sts.some((x) => w.states.has(x)) || cts.some((x) => w.cities.some((c) => x.includes(c) || c.includes(x)));
+  if (sts.some((x) => w.states.has(x)) || cts.some((x) => w.cities.some((c) => x.includes(c) || c.includes(x)))) return true;
+  return !cts.length && sts.some((x) => w.cityStates.has(x)) ? 'unknown' : false;
 }
 
 const hasWish = (w) => w.cats.size || w.kws.length;

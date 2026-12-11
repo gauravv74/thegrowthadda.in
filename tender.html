@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="css/course.css">
   <link rel="stylesheet" href="css/portal.css">
-  <link rel="stylesheet" href="css/tenders.css">
+  <link rel="stylesheet" href="css/tenders.css?v=20261212">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="js/portal.js" defer></script>
-  <script src="js/tenders.js" defer></script>
+  <script src="js/tenders.js?v=20261212" defer></script>
 </head>
 <body class="t-page">
   <header class="nav">
@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', function () {
       '<a class="btn btn-ghost" href="https://bidplus.gem.gov.in/all-bids" target="_blank" rel="noopener">Bid on GeM portal ↗</a>' +
       '<a class="btn btn-ghost" href="' + share + '" target="_blank" rel="noopener">Share on WhatsApp</a>' +
       '<div class="d-kv"><div><span>Bid number</span><b>' + E(T.bid_number) + '</b></div></div></div>' +
-      '<div class="d-card" style="background:#0b1024;color:#fff;border-color:#0b1024"><b style="font-size:1.05rem">' + cat.emoji + ' ' + E(cat.label) + ' ke aise tenders roz chahiye?</b><p style="color:#c9cfe6;font-size:.88rem;margin:.35rem 0 .7rem">Apna kaam aur area chuno, roz subah naye tenders email pe.</p><a class="btn" href="/tender-account.html">🔔 Mere tenders set karo</a></div>';
+      '<div class="d-card" style="background:#0b1024;color:#fff;border-color:#0b1024"><b style="font-size:1.05rem">' + cat.emoji + ' ' + E(cat.label) + ' ke aise tenders roz chahiye?</b><p style="color:#c9cfe6;font-size:.88rem;margin:.35rem 0 .7rem">Apna kaam aur area chuno, roz subah naye tenders email pe.</p><a class="btn" href="/tender-account.html" data-start>🔔 Mere tenders set karo</a></div>';
   }
 
   if (!id) { $('mainCol').innerHTML = '<div class="t-empty"><b>Tender not found</b><a class="linkbtn" href="/tenders.html">All tenders</a></div>'; return; }
