@@ -52,8 +52,11 @@ const STATES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhatt
   'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Chandigarh',
   'Puducherry', 'Andaman and Nicobar Islands', 'Dadra and Nagar Haveli and Daman and Diu', 'Lakshadweep'];
 const STATE_BY_LOW = Object.fromEntries(STATES.map((n) => [n.toLowerCase(), n]));
-Object.assign(STATE_BY_LOW, { up: 'Uttar Pradesh', mp: 'Madhya Pradesh', ap: 'Andhra Pradesh', hp: 'Himachal Pradesh', uk: 'Uttarakhand', wb: 'West Bengal', tn: 'Tamil Nadu', jk: 'Jammu and Kashmir', 'j&k': 'Jammu and Kashmir', orissa: 'Odisha', 'new delhi': 'Delhi', 'nct of delhi': 'Delhi' });
+Object.assign(STATE_BY_LOW, { up: 'Uttar Pradesh', mp: 'Madhya Pradesh', ap: 'Andhra Pradesh', hp: 'Himachal Pradesh', uk: 'Uttarakhand', wb: 'West Bengal', tn: 'Tamil Nadu', jk: 'Jammu and Kashmir', 'j&k': 'Jammu and Kashmir', orissa: 'Odisha', 'new delhi': 'Delhi', 'nct of delhi': 'Delhi', 'andaman and nicobar': 'Andaman and Nicobar Islands', 'dadra and nagar haveli': 'Dadra and Nagar Haveli and Daman and Diu', 'daman and diu': 'Dadra and Nagar Haveli and Daman and Diu', pondicherry: 'Puducherry', uttaranchal: 'Uttarakhand' });
 // "maharashtra" / "UP" → "Maharashtra" / "Uttar Pradesh", so it matches the state the AI writes.
-const stateName = (s) => STATE_BY_LOW[String(s || '').trim().toLowerCase()] || String(s || '').trim();
+const stateName = (s) => {
+  const k = String(s || '').trim().toLowerCase().replace(/\s*&\s*/g, ' and ').replace(/\s+/g, ' ');
+  return STATE_BY_LOW[k] || STATE_BY_LOW[k.replace(/ islands$/, '')] || String(s || '').trim();
+};
 
 module.exports = { CATEGORIES, IDS, BY_ID, categorize, publicList, STATES, stateName };

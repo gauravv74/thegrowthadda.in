@@ -32,26 +32,31 @@
   var CATS = {};
   function setCats(list) { (list || []).forEach(function (c) { CATS[c.id] = c; }); }
 
-  function titleOf(t) { return (t.ai && t.ai.plain_title) || t.title || t.bid_number; }
+  // "Pune, Nashik, Maharashtra +1" from the bid's saved places.
+  function placeOf(t) {
+    var cs = (t.cities && t.cities.length) ? t.cities : t.city ? [t.city] : [], ss = (t.states && t.states.length) ? t.states : t.state ? [t.state] : [];
+    var parts = cs.slice(0, 2).concat(ss.slice(0, 2));
+    return parts.join(', ') + (cs.length + ss.length > parts.length ? ' +' + (cs.length + ss.length - parts.length) : '');
+  }
+
+  function titleOf(t) { return t.title || t.bid_number; }
 
   function card(t) {
-    var c = closes(t.end_at), a = t.ai || {};
+    var c = closes(t.end_at);
     var cls = 't-card' + (c.cls === 'red' ? ' urgent' : c.cls === 'amber' ? ' soon' : t.is_high_value ? ' hv' : '');
     var badges = [], cat = CATS[t.category];
     if (cat && cat.id !== 'other') badges.push('<span class="t-badge cat">' + cat.emoji + ' ' + E(cat.label) + '</span>');
-    if (a.state || t.state) badges.push('<span class="t-badge">📍 ' + E(a.state || t.state) + '</span>');
+    var where = placeOf(t);
     if (t.is_high_value) badges.push('<span class="t-badge gold">★ High value</span>');
-    if (t.ai_status === 'done') badges.push('<span class="t-badge ai">✨ AI read</span>');
     if (c.cls === 'red' && c.ms > 0) badges.push('<span class="t-badge red">Closing soon</span>');
     return '<article class="' + cls + '">' +
       '<div class="t-top">' + badges.join('') + '<span class="t-num" style="margin-left:auto">' + E(t.bid_number) + '</span></div>' +
       '<h3><a href="/tender.html?id=' + t.bid_id + '">' + E(titleOf(t)) + '</a></h3>' +
       '<div class="t-buyer">' + E([t.department, t.ministry].filter(Boolean).filter(function (v, i, s) { return s.indexOf(v) === i; }).join(' · ') || 'GeM buyer') + '</div>' +
-      (a.summary ? '<div class="t-sum"><span>' + E(a.summary) + '</span></div>' : '<div class="t-sum wait">' + (t.ai_status === 'failed' ? 'Summary nahi ban paya · GeM pe PDF dekhiye' : '✨ AI summary jaldi aayega') + '</div>') +
+      '<div class="t-loc">📍 ' + (where ? '<b>' + E(where) + '</b>' : '<span>Location: bid PDF mein</span>') + '</div>' +
       '<div class="t-meta">' +
-        '<div><small>Value</small><b>' + inr(t.value_inr) + '</b></div>' +
-        '<div><small>EMD</small><b>' + (t.emd_inr === 0 ? 'Nil' : inr(t.emd_inr)) + '</b></div>' +
         '<div><small>Qty</small><b>' + (t.quantity ? Number(t.quantity).toLocaleString('en-IN') : '—') + '</b></div>' +
+        '<div><small>Published</small><b>' + (t.start_at ? date(t.start_at) : '—') + '</b></div>' +
         '<div><small>Closes in</small><b class="' + c.cls + '">' + c.label + '</b></div>' +
       '</div></article>';
   }
@@ -103,5 +108,5 @@
     }).catch(function () {});
   }
 
-  window.TT = { inr: inr, closes: closes, date: date, card: card, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, navInto: navInto, setCats: setCats, CATS: CATS };
+  window.TT = { inr: inr, closes: closes, date: date, card: card, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, navInto: navInto, setCats: setCats, CATS: CATS, placeOf: placeOf };
 })();

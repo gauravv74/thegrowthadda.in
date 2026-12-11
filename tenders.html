@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GeM Tenders, read by AI | The Growth Adda</title>
-  <meta name="description" content="New GeM bids every day with a plain summary, who can bid, documents checklist and a fit check for your company. Free to search.">
+  <title>Aapke kaam ke GeM Tenders, roz | The Growth Adda</title>
+  <meta name="description" content="New GeM tenders every day, sorted by category and location. Get the ones for your work and your area by email every morning. Free to search.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <meta property="og:title" content="GeM Tenders, read by AI | The Growth Adda">
-  <meta property="og:description" content="Har naya GeM bid, simple bhasha mein: kya chahiye, kaun bid kar sakta hai, kaunse documents lagenge.">
+  <meta property="og:title" content="Aapke kaam ke GeM Tenders, roz | The Growth Adda">
+  <meta property="og:description" content="Aapke kaam aur aapke area ke naye GeM tenders, roz subah aapke email pe.">
   <meta property="og:image" content="https://thegrowthadda.peerpays.in/assets/og.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,6 +25,7 @@
       <a class="brand" href="index.html"><img src="assets/favicon.svg" alt=""><div>The Growth Adda<small>GeM Tenders</small></div></a>
       <nav class="nav-links" aria-label="Main">
         <a href="/tenders.html" class="on">Tenders</a>
+        <a href="#cats">Categories</a>
         <a href="#how">How it works</a>
         <a href="#pricing">Pricing</a>
         <a href="/index.html">Courses</a>
@@ -34,28 +35,44 @@
   </header>
 
   <section class="t-hero">
+    <div class="t-wrap t-hero-grid">
+      <div>
+        <span class="t-kicker"><i class="t-dot"></i> <span id="kick">New GeM bids, every day</span></span>
+        <h1>Aapke kaam ke GeM tenders, <em>roz subah aapke paas.</em></h1>
+        <p class="t-lead">Batao aap kya supply karte ho aur kahan. Roz ke naye GeM tenders mein se sirf aapke kaam aur aapke area wale, seedha aapke email pe. GeM pe ghanton dhoondhne ki zaroorat nahi.</p>
+        <div class="t-cta">
+          <a class="btn t-cta-main" href="/tender-account.html">🔔 Mere tenders set karo</a>
+          <a class="t-cta-sub" href="#list">Aaj ke tenders dekho ↓</a>
+        </div>
+        <form class="t-search" id="searchForm" role="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Search: almirah, laptop, CCTV, Pune…" aria-label="Search tenders" autocomplete="off">
+          <button type="submit">Search</button>
+        </form>
+        <div class="t-chips" id="chips"><span>Popular</span>
+          <button class="t-chip" data-cat="furniture">🪑 Furniture</button>
+          <button class="t-chip" data-cat="it">💻 Computers</button>
+          <button class="t-chip" data-cat="cctv">📹 CCTV</button>
+          <button class="t-chip" data-cat="manpower">👷 Manpower</button>
+          <button class="t-chip" data-cat="medical">🩺 Medical</button>
+        </div>
+      </div>
+      <div class="t-mail" aria-hidden="true">
+        <div class="t-mail-top"><span class="t-mail-av">TGA</span><div><b>The Growth Adda</b><small>aaj, 8:00 am</small></div><span class="t-mail-ex">Example</span></div>
+        <div class="t-mail-sub">5 new GeM tenders for you</div>
+        <div class="t-mail-for">🪑 Furniture · 📍 Pune, Maharashtra</div>
+        <div class="t-mail-it"><b>60 steel almirahs for a college hostel</b><small>Pune · ₹7.8 lakh · closes in 6 days</small></div>
+        <div class="t-mail-it"><b>200 dual desks for ZP schools</b><small>Pune · ₹11 lakh · MSE ko chhoot</small></div>
+        <div class="t-mail-it"><b>40 revolving chairs for a court office</b><small>Pune · ₹3.2 lakh · closes in 3 days</small></div>
+        <div class="t-mail-btn">See my tenders →</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="t-cats" id="cats">
     <div class="t-wrap">
-      <span class="t-kicker"><i class="t-dot"></i> <span id="kick">New GeM bids, every day</span></span>
-      <h1>Every new GeM tender, <em>read for you.</em></h1>
-      <p class="t-lead">Bid ka 30 page ka PDF hum padhte hain. Aapko milta hai 4 line ka summary, kaun bid kar sakta hai, kaunse documents lagenge, aur aapki company eligible hai ya nahi.</p>
-      <form class="t-search" id="searchForm" role="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search: laptop, furniture, CCTV, Maharashtra…" aria-label="Search tenders" autocomplete="off">
-        <button type="submit">Search</button>
-      </form>
-      <div class="t-chips" id="chips"><span>Try</span>
-        <button class="t-chip" data-cat="furniture">🪑 Furniture</button>
-        <button class="t-chip" data-cat="it">💻 Computers</button>
-        <button class="t-chip" data-cat="cctv">📹 CCTV</button>
-        <button class="t-chip" data-cat="manpower">👷 Manpower</button>
-        <button class="t-chip" data-cat="medical">🩺 Medical</button>
-        <button class="t-chip" data-cat="stationery">📎 Stationery</button>
-      </div>
-      <div class="t-stats">
-        <div class="t-stat"><b id="sOpen">—</b><small>Open tenders</small></div>
-        <div class="t-stat"><b id="sToday">—</b><small>Added in 24 hours</small></div>
-        <div class="t-stat"><b>Free</b><small>Search &amp; summaries</small></div>
-      </div>
+      <div class="t-cats-head"><h2>Apna kaam chuno</h2><span id="catsNote">Har tender apne aap sahi category mein</span></div>
+      <div class="t-tiles" id="tiles"></div>
     </div>
   </section>
 
@@ -69,11 +86,10 @@
       </select>
       <select class="t-sel" id="fSort" aria-label="Sort"><option value="new">Newest first</option><option value="closing">Closing first</option></select>
       <button class="t-tog" id="fHv" type="button">★ High value</button>
-      <button class="t-tog" id="fRead" type="button">✨ AI read only</button>
     </div>
   </div>
 
-  <main class="t-main">
+  <main class="t-main" id="list">
     <div class="t-wrap">
       <div class="t-mine" id="mine" hidden></div>
       <div class="t-count"><span id="count">Loading tenders…</span><button class="t-clear" id="clear" hidden>Clear filters</button></div>
@@ -85,13 +101,19 @@
   <section class="t-sec white" id="how">
     <div class="t-wrap">
       <div class="t-eyebrow">How it works</div>
-      <h2 class="t-h2">GeM portal gives you a title and a PDF.<br>We give you the decision.</h2>
-      <p>Har roz naye bids aate hain. AI har bid PDF ka har page padhta hai aur ek hi page pe sab kuch rakh deta hai.</p>
+      <h2 class="t-h2">Ek baar batao, phir roz aapke tenders khud aayenge.</h2>
+      <p>GeM pe roz hazaaron bids aate hain. Aapko sirf wahi chahiye jo aap supply kar sakte ho, aapke area mein.</p>
+      <div class="t-steps">
+        <div class="t-step"><span>1</span><h3>Apna kaam aur area chuno</h3><p>Furniture, CCTV, Manpower… aur states ya city. 1 minute ka kaam.</p></div>
+        <div class="t-step"><span>2</span><h3>Hum roz naye tenders laate hain</h3><p>GeM ke naye bids apne aap category aur location mein sort hote hain.</p></div>
+        <div class="t-step"><span>3</span><h3>Subah 8 baje aapke email pe</h3><p>Sirf aapke matching tenders, location aur closing date ke saath. WhatsApp jaldi aa raha hai.</p></div>
+      </div>
+      <h3 class="t-h3">Har tender ke saath</h3>
       <div class="t-feats">
-        <div class="t-feat"><i>📝</i><h3>4-line summary</h3><p>Kya kharidna hai, kitna, kahan deliver karna hai, kitne din mein. English aur Hinglish dono mein.</p></div>
-        <div class="t-feat"><i>✅</i><h3>Who can bid</h3><p>Turnover, experience, OEM, MSE/startup chhoot: har shart PDF ke page number ke saath.</p></div>
-        <div class="t-feat"><i>📂</i><h3>Documents checklist</h3><p>Kaunse papers upload karne hain, ek list mein. Tick karte jao, kuch chhootega nahi.</p></div>
-        <div class="t-feat"><i>🎯</i><h3>Fit check + alerts</h3><p>Apni company ka turnover aur experience daalo, har tender pe batayenge eligible ho ya nahi. Roz subah naye matching tenders email pe.</p></div>
+        <div class="t-feat"><i>🗂️</i><h3>Sahi category</h3><p>17 groups: Furniture, IT, CCTV, Manpower, Medical… GeM ke hazaaron naam ek jagah.</p></div>
+        <div class="t-feat"><i>📍</i><h3>Location</h3><p>Kis state aur city mein delivery hai, card pe hi dikhta hai.</p></div>
+        <div class="t-feat"><i>⏰</i><h3>Closing date</h3><p>Kitne din bache hain, saaf dikhta hai. Jo jaldi band ho raha hai wo laal.</p></div>
+        <div class="t-feat"><i>🔗</i><h3>Seedha GeM link</h3><p>Ek click mein GeM pe original bid aur PDF. Bid wahin daalna hota hai.</p></div>
       </div>
     </div>
   </section>
@@ -99,26 +121,26 @@
   <section class="t-sec" id="pricing">
     <div class="t-wrap">
       <div class="t-eyebrow">Pricing</div>
-      <h2 class="t-h2">Search is free. Decide faster with Pro.</h2>
+      <h2 class="t-h2">Dekhna free. Roz aapke tenders, Pro mein.</h2>
       <p>Koi auto-renew nahi. Jitne din ka plan, utne din access.</p>
       <div class="t-plans">
         <div class="t-plan">
           <h3>Free</h3>
           <div class="price">₹0</div><div class="per">Login bhi zaroori nahi</div>
-          <ul><li>Saare saved GeM tenders search karo</li><li>AI summary, value, EMD, closing date</li><li>State, ministry, closing date filters</li><li class="no">Eligibility with page numbers</li><li class="no">Documents checklist</li><li class="no">Fit check &amp; daily email alerts</li></ul>
-          <a class="btn btn-ghost" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Start searching</a>
+          <ul><li>Saare tenders search karo</li><li>Category, state aur closing date filters</li><li>Seedha GeM link</li><li class="no">Roz subah aapke tenders email pe</li><li class="no">"Mere tenders" page</li></ul>
+          <a class="btn btn-ghost" href="#list">Tenders dekho</a>
         </div>
         <div class="t-plan">
           <h3>Pro Monthly</h3>
           <div class="price" id="pM">₹499<small> /month</small></div><div class="per">Try karne ke liye best</div>
-          <ul><li>Everything in Free</li><li>Har shart page number ke saath</li><li>Documents checklist</li><li>Fit check: aap eligible ho ya nahi</li><li>Risky clauses ki warning</li><li>Roz subah keyword alerts email pe</li></ul>
+          <ul><li><b>Roz subah aapke kaam + area ke tenders email pe</b></li><li>Jitni chahe categories aur states</li><li>"Mere tenders" page: sirf aapke wale</li><li>Koi naya tender miss nahi</li></ul>
           <button class="btn" data-plan="monthly">Get Monthly</button>
         </div>
         <div class="t-plan best">
           <span class="tag" id="saveTag">Best value</span>
           <h3>Pro Yearly</h3>
           <div class="price" id="pY">₹3,999<small> /year</small></div><div class="per" id="pYper">≈ ₹333 a month</div>
-          <ul><li>Everything in Monthly</li><li>Poore saal ke tenders &amp; alerts</li><li>Priority WhatsApp help</li><li>Ek payment, koi renewal tension nahi</li></ul>
+          <ul><li>Everything in Monthly</li><li>Poore saal roz ke tenders</li><li>WhatsApp alerts aate hi chalu</li><li>Priority WhatsApp help</li><li>Ek payment, koi renewal tension nahi</li></ul>
           <button class="btn" data-plan="yearly">Get Yearly</button>
         </div>
       </div>
@@ -130,9 +152,9 @@
       <div class="t-eyebrow">Questions</div>
       <h2 class="t-h2">Aapke sawaal</h2>
       <div class="t-faq">
-        <details><summary>Tenders kahan se aate hain?</summary><p>GeM (bidplus.gem.gov.in) ke public bids se. Hamari team roz naye bids chun ke yahan daalti hai aur unka bid PDF AI se padhwati hai. Har tender pe GeM ka original link bhi hai.</p></details>
-        <details><summary>Kya AI galat ho sakta hai?</summary><p>Ho sakta hai, isliye har shart ke saath PDF ka page number diya hai. Bid daalne se pehle us page pe ek baar khud check kar lijiye. Jo number saaf nahi padha gaya, wahan hum "check karo" likhte hain, andaza nahi lagate.</p></details>
-        <details><summary>Fit check kaise kaam karta hai?</summary><p>Account mein apni company ka average turnover, kitne saal ka experience aur MSE/startup ho ya nahi, ye ek baar bharo. Har tender pe hum uski shartein aapki details se milate hain: pass, fail ya check karo.</p></details>
+        <details><summary>Mujhe kaunse tenders bhejoge?</summary><p>Account mein aap apna kaam (jaise Furniture, CCTV) aur area (states ya city) chunte ho. Roz subah sirf wahi naye tenders email pe aate hain jo dono se match karein. Koi khaas item ho toh extra keyword bhi daal sakte ho.</p></details>
+        <details><summary>WhatsApp pe milega?</summary><p>Abhi email pe aata hai. WhatsApp alerts jaldi chalu honge, aur Pro members ke liye bina extra charge ke.</p></details>
+        <details><summary>Tenders kahan se aate hain?</summary><p>GeM (bidplus.gem.gov.in) ke public bids se. Hamari team roz naye bids yahan daalti hai, aur har bid apne aap category aur location mein sort hota hai. Har tender pe GeM ka original link hai.</p></details>
         <details><summary>Payment ke baad access kaise milega?</summary><p>Jis email se login karke payment kiya, usi pe Pro turant chalu ho jata hai. Plan khatam hone pe apne aap paise nahi katenge.</p></details>
         <details><summary>Kya ye GeM ki official website hai?</summary><p>Nahi. The Growth Adda ek independent platform hai, GeM se juda nahi hai. Bid hamesha GeM portal pe hi daalna hota hai.</p></details>
       </div>
@@ -158,7 +180,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function sync() {
     if (state.cat && !$('fCat').querySelector('option[value="' + state.cat + '"]')) $('fCat').insertAdjacentHTML('beforeend', '<option value="' + TGA.esc(state.cat) + '">' + (state.cat.indexOf(',') > 0 ? 'My categories' : TGA.esc(state.cat)) + '</option>');
     $('fCat').value = state.cat; $('fState').value = state.state; $('fMin').value = state.ministry; $('fClose').value = state.closing; $('fSort').value = state.sort;
-    $('fHv').classList.toggle('on', state.hv === '1'); $('fRead').classList.toggle('on', state.read === '1');
+    $('fHv').classList.toggle('on', state.hv === '1');
     ['fCat', 'fState', 'fMin', 'fClose'].forEach(function (id) { $(id).classList.toggle('on', !!$(id).value); });
     var any = state.q || state.cat || state.states || state.state || state.ministry || state.closing || state.hv || state.read;
     $('clear').hidden = !any;
@@ -190,8 +212,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   fetch('/api/tenders?stats=1').then(function (r) { return r.json(); }).then(function (s) {
     if (s.error) return;
-    $('sOpen').textContent = Number(s.open || 0).toLocaleString('en-IN');
-    $('sToday').textContent = Number(s.today || 0).toLocaleString('en-IN');
+    $('tiles').innerHTML = (s.categories || []).filter(function (c) { return c.id !== 'other'; }).map(function (c) {
+      return '<button class="t-tile" data-cat="' + c.id + '"><i>' + c.emoji + '</i><span><b>' + TGA.esc(c.label) + '</b><small>' + (c.n ? c.n.toLocaleString('en-IN') + ' open' : 'Abhi 0 open') + '</small></span></button>';
+    }).join('');
+    if (s.open) $('catsNote').textContent = Number(s.open).toLocaleString('en-IN') + ' open tenders, har ek apni category mein';
     TT.setCats(s.categories);
     var keep = $('fCat').value;
     $('fCat').innerHTML = '<option value="">All categories</option>' + (s.categories || []).map(function (c) { return '<option value="' + c.id + '">' + c.emoji + ' ' + TGA.esc(c.label) + (c.n ? ' (' + c.n + ')' : '') + '</option>'; }).join('');
@@ -213,14 +237,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }).catch(function () {});
 
   $('searchForm').onsubmit = function (e) { e.preventDefault(); state.q = $('q').value.trim(); load(); $('grid').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-  $('chips').onclick = function (e) { var b = e.target.closest('[data-cat]'); if (!b) return; state.cat = b.getAttribute('data-cat'); load(); $('grid').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  function pickCat(e) { var b = e.target.closest('[data-cat]'); if (!b) return; state.cat = b.getAttribute('data-cat'); load(); $('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  $('chips').onclick = pickCat; $('tiles').onclick = pickCat;
   $('fCat').onchange = function () { state.cat = this.value; load(); };
   $('fState').onchange = function () { state.state = this.value; load(); };
   $('fMin').onchange = function () { state.ministry = this.value; load(); };
   $('fClose').onchange = function () { state.closing = this.value; load(); };
   $('fSort').onchange = function () { state.sort = this.value; load(); };
   $('fHv').onclick = function () { state.hv = state.hv ? '' : '1'; load(); };
-  $('fRead').onclick = function () { state.read = state.read ? '' : '1'; load(); };
   $('clear').onclick = function () { state = { q: '', cat: '', state: '', states: '', ministry: '', closing: '', sort: 'new', hv: '', read: '', page: 1 }; $('q').value = ''; $('mine').hidden = true; load(); };
   $('more').onclick = function () { this.disabled = true; state.page++; load(true); };
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-plan]'); if (b) TT.buyPlan(b.getAttribute('data-plan'), b); });

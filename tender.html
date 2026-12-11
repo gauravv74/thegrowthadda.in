@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GeM Tender | The Growth Adda</title>
-  <meta name="description" content="GeM bid read by AI: summary, who can bid, documents checklist and fit check.">
+  <meta name="description" content="GeM tender: item, quantity, location, closing date and the link to the original bid on GeM.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,147 +45,62 @@
 
   <footer>
     <p><strong>The Growth Adda</strong> · GeM Tenders</p>
-    <p>AI summaries can be wrong. Always check the page shown in the original bid document before bidding. Not affiliated with GeM.</p>
+    <p>Always check the original bid document on GeM before bidding. The Growth Adda is not affiliated with GeM.</p>
   </footer>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var E = TGA.esc, $ = function (id) { return document.getElementById(id); };
   var id = new URLSearchParams(location.search).get('id');
-  var T, PRO = false, LOGGED = false, PROFILE = null;
+  var T, CATS = {};
   TT.navInto($('navRight'));
 
-  function fact(label, v) { return '<div class="d-fact"><small>' + label + '</small><b>' + (v == null || v === '' ? '—' : v) + '</b></div>'; }
-  function pg(p) { return p ? '<span class="pg">p. ' + p + '</span>' : ''; }
-
-  function lockBox(title, rowsHtml, n, msg) {
-    return '<div class="d-lock"><ul class="d-list blur">' + rowsHtml + '</ul><div class="over"><div><b>🔒 ' + (n ? n + ' ' : '') + title + '</b><p>' + (msg || 'Pro plan mein har shart, page number ke saath.') + '</p>' +
-      '<a class="btn btn-sm" href="/tenders.html#pricing">Unlock with Pro</a>' + (LOGGED ? '' : ' <a class="btn btn-sm btn-ghost" href="/login.html?next=' + encodeURIComponent(location.pathname + location.search) + '">Login</a>') + '</div></div></div>';
-  }
-  var FAKES = ['Average annual turnover of last 3 years', 'Past performance in same category', 'OEM authorisation certificate', 'MSE exemption from experience'].map(function (x, i) {
-    return '<li><span class="ic">' + (i + 1) + '</span><span class="tx"><b>' + x + '</b>Detail from the bid document</span><span class="pg">p. ' + (i + 3) + '</span></li>';
-  });
-  function fake(n) { return FAKES.slice(0, n || 4).join(''); }
-
-  function fitCheck(a, c) {
-    var out = [];
-    var exempt = (a.mse_exemption && c.mse) ? 'MSE' : (a.startup_exemption && c.startup) ? 'Startup' : '';
-    function rule(label, need, have, unit) {
-      if (need == null) return;
-      if (exempt) return out.push({ s: 'pass', t: label + ': ' + exempt + ' ko chhoot hai', d: 'Bid asks ' + need + unit });
-      if (have == null || have === '') return out.push({ s: 'verify', t: label + ': apni details bharo', d: 'Bid asks ' + need + unit });
-      out.push(Number(have) >= Number(need) ? { s: 'pass', t: label + ' ✓', d: 'Bid asks ' + need + unit + ', aapka ' + have + unit } : { s: 'fail', t: label + ' kam hai', d: 'Bid asks ' + need + unit + ', aapka ' + have + unit });
-    }
-    rule('Turnover', a.min_turnover_lakh, c.turnover_lakh, ' lakh');
-    rule('Experience', a.min_experience_years, c.years, ' yrs');
-    if (a.past_performance_percent != null && !exempt) out.push({ s: 'verify', t: 'Past orders check karo', d: 'Pichhle orders bid quantity ke ' + a.past_performance_percent + '% jitne hone chahiye' });
-    var st = a.state, list = c.states || [];
-    if (st && list.length) out.push(list.some(function (x) { return x.toLowerCase() === st.toLowerCase(); }) ? { s: 'pass', t: 'Delivery aapke state mein', d: st } : { s: 'verify', t: 'Delivery doosre state mein', d: st + ' tak supply kar paoge?' });
-    return out;
-  }
-
-  function fitHtml(a) {
-    if (!PRO) return lockBox('fit check', fake(2), '', 'Aapki company se match karke batayenge: eligible ho ya nahi.');
-    var c = (PROFILE && PROFILE.company) || {};
-    var rows = fitCheck(a, c);
-    var verdict = rows.some(function (r) { return r.s === 'fail'; }) ? ['fail', '✗ Abhi eligible nahi lag rahe'] : rows.some(function (r) { return r.s === 'verify'; }) ? ['verify', '? Kuch cheezein check karni hain'] : rows.length ? ['pass', '✓ Aap eligible lag rahe ho'] : ['verify', 'Turnover/experience ki koi shart nahi mili. Baaki shartein upar dekho.'];
-    return '<ul class="d-list">' + rows.map(function (r) { return '<li class="' + r.s + '"><span class="ic">' + (r.s === 'pass' ? '✓' : r.s === 'fail' ? '✗' : '?') + '</span><span class="tx"><b>' + E(r.t) + '</b>' + E(r.d) + '</span></li>'; }).join('') + '</ul>' +
-      '<div class="d-verdict ' + verdict[0] + '">' + verdict[1] + '</div>' +
-      '<form class="d-fitform" id="fitForm"><label>Avg turnover (₹ lakh)<input type="number" min="0" step="0.1" name="turnover_lakh" value="' + E(c.turnover_lakh == null ? '' : c.turnover_lakh) + '"></label>' +
-      '<label>Experience (years)<input type="number" min="0" step="0.5" name="years" value="' + E(c.years == null ? '' : c.years) + '"></label>' +
-      '<label class="ck"><input type="checkbox" name="mse"' + (c.mse ? ' checked' : '') + '> MSE (Udyam)</label><label class="ck"><input type="checkbox" name="startup"' + (c.startup ? ' checked' : '') + '> DPIIT startup</label>' +
-      '<button class="btn btn-sm" style="grid-column:1/-1">Save &amp; re-check</button></form>';
-  }
-
-  function docsHtml(a) {
-    var key = 'tga_docs_' + T.bid_id, done = {};
-    try { done = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
-    var n = (a.documents || []).length, got = Object.keys(done).filter(function (k) { return done[k]; }).length;
-    return '<ul class="d-list" id="docs">' + (a.documents || []).map(function (d, i) {
-      return '<li class="chk' + (done[i] ? ' done' : '') + '" data-i="' + i + '"><span class="ic">' + (done[i] ? '✓' : '') + '</span><span class="tx"><b>' + E(d.name) + '</b></span>' + pg(d.page) + '</li>';
-    }).join('') + '</ul><p class="d-src" id="docCount">' + got + ' of ' + n + ' ready · ticks sirf is device pe save hote hain</p>';
-  }
+  function fact(label, v, wide) { return '<div class="d-fact"' + (wide ? ' style="grid-column:1/-1"' : '') + '><small>' + label + '</small><b>' + (v == null || v === '' ? '—' : v) + '</b></div>'; }
+  function where(t) { return TT.placeOf(t); }
 
   function render() {
-    var a = T.ai || {}, c = TT.closes(T.end_at), read = T.ai_status === 'done';
+    var c = TT.closes(T.end_at), cat = CATS[T.category] || { emoji: '📦', label: 'Other', id: 'other' }, loc = where(T);
     document.title = TT.titleOf(T) + ' | GeM Tender | The Growth Adda';
     $('head').innerHTML = '<div class="t-top">' +
-      (a.state || T.state ? '<span class="t-badge">📍 ' + E([a.city, a.state || T.state].filter(Boolean).join(', ')) + '</span>' : '') +
+      '<span class="t-badge cat">' + cat.emoji + ' ' + E(cat.label) + '</span>' +
+      (loc ? '<span class="t-badge">📍 ' + E(loc) + '</span>' : '') +
       (T.is_high_value ? '<span class="t-badge gold">★ High value</span>' : '') +
-      (read ? '<span class="t-badge gold">✨ Read by AI</span>' : '') +
       '<span class="t-badge">' + E(T.bid_number) + '</span></div>' +
       '<h1>' + E(TT.titleOf(T)) + '</h1><div class="d-buyer">' + E([T.department, T.ministry].filter(Boolean).filter(function (v, i, s) { return s.indexOf(v) === i; }).join(' · ')) + '</div>';
 
-    var main = '';
-    if (read) {
-      main += '<div class="d-card"><h2>📝 In short</h2><p class="d-sum">' + E(a.summary) + '</p>' + (a.hinglish ? '<div class="d-hing">' + E(a.hinglish) + '</div>' : '') +
-        '<p class="d-src">AI ne bid document padh ke likha' + (a.read_at ? ', ' + TT.date(a.read_at) : '') + '. Bid daalne se pehle original PDF zaroor dekhiye.</p></div>';
-    } else {
-      main += '<div class="d-card"><h2>📝 Item</h2><p class="d-sum">' + E(T.title) + '</p><p class="d-src">' +
-        (T.ai_status === 'failed' ? 'Is bid ka PDF AI se padha nahi ja saka. GeM pe original dekhiye.' : 'AI is bid ka PDF jaldi padhega. Tab tak GeM pe original dekhiye.') + '</p></div>';
-    }
-    main += '<div class="d-card"><h2>📊 Key facts</h2><div class="d-facts">' +
-      fact('Value', TT.inr(T.value_inr)) + fact('EMD', T.emd_inr === 0 ? 'Not needed' : TT.inr(T.emd_inr)) +
-      fact('Quantity', T.quantity ? Number(T.quantity).toLocaleString('en-IN') : null) + fact('Delivery', a.delivery_days ? a.delivery_days + ' days' : null) +
-      (PRO && a.epbg_percent != null ? fact('ePBG', a.epbg_percent + '%') : '') +
-      (PRO && a.evaluation ? '<div class="d-fact" style="grid-column:span 2"><small>Winner chosen by</small><b>' + E(a.evaluation) + '</b></div>' : '') +
-      '</div></div>';
-
-    if (read) {
-      var ce = (T.counts || {}).eligibility || (a.eligibility || []).length;
-      main += '<div class="d-card"><h2>✅ Who can bid <span class="cnt">' + ce + ' conditions</span></h2>' +
-        (PRO ? '<ul class="d-list">' + (a.eligibility || []).map(function (r, i) { return '<li><span class="ic">' + (i + 1) + '</span><span class="tx"><b>' + E(r.rule) + '</b>' + E(r.detail) + '</span>' + pg(r.page) + '</li>'; }).join('') + '</ul>' +
-          ((a.mse_exemption || a.startup_exemption) ? '<div class="d-hing" style="background:#dcfce7;color:#166534">' + [a.mse_exemption ? 'MSE' : '', a.startup_exemption ? 'Startup' : ''].filter(Boolean).join(' aur ') + ' ko experience/turnover se chhoot hai</div>' : '')
-          : lockBox('conditions', fake(4), ce)) + '</div>';
-      main += '<div class="d-card"><h2>🎯 Your fit check</h2>' + fitHtml(a) + '</div>';
-      var cd = (T.counts || {}).documents || (a.documents || []).length;
-      main += '<div class="d-card"><h2>📂 Documents to prepare <span class="cnt">' + cd + ' documents</span></h2>' + (PRO ? docsHtml(a) : lockBox('documents', fake(4), cd, 'Kaunse papers upload karne hain, tick-list ke saath.')) + '</div>';
-      var cw = (T.counts || {}).watch_out || (a.watch_out || []).length;
-      if (cw) main += '<div class="d-card"><h2>⚠️ Watch out <span class="cnt">' + cw + '</span></h2>' + (PRO ? '<ul class="d-list d-warn">' + a.watch_out.map(function (w) { return '<li><span class="ic">!</span><span class="tx">' + E(w) + '</span></li>'; }).join('') + '</ul>' : lockBox('clauses to notice', fake(2), cw, 'Risky shartein jo chhote seller ko pata honi chahiye.')) + '</div>';
-    }
-    var tl = [['Published', TT.date(T.start_at, true)], a.pre_bid ? ['Pre-bid meeting', E(a.pre_bid)] : null, ['Bids close', TT.date(T.end_at, true), c.ms > 0 && c.cls === 'red'], a.bid_open ? ['Bids open', E(a.bid_open)] : null].filter(Boolean);
+    var main = '<div class="d-card"><h2>📦 Kya chahiye</h2><div class="d-facts">' +
+      fact('Item', E(T.title), true) +
+      fact('Quantity', T.quantity ? Number(T.quantity).toLocaleString('en-IN') : null) +
+      fact('Category', cat.emoji + ' ' + E(cat.label)) +
+      fact('Delivery location', loc ? E(loc) : 'Bid PDF mein dekhiye', true) +
+      '</div><p class="d-src">Shartein (turnover, experience), documents aur delivery ki poori details GeM ke bid PDF mein hain. Bid daalne se pehle use zaroor padhiye.</p></div>';
+    main += '<div class="d-card"><h2>🏛️ Buyer</h2><div class="d-facts">' + fact('Ministry', T.ministry ? E(T.ministry) : null, true) + fact('Department', T.department ? E(T.department) : null, true) + '</div></div>';
+    var tl = [['Published', TT.date(T.start_at, true)], ['Bids close', TT.date(T.end_at, true), c.ms > 0 && c.cls === 'red']];
     main += '<div class="d-card"><h2>🗓️ Dates</h2><div class="d-tl">' + tl.map(function (x) { return '<div' + (x[2] ? ' class="now"' : '') + '><i></i><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div></div>';
     $('mainCol').innerHTML = main;
 
-    var share = 'https://wa.me/?text=' + encodeURIComponent(TT.titleOf(T) + ' — GeM tender, closes ' + TT.date(T.end_at, true) + '\n' + location.href);
+    var share = 'https://wa.me/?text=' + encodeURIComponent(TT.titleOf(T) + (loc ? ' (' + loc + ')' : '') + ' — GeM tender, closes ' + TT.date(T.end_at, true) + '\n' + location.href);
     $('side').innerHTML = '<div class="d-card"><div class="d-clock ' + (c.cls === 'red' ? 'urgent' : '') + '"><small>' + (c.ms > 0 ? 'Closes in' : 'Status') + '</small><b id="clock">' + c.label + '</b><span>' + TT.date(T.end_at, true) + '</span></div>' +
       '<a class="btn" href="' + E(T.gem_url) + '" target="_blank" rel="noopener">Open bid PDF on GeM ↗</a>' +
       '<a class="btn btn-ghost" href="https://bidplus.gem.gov.in/all-bids" target="_blank" rel="noopener">Bid on GeM portal ↗</a>' +
       '<a class="btn btn-ghost" href="' + share + '" target="_blank" rel="noopener">Share on WhatsApp</a>' +
-      '<div class="d-kv"><div><span>Bid number</span><b>' + E(T.bid_number) + '</b></div>' + (T.ministry ? '<div><span>Ministry</span><b>' + E(T.ministry) + '</b></div>' : '') + (T.department ? '<div><span>Department</span><b>' + E(T.department) + '</b></div>' : '') + '</div></div>' +
-      (PRO ? '' : '<div class="d-card" style="background:#0b1024;color:#fff;border-color:#0b1024"><b style="font-size:1.05rem">Unlock every detail</b><p style="color:#c9cfe6;font-size:.88rem;margin:.35rem 0 .2rem">Eligibility with page numbers, documents checklist, fit check and daily alerts.</p><a class="btn" href="/tenders.html#pricing">See Pro plans</a></div>');
+      '<div class="d-kv"><div><span>Bid number</span><b>' + E(T.bid_number) + '</b></div></div></div>' +
+      '<div class="d-card" style="background:#0b1024;color:#fff;border-color:#0b1024"><b style="font-size:1.05rem">' + cat.emoji + ' ' + E(cat.label) + ' ke aise tenders roz chahiye?</b><p style="color:#c9cfe6;font-size:.88rem;margin:.35rem 0 .7rem">Apna kaam aur area chuno, roz subah naye tenders email pe.</p><a class="btn" href="/tender-account.html">🔔 Mere tenders set karo</a></div>';
   }
 
   if (!id) { $('mainCol').innerHTML = '<div class="t-empty"><b>Tender not found</b><a class="linkbtn" href="/tenders.html">All tenders</a></div>'; return; }
-  TGA.api('/api/tenders?id=' + encodeURIComponent(id)).then(function (d) {
-    T = d.tender; PRO = d.pro; LOGGED = d.logged_in;
-    if (PRO) return TGA.api('/api/tenders', { body: { action: 'me' } }).then(function (me) { PROFILE = me.profile; }, function () {});
-  }).then(function () {
+  Promise.all([
+    fetch('/api/tenders?id=' + encodeURIComponent(id)).then(function (r) { return r.json(); }),
+    fetch('/api/tenders?stats=1').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+  ]).then(function (res) {
+    if (res[0].error) throw new Error(res[0].error);
+    T = res[0].tender;
+    (res[1].categories || []).forEach(function (c) { CATS[c.id] = c; });
     render();
     setInterval(function () { var el = $('clock'); if (el) el.textContent = TT.closes(T.end_at).label; }, 30000);
   }).catch(function (e) {
     $('head').innerHTML = '<h1>Tender not found</h1>';
     $('mainCol').innerHTML = '<div class="t-empty"><b>' + E(e.message) + '</b><a class="linkbtn" href="/tenders.html">All tenders</a></div>';
-  });
-
-  document.addEventListener('click', function (e) {
-    var li = e.target.closest('#docs li.chk'); if (!li) return;
-    var key = 'tga_docs_' + T.bid_id, done = {};
-    try { done = JSON.parse(localStorage.getItem(key) || '{}'); } catch (x) {}
-    var i = li.getAttribute('data-i'); done[i] = !done[i];
-    try { localStorage.setItem(key, JSON.stringify(done)); } catch (x) {}
-    li.classList.toggle('done', !!done[i]); li.querySelector('.ic').textContent = done[i] ? '✓' : '';
-    var all = document.querySelectorAll('#docs li').length, got = document.querySelectorAll('#docs li.done').length;
-    $('docCount').textContent = got + ' of ' + all + ' ready · ticks sirf is device pe save hote hain';
-  });
-  document.addEventListener('submit', function (e) {
-    if (e.target.id !== 'fitForm') return;
-    e.preventDefault();
-    var f = e.target, c = Object.assign({}, (PROFILE && PROFILE.company) || {});
-    c.turnover_lakh = f.turnover_lakh.value; c.years = f.years.value; c.mse = f.mse.checked; c.startup = f.startup.checked;
-    TGA.api('/api/tenders', { body: { action: 'save_profile', company: c, alert_keywords: (PROFILE && PROFILE.alert_keywords) || [], alerts_on: PROFILE ? PROFILE.alerts_on : true } }).then(function () {
-      return TGA.api('/api/tenders', { body: { action: 'me' } });
-    }).then(function (me) { PROFILE = me.profile; render(); TGA.toast('Saved ✓'); }, function (x) { TGA.toast(x.message, true); });
   });
 });
 </script>

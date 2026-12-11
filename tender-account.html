@@ -28,7 +28,7 @@
   <div class="t-wrap">
     <h1 class="p-h1" style="margin-top:1.6rem">My Tenders Account</h1>
     <p class="p-sub" id="who">Loading…</p>
-    <div class="a-grid">
+    <div class="a-grid a-one">
       <div>
         <div class="d-card"><h2>💳 Plan</h2><div id="plan"></div></div>
         <div class="d-card"><h2>🔔 Mere tenders <span class="cnt">roz subah 8 baje email</span></h2>
@@ -45,20 +45,6 @@
           <datalist id="stateList"></datalist>
         </div>
       </div>
-      <div>
-        <div class="d-card"><h2>🏢 My company <span class="cnt">for fit check</span></h2>
-          <form id="co">
-            <label class="field"><span>Company name</span><input name="name" maxlength="120"></label>
-            <div class="grid2"><label class="field"><span>Average yearly turnover (₹ lakh, last 3 years)</span><input name="turnover_lakh" type="number" min="0" step="0.1" placeholder="25"></label>
-            <label class="field"><span>Experience (years)</span><input name="years" type="number" min="0" step="0.5" placeholder="2"></label></div>
-            <label class="check"><input type="checkbox" name="mse"> MSE (Udyam registered)</label>
-            <label class="check"><input type="checkbox" name="startup"> DPIIT recognised startup</label>
-            <label class="check"><input type="checkbox" name="oem"> We are the OEM (manufacturer)</label>
-            <label class="field" style="margin-top:.6rem"><span>States you can supply to (comma se alag)</span><input name="states" placeholder="Maharashtra, Gujarat"></label>
-            <button class="btn" id="saveBtn">Save</button>
-          </form>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -72,18 +58,15 @@
     var s = me.sub, on = me.pro, till = s && new Date(s.valid_until);
     var plans = me.plans.map(function (p) { return '<button class="btn' + (p.id === 'yearly' ? '' : ' btn-ghost') + '" data-plan="' + p.id + '" style="flex:1">' + (on ? 'Extend ' : 'Get ') + p.label + ' · ₹' + p.rupees.toLocaleString('en-IN') + '</button>'; }).join('');
     return '<div class="a-plan' + (on ? ' on' : '') + '"><span style="font-size:1.6rem">' + (on ? '✅' : '🆓') + '</span><div><b>' + (on ? 'Pro ' + (s ? (s.plan === 'yearly' ? 'Yearly' : 'Monthly') : '(admin)') : 'Free') + '</b><br><small class="muted">' +
-      (on && till ? 'Valid till ' + till.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : s ? 'Plan khatam ho gaya, ' + till.toLocaleDateString('en-IN') : 'Summaries free. Eligibility, documents, fit check aur alerts Pro mein.') + '</small></div></div>' +
+      (on && till ? 'Valid till ' + till.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : s ? 'Plan khatam ho gaya, ' + till.toLocaleDateString('en-IN') : 'Tenders dekhna free. Roz subah aapke tenders email pe, Pro mein.') + '</small></div></div>' +
       '<div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap">' + plans + '</div>' +
-      (params.get('welcome') ? '<p class="msg" style="color:#166534;font-weight:700">🎉 Payment ho gaya. Ab neeche company details aur alert keywords bhar do.</p>' : '');
+      (params.get('welcome') ? '<p class="msg" style="color:#166534;font-weight:700">🎉 Payment ho gaya. Ab neeche apna kaam aur area chun lo.</p>' : '');
   }
 
   function fill(me) {
     ME = me;
     $('who').textContent = me.email;
     $('plan').innerHTML = planHtml(me);
-    var c = (me.profile && me.profile.company) || {}, f = $('co');
-    f.name.value = c.name || ''; f.turnover_lakh.value = c.turnover_lakh == null ? '' : c.turnover_lakh; f.years.value = c.years == null ? '' : c.years;
-    f.mse.checked = !!c.mse; f.startup.checked = !!c.startup; f.oem.checked = !!c.oem; f.states.value = (c.states || []).join(', ');
     var pr = me.profile || {}, mineCats = pr.alert_categories || [];
     $('cats').innerHTML = (me.categories || []).filter(function (c) { return c.id !== 'other'; }).map(function (c) {
       return '<label><input type="checkbox" value="' + c.id + '"' + (mineCats.indexOf(c.id) >= 0 ? ' checked' : '') + '>' + c.emoji + ' ' + E(c.label) + '</label>';
@@ -95,10 +78,9 @@
   }
 
   function save(btn) {
-    var f = $('co');
     if (btn) btn.disabled = true;
     return TGA.api('/api/tenders', { body: { action: 'save_profile',
-      company: { name: f.name.value, turnover_lakh: f.turnover_lakh.value, years: f.years.value, mse: f.mse.checked, startup: f.startup.checked, oem: f.oem.checked, states: f.states.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean) },
+      company: (ME && ME.profile && ME.profile.company) || {},
       alert_keywords: $('kw').value, alert_states: $('aStates').value, alert_cities: $('aCities').value,
       alert_categories: [].map.call(document.querySelectorAll('#cats input:checked'), function (i) { return i.value; }),
       alerts_on: $('alertsOn').checked } })
@@ -106,7 +88,6 @@
       .then(function () { if (btn) btn.disabled = false; });
   }
 
-  $('co').onsubmit = function (e) { e.preventDefault(); save($('saveBtn')); };
   $('saveAlerts').onclick = function () { save(this); };
   $('alertsOn').onchange = function () { save(); };
   ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Delhi','Jammu and Kashmir','Ladakh','Chandigarh','Puducherry','Andaman and Nicobar Islands','Dadra and Nagar Haveli and Daman and Diu','Lakshadweep']

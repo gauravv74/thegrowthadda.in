@@ -1,9 +1,0 @@
-{
-  "name": "thegrowthadda-site",
-  "private": true,
-  "description": "The Growth Adda static site + Vercel /api functions",
-  "engines": { "node": ">=20" },
-  "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0"
-  }
-}
