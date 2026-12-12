@@ -3,6 +3,18 @@
   'use strict';
   var E = function (s) { return TGA.esc(s); };
 
+  // Meta pixel (omkat) for the tender funnel: PageView + ViewContent, Lead once per browser when logged in,
+  // InitiateCheckout on plan pay, Purchase after verified payment.
+  var PIXEL = '1121105617218977';
+  (function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+    if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0;
+    t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+  function px() { try { if (window.fbq) fbq.apply(null, arguments); } catch (e) {} }
+  px('init', PIXEL); px('track', 'PageView');
+  if (/\/tenders?(\.html)?$/.test(location.pathname)) px('track', 'ViewContent', { content_name: 'GeM Tenders', content_category: 'tenders' });
+  function trackLead() { try { if (localStorage.getItem('tt_lead')) return; localStorage.setItem('tt_lead', '1'); } catch (e) {} px('track', 'Lead', { content_name: 'GeM Tenders signup' }); }
+  setTimeout(function () { if (window.TGA && TGA.session) TGA.session().then(function (s) { if (s) trackLead(); }).catch(function () {}); }, 0);
+
   function inr(n) {
     if (n == null || n === '' || isNaN(n)) return '—';
     n = Number(n);
@@ -172,11 +184,12 @@
         }),
       ]).then(function (r) {
         var o = r[0];
+        px('track', 'InitiateCheckout', { content_name: 'GeM Tenders ' + planId, value: o.amount / 100, currency: 'INR', num_items: 1 });
         return new Promise(function (resolve, reject) {
           var rzp = new window.Razorpay({
             key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency,
             name: 'The Growth Adda', description: o.title, prefill: { email: o.email }, readonly: { email: true }, theme: { color: '#f2b63c' },
-            handler: function (resp) { TGA.api('/api/verify-payment', { body: resp }).then(resolve, reject); },
+            handler: function (resp) { TGA.api('/api/verify-payment', { body: resp }).then(function (v) { px('track', 'Purchase', { content_name: 'GeM Tenders ' + planId, value: o.amount / 100, currency: 'INR' }); setTimeout(function () { resolve(v); }, 600); }, reject); },
             modal: { ondismiss: function () { reject(Object.assign(new Error('cancelled'), { cancelled: true })); } },
           });
           rzp.on('payment.failed', function (e) { reject(new Error((e.error && e.error.description) || 'Payment fail ho gaya')); });
