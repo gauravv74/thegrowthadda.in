@@ -3,7 +3,7 @@
 //   GET  ?id=<bid_id>                                                   → one tender
 //   GET  ?stats=1                                                       → counts + filter options\n//   GET  ?places=1                                                      → states and their districts
 //   POST { action: 'me' | 'save_profile' | 'checkout', ... }           → member actions (login required)
-const { env, json, handler, readJson, httpError, getUser, optionalUser, db, q, razorpay } = require('./_lib');
+const { env, json, handler, readJson, httpError, getUser, optionalUser, db, q, razorpay, hmacHex, safeEqual } = require('./_lib');
 const T = require('./_tenders');
 const C = require('./_categories');
 
@@ -102,6 +102,52 @@ async function detail(id, req, res) {
   json(res, 200, { tender: T.publicRow(t, { pro, detail: true }), pro, logged_in: !!user });
 }
 
+
+// ─── Pay-per-tender (₹9) for people coming from Instagram comments: /t/<bid_id> ───
+// Before paying they see only what makes them want it (item, quantity, buyer ministry, closing date).
+// After paying: everything, with the bid number and the GeM PDF link. The browser keeps a signed
+// key per tender, so a reload or a second visit on that phone does not ask again.
+const unlockPaise = () => Number(env('TENDER_UNLOCK_PAISE', 900)) || 900;
+const unlockKey = (bid, orderId) => hmacHex(env('RAZORPAY_KEY_SECRET', '') + '|tender-unlock', bid + '|' + orderId);
+const teaserRow = (t) => ({ bid_id: t.bid_id, title: t.title, category: t.category || 'other', quantity: t.quantity, ministry: t.ministry, end_at: t.end_at, start_at: t.start_at, is_high_value: t.is_high_value, states: t.states || [], state: t.state || null });
+
+async function tenderById(id) {
+  if (!(Number(id) > 0)) throw httpError(400, 'Bad tender id');
+  const [t] = await db(`tenders?select=*&bid_id=eq.${Number(id)}`);
+  if (!t) throw httpError(404, 'Tender not found');
+  return t;
+}
+
+const unlock = {
+  async teaser(body) {
+    const t = await tenderById(body.id);
+    return { tender: teaserRow(t), price_paise: unlockPaise() };
+  },
+  async order(body) {
+    const t = await tenderById(body.id);
+    const amount = unlockPaise();
+    const order = await razorpay('orders', { method: 'POST', body: { amount, currency: 'INR', receipt: ('tgau_' + Date.now()).slice(0, 40), notes: { tender_unlock: String(t.bid_id), bid_number: t.bid_number || '' } } });
+    await db('orders', { method: 'POST', prefer: 'return=minimal', body: { id: order.id, email: null, course_id: null, amount_paise: amount, status: 'created', raw: { tender_unlock: t.bid_id, source: String(body.src || '').slice(0, 40) || null } } });
+    return { order_id: order.id, amount, currency: 'INR', key_id: env('RAZORPAY_KEY_ID'), title: 'GeM Tender: ' + String(t.title || '').slice(0, 60) };
+  },
+  async verify(body) {
+    const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: sig } = body;
+    if (!orderId || !paymentId || !sig) throw httpError(400, 'Payment details missing');
+    if (!env('RAZORPAY_KEY_SECRET') || !safeEqual(hmacHex(env('RAZORPAY_KEY_SECRET'), orderId + '|' + paymentId), sig)) throw httpError(400, 'Payment could not be verified');
+    const [order] = await db(`orders?select=id,raw&id=eq.${q(orderId)}`);
+    if (!order || !order.raw || !order.raw.tender_unlock) throw httpError(404, 'Order not found');
+    const p = await razorpay('payments/' + encodeURIComponent(paymentId)).catch(() => ({}));
+    await db(`orders?id=eq.${q(orderId)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', payment_id: paymentId, email: (p.email || '').toLowerCase() || null, raw: { ...order.raw, contact: p.contact || null }, updated_at: new Date().toISOString() } });
+    const t = await tenderById(order.raw.tender_unlock);
+    return { key: unlockKey(t.bid_id, orderId), order_id: orderId, tender: T.publicRow(t) };
+  },
+  async view(body) {
+    const t = await tenderById(body.id);
+    if (!body.order_id || !safeEqual(unlockKey(t.bid_id, String(body.order_id)), body.key)) throw httpError(403, 'Locked');
+    return { tender: T.publicRow(t) };
+  },
+};
+
 const actions = {
   async me(user) {
     const [sub, [profile]] = await Promise.all([
@@ -159,6 +205,12 @@ module.exports = handler(['GET', 'POST'], async (req, res) => {
     return list(query, req, res);
   }
   const body = await readJson(req);
+  if (String(body.action || '').startsWith('unlock_')) {
+    const u = unlock[body.action.slice(7)];
+    if (!u) throw httpError(400, 'Unknown action');
+    res.setHeader('Cache-Control', 'no-store');
+    return json(res, 200, await u(body));
+  }
   const fn = actions[body.action];
   if (!fn) throw httpError(400, 'Unknown action');
   const user = await getUser(req);

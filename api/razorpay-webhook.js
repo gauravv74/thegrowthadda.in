@@ -17,6 +17,12 @@ module.exports = handler(['POST'], async (req, res) => {
   if (!p) return json(res, 200, { ignored: 'no payment' });
 
   const [order] = p.order_id ? await db(`orders?select=id,email,course_id,amount_paise,raw&id=eq.${q(p.order_id)}`) : [];
+  // ₹9 single-tender unlock (/t/<bid_id>): just mark it paid, never match it to a course by price.
+  if (order && order.raw && order.raw.tender_unlock) {
+    await db(`orders?id=eq.${q(order.id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', payment_id: p.id, email: (p.email || '').toLowerCase() || order.email || null, raw: { ...order.raw, contact: p.contact || null }, updated_at: new Date().toISOString() } });
+    return json(res, 200, { tender_unlock: true });
+  }
+  if (p.notes && p.notes.tender_unlock) return json(res, 200, { tender_unlock: true, no_order: true });
   if (order && !order.course_id && order.raw && order.raw.tender_plan) {
     await require('./_tenders').activatePlan({ email: order.email, plan: order.raw.tender_plan, payment_id: p.id, amount_paise: p.amount });
     await db(`orders?id=eq.${q(order.id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', payment_id: p.id, updated_at: new Date().toISOString() } });

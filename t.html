@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GeM Tender | The Growth Adda</title>
+  <meta name="description" content="GeM tender: poori details aur bid PDF, ₹9 mein.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/css/course.css">
+  <link rel="stylesheet" href="/css/portal.css">
+  <link rel="stylesheet" href="/css/tenders.css?v=20261212b">
+  <style>
+    .u-pay { text-align: center; }
+    .u-pay .price { font-size: 2.6rem; font-weight: 900; color: var(--ink); line-height: 1; margin: .3rem 0 .2rem; }
+    .u-pay .price s { font-size: 1.1rem; color: #8a90a6; font-weight: 700; margin-right: .35rem; }
+    .u-pay ul { list-style: none; text-align: left; margin: .9rem 0 .4rem; display: grid; gap: .35rem; font-size: .9rem; color: #2b3352; }
+    .u-pay li::before { content: "✓ "; color: var(--green); font-weight: 900; }
+    .u-pay .btn { width: 100%; font-size: 1.05rem; padding: .95rem 1rem; }
+    .u-pay .safe { font-size: .75rem; color: #8a90a6; margin-top: .55rem; }
+    .u-locked b { filter: blur(6px); user-select: none; }
+    .u-done { background: #ecfdf3; border: 1px solid #b7ebc9; color: #166534; font-weight: 700; padding: .7rem .9rem; border-radius: 12px; margin-bottom: .8rem; font-size: .92rem; }
+    @media (max-width: 959px) { .d-side { order: -1; } .d-grid { display: flex; flex-direction: column; } }
+    #pay-err { color: var(--red); font-size: .85rem; margin-top: .5rem; min-height: 1em; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <script src="/js/portal.js" defer></script>
+  <script src="/js/tenders.js?v=20261212c" defer></script>
+</head>
+<body class="t-page">
+  <header class="nav">
+    <div class="nav-in" style="max-width:1160px">
+      <a class="brand" href="/index.html"><img src="/assets/favicon.svg" alt=""><div>The Growth Adda<small>GeM Tenders</small></div></a>
+    </div>
+  </header>
+
+  <section class="d-head">
+    <div class="t-wrap">
+      <div id="head"><div class="sk" style="height:34px;width:70%;margin:1rem 0 .6rem;opacity:.25"></div><div class="sk" style="height:16px;width:45%;opacity:.2"></div></div>
+    </div>
+  </section>
+
+  <div class="t-wrap">
+    <div class="d-grid">
+      <div id="mainCol"><div class="d-card"><div class="sk" style="height:90px"></div></div></div>
+      <aside class="d-side" id="side"></aside>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>The Growth Adda</strong> · GeM Tenders</p>
+    <p>Bid daalne se pehle GeM ka original bid document zaroor padhiye. The Growth Adda GeM se juda nahi hai.</p>
+  </footer>
+
+<script>
+// Pay-per-tender page for Instagram comment links: /t/<bid_id>. ₹9 first, then the full tender.
+document.addEventListener('DOMContentLoaded', function () {
+  var E = TGA.esc, $ = function (id) { return document.getElementById(id); };
+  var qs = new URLSearchParams(location.search);
+  var id = qs.get('id') || (location.pathname.match(/\/t\/(\d+)/) || [])[1];
+  var KEY = 'tu_' + id, T, PRICE = 900;
+  function px() { try { if (window.fbq) fbq.apply(null, arguments); } catch (e) {} }
+  function post(body) {
+    return fetch('/api/tenders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ('Error ' + r.status)); return d; }); });
+  }
+  function fact(label, v, wide, locked) { return '<div class="d-fact' + (locked ? ' u-locked' : '') + '"' + (wide ? ' style="grid-column:1/-1"' : '') + '><small>' + label + (locked ? ' 🔒' : '') + '</small><b>' + (v == null || v === '' ? '—' : v) + '</b></div>'; }
+  function qty(t) { return t.quantity ? Number(t.quantity).toLocaleString('en-IN') : null; }
+
+  function head(t, full) {
+    var c = TT.closes(t.end_at);
+    document.title = TT.titleOf(t) + ' | GeM Tender';
+    $('head').innerHTML = '<div class="t-top">' + (t.is_high_value ? '<span class="t-badge gold">★ High value</span>' : '') +
+      '<span class="t-badge">⏰ ' + E(c.ms > 0 ? 'Closes in ' + c.label : 'Closed') + '</span></div>' +
+      '<h1>' + E(TT.titleOf(t)) + (qty(t) ? ' · Qty ' + qty(t) : '') + '</h1>' +
+      '<div class="d-buyer">' + E(full ? [t.department, t.ministry].filter(Boolean).filter(function (v, i, s) { return s.indexOf(v) === i; }).join(' · ') : (t.ministry || '')) + '</div>';
+  }
+
+  function locked() {
+    head(T, false);
+    var c = TT.closes(T.end_at);
+    $('mainCol').innerHTML = '<div class="d-card"><h2>📦 Kya chahiye</h2><div class="d-facts">' +
+      fact('Item', E(TT.titleOf(T)), true) + fact('Quantity', qty(T)) + fact('Bids close', TT.date(T.end_at, true)) +
+      fact('Bid number', 'GEM/2026/B/0000000', true, true) + fact('Department', 'Indian department name', true, true) +
+      fact('Delivery location', 'City, State', true, true) + '</div>' +
+      '<p class="d-src">Bid number, department, delivery location aur original bid PDF ka link ₹9 payment ke baad turant khulega.</p></div>';
+    $('side').innerHTML = '<div class="d-card u-pay"><div class="d-clock ' + (c.cls === 'red' ? 'urgent' : '') + '"><small>' + (c.ms > 0 ? 'Closes in' : 'Status') + '</small><b>' + c.label + '</b></div>' +
+      '<small style="font-weight:800;color:#8a90a6;text-transform:uppercase;letter-spacing:.05em;font-size:.7rem">Poora tender dekhiye</small>' +
+      '<div class="price">₹' + (PRICE / 100) + '</div>' +
+      '<ul><li>Bid number (GeM pe search ke liye)</li><li>Original bid PDF ka link</li><li>Department aur delivery location</li><li>Is phone pe hamesha khula rahega</li></ul>' +
+      '<button class="btn" id="payBtn">₹' + (PRICE / 100) + ' pay karke tender dekho</button><div id="pay-err"></div>' +
+      '<div class="safe">🔒 Razorpay se secure payment · UPI / Card</div></div>';
+    $('payBtn').onclick = pay;
+  }
+
+  function full(t, justPaid) {
+    T = t; head(t, true);
+    var c = TT.closes(t.end_at), loc = TT.placeOf(t);
+    $('mainCol').innerHTML = (justPaid ? '<div class="u-done">✅ Payment ho gaya. Poora tender niche hai.</div>' : '') +
+      '<div class="d-card"><h2>📦 Kya chahiye</h2><div class="d-facts">' +
+      fact('Item', E(TT.titleOf(t)), true) + fact('Quantity', qty(t)) + fact('Bids close', TT.date(t.end_at, true)) +
+      fact('Bid number', E(t.bid_number), true) + fact('Delivery location', loc ? E(loc) : 'Bid PDF mein dekhiye', true) + '</div>' +
+      '<p class="d-src">Turnover, experience, EMD aur documents ki shartein bid PDF mein hain. Bid daalne se pehle poora PDF padhiye.</p></div>' +
+      '<div class="d-card"><h2>🏛️ Buyer</h2><div class="d-facts">' + fact('Ministry', t.ministry ? E(t.ministry) : null, true) + fact('Department', t.department ? E(t.department) : null, true) + '</div></div>';
+    $('side').innerHTML = '<div class="d-card"><div class="d-clock ' + (c.cls === 'red' ? 'urgent' : '') + '"><small>' + (c.ms > 0 ? 'Closes in' : 'Status') + '</small><b>' + c.label + '</b><span>' + TT.date(t.end_at, true) + '</span></div>' +
+      '<a class="btn" href="' + E(t.gem_url) + '" target="_blank" rel="noopener">📄 Bid PDF kholo (GeM)</a>' +
+      '<a class="btn btn-ghost" href="https://bidplus.gem.gov.in/all-bids" target="_blank" rel="noopener">GeM pe bid lagao ↗</a>' +
+      '<div class="d-kv"><div><span>Bid number</span><b>' + E(t.bid_number) + '</b></div></div></div>' +
+      '<div class="d-card" style="background:#0b1024;color:#fff;border-color:#0b1024"><b style="font-size:1.05rem">GeM pe bid lagana seekhna hai?</b><p style="color:#c9cfe6;font-size:.88rem;margin:.35rem 0 .7rem">Registration se bid submit tak, Hindi mein step by step.</p><a class="btn" href="/">Course dekho</a></div>';
+  }
+
+  function pay() {
+    var btn = $('payBtn'); btn.disabled = true; btn.textContent = 'Khul raha hai…'; $('pay-err').textContent = '';
+    px('track', 'InitiateCheckout', { content_name: 'Tender ' + id, value: PRICE / 100, currency: 'INR' });
+    var load = window.Razorpay ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = res; s.onerror = function () { rej(new Error('Razorpay load nahi hua. Internet check karo.')); }; document.head.appendChild(s); });
+    Promise.all([post({ action: 'unlock_order', id: id, src: qs.get('src') || 'ig' }), load]).then(function (r) {
+      var o = r[0];
+      var rzp = new window.Razorpay({
+        key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency,
+        name: 'The Growth Adda', description: o.title, theme: { color: '#f2b63c' },
+        handler: function (resp) {
+          btn.textContent = 'Check ho raha hai…';
+          post(Object.assign({ action: 'unlock_verify' }, resp)).then(function (v) {
+            try { localStorage.setItem(KEY, JSON.stringify({ o: v.order_id, k: v.key })); } catch (e) {}
+            px('track', 'Purchase', { content_name: 'Tender ' + id, value: o.amount / 100, currency: 'INR' });
+            full(v.tender, true); window.scrollTo(0, 0);
+          }).catch(function (e) { $('pay-err').textContent = e.message + '. Paise kat gaye hon toh hume DM karo, turant khol denge.'; btn.disabled = false; btn.textContent = 'Dobara try karo'; });
+        },
+        modal: { ondismiss: function () { btn.disabled = false; btn.textContent = '₹' + (PRICE / 100) + ' pay karke tender dekho'; } },
+      });
+      rzp.on('payment.failed', function (e) { $('pay-err').textContent = (e.error && e.error.description) || 'Payment fail hua'; });
+      rzp.open();
+    }).catch(function (e) { $('pay-err').textContent = e.message; btn.disabled = false; btn.textContent = '₹' + (PRICE / 100) + ' pay karke tender dekho'; });
+  }
+
+  if (!id) { $('head').innerHTML = '<h1>Tender nahi mila</h1>'; $('mainCol').innerHTML = ''; return; }
+  var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  (saved ? post({ action: 'unlock_view', id: id, order_id: saved.o, key: saved.k }).then(function (v) { full(v.tender); }) : Promise.reject())
+    .catch(function () {
+      return post({ action: 'unlock_teaser', id: id }).then(function (d) {
+        T = d.tender; PRICE = d.price_paise || 900; locked();
+        px('track', 'ViewContent', { content_name: 'Tender ' + id, value: PRICE / 100, currency: 'INR' });
+      });
+    })
+    .catch(function (e) { $('head').innerHTML = '<h1>Tender nahi mila</h1>'; $('mainCol').innerHTML = '<div class="t-empty"><b>' + E(e.message) + '</b></div>'; });
+  setInterval(function () { if (!T) return; var b = document.querySelector('.d-clock b'); if (b) b.textContent = TT.closes(T.end_at).label; }, 30000);
+});
+</script>
+</body>
+</html>
