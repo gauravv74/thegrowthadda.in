@@ -15,6 +15,8 @@ module.exports = handler(['POST'], async (req, res) => {
 
   const p = evt.payload && evt.payload.payment && evt.payload.payment.entity;
   if (!p) return json(res, 200, { ignored: 'no payment' });
+  // Same Razorpay account also takes ThetaGrid payments (thetagrid.peerpays.in); its own server handles those.
+  if (p.notes && p.notes.app === 'thetagrid') return json(res, 200, { ignored: 'thetagrid' });
 
   const [order] = p.order_id ? await db(`orders?select=id,email,course_id,amount_paise,raw&id=eq.${q(p.order_id)}`) : [];
   // ₹9 single-tender unlock (/t/<bid_id>): just mark it paid, never match it to a course by price.
