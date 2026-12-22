@@ -27,32 +27,39 @@
 
     /* ── Locked view (before ₹9): built for the first mobile screen ── */
     body.lk-on .d-head, body.lk-on .d-side { display: none; }
-    body.lk-on .d-grid { display: block; padding-top: 1rem; max-width: 560px; margin: 0 auto; }
+    body.lk-on .d-grid { display: block; padding-top: .6rem; max-width: 560px; margin: 0 auto; }
     .lk-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
     .lk-tag { font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #3c4566; background: #eef1f8; padding: .3rem .6rem; border-radius: 999px; }
     .lk-timer { font-size: .8rem; font-weight: 800; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; padding: .3rem .65rem; border-radius: 999px; }
     .lk-timer b { font-variant-numeric: tabular-nums; }
     .lk-buyer { margin-top: .8rem; font-size: .95rem; font-weight: 700; color: #3c4566; }
-    .lk-qty { font-size: clamp(2.3rem, 11vw, 3.2rem); font-weight: 900; line-height: 1; color: var(--ink); letter-spacing: -.02em; margin: .15rem 0 .9rem; }
+    .lk-qty { font-size: clamp(2.3rem, 11vw, 3.2rem); font-weight: 900; line-height: 1; color: var(--ink); letter-spacing: -.02em; margin: .15rem 0 .7rem; }
     .lk-qty span { display: block; font-size: clamp(1.15rem, 5vw, 1.5rem); letter-spacing: 0; color: #2b3352; margin-top: .25rem; }
     .lk-file { position: relative; background: #0b1024; border-radius: 18px; padding: .9rem .9rem 1rem; color: #fff; overflow: hidden; box-shadow: 0 12px 30px rgba(11,16,36,.25); }
     .lk-file::after { content: ""; position: absolute; right: -80px; top: -100px; width: 260px; height: 260px; background: radial-gradient(circle, rgba(242,182,60,.35), transparent 65%); pointer-events: none; }
     .lk-fh { display: flex; justify-content: space-between; align-items: center; font-size: .72rem; font-weight: 800; letter-spacing: .08em; color: #9aa3c7; margin-bottom: .6rem; }
     .lk-fh i { font-style: normal; color: #ffd25a; }
-    .lk-row { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .5rem .65rem; border-radius: 10px; background: rgba(255,255,255,.07); margin-top: .4rem; }
+    .lk-row { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .42rem .65rem; border-radius: 10px; background: rgba(255,255,255,.07); margin-top: .4rem; }
     .lk-row small { font-size: .7rem; font-weight: 800; color: #c9cfe6; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
     .lk-row b { filter: blur(5px); user-select: none; font-size: .9rem; color: #fff; white-space: nowrap; overflow: hidden; }
-    .lk-pdf { margin-top: .55rem; display: flex; gap: .7rem; align-items: center; padding: .6rem .65rem; border-radius: 10px; background: #fff; color: var(--ink); }
-    .lk-pdf .pg { width: 42px; height: 52px; border-radius: 6px; background: repeating-linear-gradient(#e5e7ef 0 3px, #fff 3px 8px); border: 1px solid #e5e7ef; filter: blur(1.5px); flex-shrink: 0; }
+    .lk-pdf { margin-top: .55rem; display: flex; gap: .7rem; align-items: center; padding: .4rem .6rem; border-radius: 10px; background: #fff; color: var(--ink); }
+    .lk-pdf .pg { width: 26px; height: 32px; border-radius: 6px; background: repeating-linear-gradient(#e5e7ef 0 3px, #fff 3px 8px); border: 1px solid #e5e7ef; filter: blur(1.5px); flex-shrink: 0; }
     .lk-pdf b { display: block; font-size: .92rem; }
-    .lk-pdf span { font-size: .78rem; color: #5b6280; }
+    .lk-pdf span { font-size: .74rem; color: #5b6280; }
     .lk-lock { position: absolute; z-index: 2; left: 50%; top: 52%; transform: translate(-50%, -50%); background: #ffd25a; color: #111; font-weight: 900; font-size: .9rem; padding: .55rem .9rem; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.35); white-space: nowrap; border: 0; cursor: pointer; font-family: inherit; animation: lkPulse2 1.8s ease-in-out infinite; }
     @keyframes lkPulse2 { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.06); } }
     .lk-lock:active { filter: brightness(.95); }
-    .lk-btn { display: block; width: 100%; margin-top: .9rem; border: 0; cursor: pointer; background: linear-gradient(180deg, #ffd25a, #f2b63c); color: #111; font-weight: 900; font-size: 1.15rem; padding: 1rem; border-radius: 14px; box-shadow: 0 8px 22px rgba(242,182,60,.45); animation: lkPulse 1.8s ease-in-out infinite; font-family: inherit; }
+    .lk-btn { display: block; width: 100%; margin-top: .6rem; border: 0; cursor: pointer; background: linear-gradient(180deg, #ffd25a, #f2b63c); color: #111; font-weight: 900; font-size: 1.15rem; padding: 1rem; border-radius: 14px; box-shadow: 0 8px 22px rgba(242,182,60,.45); animation: lkPulse 1.8s ease-in-out infinite; font-family: inherit; }
     .lk-btn:disabled { animation: none; opacity: .7; }
     .lk-btn small { display: block; font-size: .75rem; font-weight: 700; color: #5a3d00; margin-top: .15rem; }
     @keyframes lkPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+    .lk-vs { margin-top: .55rem; background: #fff7e0; border: 1.5px dashed #f2b63c; border-radius: 12px; padding: .5rem .7rem; text-align: center; }
+    .lk-vs-row { display: flex; align-items: center; justify-content: center; gap: .35rem; flex-wrap: wrap; font-size: .9rem; line-height: 1.25; }
+    .lk-vs-row b { color: var(--ink); }
+    .lk-vs-row .big { color: #0a7a3d; }
+    .lk-vs-row i { font-style: normal; font-weight: 900; color: #b45309; font-size: .8rem; text-transform: uppercase; }
+    .lk-vs p { margin: .2rem 0 0; font-size: .85rem; }
+    .lk-vs p b { color: var(--red); }
     .lk-safe { text-align: center; font-size: .75rem; color: #6b7280; margin-top: .5rem; }
     .lk-why { margin-top: 1.2rem; display: grid; gap: .5rem; }
     .lk-why div { display: flex; gap: .6rem; align-items: flex-start; background: #fff; border: 1px solid var(--line3); border-radius: 12px; padding: .7rem .8rem; font-size: .9rem; color: #2b3352; }
@@ -131,12 +138,14 @@ document.addEventListener('DOMContentLoaded', function () {
       row('Delivery', 'Xxxxxxx, Xxxxxxxxxx') + row('Shartein', 'Turnover · Experience · EMD') +
       '<div class="lk-pdf"><div class="pg"></div><div><b>📄 Original bid PDF</b><span>GeM ka asli document, poori shartein</span></div></div>' +
       '<button class="lk-lock" id="lockBtn" type="button">🔒 ' + P + ' mein kholo</button></div>' +
+      '<div class="lk-vs"><div class="lk-vs-row"><b>' + P + ' ☕</b><i>vs</i><b class="big">' + (qty(T) ? qty(T) + ' ' : '') + E(TT.titleOf(T)) + ' ka order 🏛️</b></div>' +
+      '<p><b>Sochte rahe toh koi aur bid laga dega.</b></p></div>' +
       '<button class="lk-btn" id="payBtn">🔓 ' + P + ' mein poora tender kholo<small>UPI se 10 second · ek baar pay, is phone pe hamesha khula</small></button>' +
       '<div id="pay-err"></div><div class="lk-safe">🔒 Razorpay se secure payment · GPay · PhonePe · Paytm · Card</div>' +
       '<div class="lk-why">' +
-      '<div>🔎<span><b>Bid number ke bina</b> GeM pe ye tender dhoondhna mushkil hai. Hum seedha number aur PDF dete hain.</span></div>' +
-      '<div>⏰<span><b>Last date ke baad</b> bid nahi lagti. Timer chal raha hai, der mat karo.</span></div>' +
-      '<div>☕<span><b>' + P + '</b> = ek cutting chai. Ek sahi tender se business ka naya raasta khul sakta hai.</span></div></div>';
+      '<div>🔎<span><b>Bid number + PDF</b> seedha milega, dhoondhna nahi padega.</span></div>' +
+      '<div>⏰<span><b>Timer chal raha hai.</b> Last date ke baad bid nahi lagti.</span></div>' +
+      '<div>☕<span><b>' + P + ' = ek chai.</b> Itne mein bada mauka mat chhodo.</span></div></div>';
     $('side').innerHTML = '';
     var bar = document.createElement('div'); bar.className = 'lk-bar'; bar.id = 'lkBar';
     bar.innerHTML = '<div><b>' + E(TT.titleOf(T)) + (qty(T) ? ' · ' + qty(T) : '') + '</b>' + (c.ms > 0 ? '⏰ ' + c.label + ' baaki' : '') + '</div><button>🔓 ' + P + ' mein kholo</button>';
