@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function pay() {
     var btn = $('payBtn'); btn.disabled = true; var label = btn.innerHTML; btn.textContent = 'Khul raha hai…'; $('pay-err').textContent = '';
-    px('track', 'InitiateCheckout', { content_name: 'Tender ' + id, value: PRICE / 100, currency: 'INR' });
+    px('trackCustom', 'TenderUnlockStart', { content_name: 'Tender ' + id, value: PRICE / 100, currency: 'INR' });
     var load = window.Razorpay ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = res; s.onerror = function () { rej(new Error('Razorpay load nahi hua. Internet check karo.')); }; document.head.appendChild(s); });
     Promise.all([post({ action: 'unlock_order', id: id, src: qs.get('src') || 'ig' }), load]).then(function (r) {
       var o = r[0];
@@ -186,7 +186,7 @@ document.addEventListener('DOMContentLoaded', function () {
           btn.textContent = 'Check ho raha hai…';
           post(Object.assign({ action: 'unlock_verify' }, resp)).then(function (v) {
             try { localStorage.setItem(KEY, JSON.stringify({ o: v.order_id, k: v.key })); } catch (e) {}
-            px('track', 'Purchase', { content_name: 'Tender ' + id, value: o.amount / 100, currency: 'INR' });
+            px('trackCustom', 'TenderUnlock', { content_name: 'Tender ' + id, value: o.amount / 100, currency: 'INR' });
             full(v.tender, true); window.scrollTo(0, 0);
           }).catch(function (e) { $('pay-err').textContent = e.message + '. Paise kat gaye hon toh hume DM karo, turant khol denge.'; btn.disabled = false; btn.innerHTML = label; });
         },
