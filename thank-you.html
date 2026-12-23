@@ -28,7 +28,7 @@
     fbq('track', 'PageView');
     (function () {
       // Portal orders carry their id: counted once per order, and matched with the server event (api/_capi.js).
-      var oid = (location.search.match(/[?&]oid=(order_\w+)/) || [])[1];
+      var oid = (location.search.match(/[?&]oid=((?:order|qr)_\w+)/) || [])[1];
       var key = 'tga_purchase_tracked' + (oid ? '_' + oid : ''), store = oid ? 'localStorage' : 'sessionStorage', done = false;
       try { done = window[store].getItem(key) === '1'; } catch (e) {}
       if (!done) {
@@ -56,6 +56,7 @@
     .wa { display: block; background: #25D366; color: #fff; text-decoration: none; font-weight: 800; padding: 15px; border-radius: 14px; font-size: 17px; }
     .mb { text-align: left; background: #FFF6E3; border: 2px solid var(--amber); border-radius: 16px; padding: 18px; margin: 22px 0 14px; }
     .mb label { font-weight: 800; font-size: 18px; } .mb small { display: block; color: var(--muted); font-size: 13px; margin-top: 8px; }
+    .mb .mb-2 { display: block; margin-top: 14px; }
     .mb input { width: 100%; font: inherit; font-size: 17px; padding: 13px; margin-top: 10px; border: 1.5px solid #d6d0c2; border-radius: 12px; }
     .mb button { width: 100%; font: inherit; font-weight: 800; font-size: 17px; padding: 14px; margin-top: 10px; border: 0; border-radius: 14px; background: var(--navy); color: #fff; cursor: pointer; }
     .mb button:disabled { opacity: .6; } .mb-err { color: #c62828; font-size: 14px; margin-top: 8px; }
@@ -73,6 +74,8 @@
     <form id="mailBox" class="mb" hidden novalidate>
       <label for="mbEmail">Course kis email pe bhejein? 📧</label>
       <input id="mbEmail" type="email" inputmode="email" autocomplete="email" placeholder="naam@gmail.com">
+      <label for="mbPhone" class="mb-2">WhatsApp number 📱</label>
+      <input id="mbPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10 digit number">
       <small>Isi email se login karke course dekhenge, isliye dhyaan se likhiye.</small>
       <p class="mb-err" aria-live="polite"></p>
       <button type="submit">Course access bhejo →</button>
@@ -117,15 +120,15 @@
     }
     // Pay-first checkout: if we still have no email for this order, ask for it here, then the course is unlocked.
     (function () {
-      var oid = (location.search.match(/[?&]oid=(order_\w+)/) || [])[1], pay = null;
+      var oid = (location.search.match(/[?&]oid=((?:order|qr)_\w+)/) || [])[1], pay = null;
       try { pay = JSON.parse(localStorage.getItem('tga_paid') || 'null'); } catch (e) {}
       if (!oid) return;
       var box = document.getElementById('mailBox'), ok = document.getElementById('mailOk'), inp = document.getElementById('mbEmail');
       var err = box.querySelector('.mb-err'), btn = box.querySelector('button'), list = document.querySelector('ol'), go = document.querySelectorAll('.wa')[0];
       function lost() { ok.hidden = false; ok.textContent = 'Course ka mail nahi aaya? Neeche WhatsApp button se apna email bhej dijiye, hum turant access de denge.'; }
-      if (!pay || pay.razorpay_order_id !== oid) return lost();
-      function send(email) {
-        return fetch('/api/verify-payment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, pay, email ? { email: email } : {})) })
+      if (!pay || (pay.razorpay_order_id || pay.qr_id) !== oid) return lost();
+      function send(email, phone) {
+        return fetch('/api/verify-payment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, pay, email ? { email: email, phone: phone } : {})) })
           .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(r.status < 500 && d.error || 'Kuch galat hua, dobara try kariye'); return d; }); })
           .then(function (d) {
             var need = !!d.need_email;
@@ -140,8 +143,10 @@
         e.preventDefault();
         var v = inp.value.trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { err.textContent = 'Sahi email daaliye'; inp.focus(); return; }
+        var tel = document.getElementById('mbPhone'), ph = tel.value.replace(/\D/g, '').slice(-10);
+        if (!/^[6-9]\d{9}$/.test(ph)) { err.textContent = 'Sahi 10 digit WhatsApp number daaliye'; tel.focus(); return; }
         err.textContent = ''; btn.disabled = true;
-        send(v).catch(function (x) { err.textContent = x.message; }).then(function () { btn.disabled = false; });
+        send(v, ph).catch(function (x) { err.textContent = x.message; }).then(function () { btn.disabled = false; });
       };
       send().catch(function () { box.hidden = false; list.hidden = true; });
     })();
