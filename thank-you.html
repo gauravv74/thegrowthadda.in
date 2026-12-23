@@ -17,21 +17,23 @@
     t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     // ?c=recorded → ₹999 Recorded course; anything else → ₹2,999 Live course (Razorpay redirect URL decides)
     var TGA_COURSE = /[?&]c=recorded\b/.test(location.search)
-      ? { key: 'recorded', name: 'GeM Recorded Course', value: 999 }
+      ? { id: 'gem-recorded', key: 'recorded', name: 'GeM Recorded Course', value: 999 }
       : /[?&]c=masterclass\b/.test(location.search)
-      ? { key: 'masterclass', name: 'GeM Live Masterclass', value: 9 }
-      : { key: 'live', name: 'GeM Live Course', value: 2999 };
+      ? { id: 'gem-masterclass', key: 'masterclass', name: 'GeM Live Masterclass', value: 9 }
+      : { id: 'gem-live', key: 'live', name: 'GeM Live Course', value: 2999 };
     // Portal checkout passes the amount actually paid (coupons), e.g. &v=499
     var paid = Number((location.search.match(/[?&]v=(\d+(?:\.\d+)?)/) || [])[1]);
     if (paid > 0) TGA_COURSE.value = paid;
     fbq('init', '1121105617218977');
     fbq('track', 'PageView');
     (function () {
-      var key = 'tga_purchase_tracked', done = false;
-      try { done = sessionStorage.getItem(key) === '1'; } catch (e) {}
+      // Portal orders carry their id: counted once per order, and matched with the server event (api/_capi.js).
+      var oid = (location.search.match(/[?&]oid=(order_\w+)/) || [])[1];
+      var key = 'tga_purchase_tracked' + (oid ? '_' + oid : ''), store = oid ? 'localStorage' : 'sessionStorage', done = false;
+      try { done = window[store].getItem(key) === '1'; } catch (e) {}
       if (!done) {
-        fbq('track', 'Purchase', { content_name: TGA_COURSE.name, value: TGA_COURSE.value, currency: 'INR', num_items: 1 });
-        try { sessionStorage.setItem(key, '1'); } catch (e) {}
+        fbq('track', 'Purchase', { content_ids: [TGA_COURSE.id], content_type: 'product', content_name: TGA_COURSE.name, value: TGA_COURSE.value, currency: 'INR', num_items: 1 }, oid ? { eventID: oid } : undefined);
+        try { window[store].setItem(key, '1'); } catch (e) {}
       }
     })();
   </script>
@@ -52,6 +54,13 @@
     li span.n { flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--amber); font-weight: 800; display: flex;
       align-items: center; justify-content: center; }
     .wa { display: block; background: #25D366; color: #fff; text-decoration: none; font-weight: 800; padding: 15px; border-radius: 14px; font-size: 17px; }
+    .mb { text-align: left; background: #FFF6E3; border: 2px solid var(--amber); border-radius: 16px; padding: 18px; margin: 22px 0 14px; }
+    .mb label { font-weight: 800; font-size: 18px; } .mb small { display: block; color: var(--muted); font-size: 13px; margin-top: 8px; }
+    .mb input { width: 100%; font: inherit; font-size: 17px; padding: 13px; margin-top: 10px; border: 1.5px solid #d6d0c2; border-radius: 12px; }
+    .mb button { width: 100%; font: inherit; font-weight: 800; font-size: 17px; padding: 14px; margin-top: 10px; border: 0; border-radius: 14px; background: var(--navy); color: #fff; cursor: pointer; }
+    .mb button:disabled { opacity: .6; } .mb-err { color: #c62828; font-size: 14px; margin-top: 8px; }
+    .mb-ok { background: #E3F6EA; border-radius: 14px; padding: 14px; margin-top: 20px; font-size: 16px; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
     .fine { color: var(--muted); font-size: 13px; margin-top: 16px; }
     .fine a { color: inherit; }
   </style>
@@ -61,6 +70,14 @@
     <div class="tick">✓</div>
     <h1>Payment ho gaya! 🎉</h1>
     <p class="sub">GeM Live Course mein aapka swagat hai.</p>
+    <form id="mailBox" class="mb" hidden novalidate>
+      <label for="mbEmail">Course kis email pe bhejein? 📧</label>
+      <input id="mbEmail" type="email" inputmode="email" autocomplete="email" placeholder="naam@gmail.com">
+      <small>Isi email se login karke course dekhenge, isliye dhyaan se likhiye.</small>
+      <p class="mb-err" aria-live="polite"></p>
+      <button type="submit">Course access bhejo →</button>
+    </form>
+    <p id="mailOk" class="mb-ok" hidden></p>
     <ol>
       <li><span class="n">1</span><div><b>Team ka call</b>Hamari team jaldi aapko call karegi.</div></li>
       <li><span class="n">2</span><div><b>WhatsApp batch group</b>Aapko batch ke group mein add kar diya jayega.</div></li>
@@ -98,6 +115,36 @@
       go.textContent = TGA_COURSE.key === 'recorded' ? '▶️ Abhi course kholiye' : '📚 Mera course kholiye';
       var w = document.querySelector('.wa'); w.parentNode.insertBefore(go, w);
     }
+    // Pay-first checkout: if we still have no email for this order, ask for it here, then the course is unlocked.
+    (function () {
+      var oid = (location.search.match(/[?&]oid=(order_\w+)/) || [])[1], pay = null;
+      try { pay = JSON.parse(localStorage.getItem('tga_paid') || 'null'); } catch (e) {}
+      if (!oid) return;
+      var box = document.getElementById('mailBox'), ok = document.getElementById('mailOk'), inp = document.getElementById('mbEmail');
+      var err = box.querySelector('.mb-err'), btn = box.querySelector('button'), list = document.querySelector('ol'), go = document.querySelectorAll('.wa')[0];
+      function lost() { ok.hidden = false; ok.textContent = 'Course ka mail nahi aaya? Neeche WhatsApp button se apna email bhej dijiye, hum turant access de denge.'; }
+      if (!pay || pay.razorpay_order_id !== oid) return lost();
+      function send(email) {
+        return fetch('/api/verify-payment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, pay, email ? { email: email } : {})) })
+          .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(r.status < 500 && d.error || 'Kuch galat hua, dobara try kariye'); return d; }); })
+          .then(function (d) {
+            var need = !!d.need_email;
+            box.hidden = !need; list.hidden = need;
+            if (TGA_COURSE.key !== 'masterclass') go.hidden = need;
+            if (need) { inp.focus(); return; }
+            ok.hidden = false; ok.textContent = '✅ Access is email pe bhej diya: ' + d.email;
+            try { localStorage.setItem('tga_buyer_email', d.email); } catch (e) {}
+          });
+      }
+      box.onsubmit = function (e) {
+        e.preventDefault();
+        var v = inp.value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { err.textContent = 'Sahi email daaliye'; inp.focus(); return; }
+        err.textContent = ''; btn.disabled = true;
+        send(v).catch(function (x) { err.textContent = x.message; }).then(function () { btn.disabled = false; });
+      };
+      send().catch(function () { box.hidden = false; list.hidden = true; });
+    })();
   </script>
 </body>
 </html>

@@ -1,9 +1,10 @@
 // POST /api/create-order { course_id, coupon?, email?, phone? } → Razorpay order.
-// Logged in: the account email is used. Guest ("Buy Now" without login): the email typed on the page;
-// the course is granted to it after payment and the access email goes there.
+// Logged in: the account email is used. Guest ("Buy Now" without login): email is optional here;
+// buyers pay first and give the email on the thank-you page (see verify-payment.js).
 // Price always comes from the database, never from the browser.
-const { env, json, handler, readJson, httpError, optionalUser, db, q, isEnrolled, razorpay } = require('./_lib');
+const { env, json, handler, readJson, httpError, optionalUser, db, q, realEmail, isEnrolled, razorpay } = require('./_lib');
 const { applyCoupon, loadCoupons } = require('./_coupons');
+const { browserInfo } = require('./_capi');
 
 module.exports = handler(['POST'], async (req, res) => {
   const body = await readJson(req);
@@ -11,14 +12,14 @@ module.exports = handler(['POST'], async (req, res) => {
   if (!course_id) throw httpError(400, 'course_id missing');
   const login = await optionalUser(req);
   const email = login ? login.email : String(body.email || '').trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) throw httpError(400, 'Sahi email daaliye');
+  if (email && !realEmail(email)) throw httpError(400, 'Sahi email daaliye');
   const phone = String(body.phone || '').replace(/\D/g, '').slice(-10);
   const user = { email };
 
   // Course, "already bought?" and the coupon list are fetched in parallel to keep Pay Now fast.
   const [[course], owned] = await Promise.all([
     db(`courses?select=id,title,price_paise&published=eq.true&id=eq.${q(course_id)}`),
-    isEnrolled(user.email, course_id),
+    user.email ? isEnrolled(user.email, course_id) : false,
     coupon ? loadCoupons() : null,
   ]);
   if (!course) throw httpError(404, 'Course not found');
@@ -42,8 +43,8 @@ module.exports = handler(['POST'], async (req, res) => {
     method: 'POST',
     prefer: 'return=minimal',
     body: {
-      id: order.id, email: user.email, course_id: course.id, amount_paise: amount, status: 'created',
-      raw: { guest: !login, phone: phone || null, ...(deal ? { coupon: deal.code, list_price_paise: course.price_paise, off_paise: deal.off_paise } : {}) },
+      id: order.id, email: user.email || null, course_id: course.id, amount_paise: amount, status: 'created',
+      raw: { guest: !login, phone: phone || null, meta: browserInfo(req, body), ...(deal ? { coupon: deal.code, list_price_paise: course.price_paise, off_paise: deal.off_paise } : {}) },
     },
   });
 

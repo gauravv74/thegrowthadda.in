@@ -1,10 +1,12 @@
-// POST /api/verify-payment { razorpay_order_id, razorpay_payment_id, razorpay_signature }
-// Called by Razorpay Checkout's success handler. Verifies the signature, then grants the course
-// to the email saved on the order (works for guest checkout too: no login needed).
-const { env, json, handler, readJson, httpError, db, q, grant, hmacHex, safeEqual } = require('./_lib');
+// POST /api/verify-payment { razorpay_order_id, razorpay_payment_id, razorpay_signature, email? }
+// Called after Razorpay Checkout succeeds. Verifies the signature, then grants the course.
+// Guests pay first: if we have no email yet the reply is { need_email: true }, and the thank-you page
+// calls this again with the email the buyer types. Until then the payment waits in Admin → Unmatched.
+const { env, json, handler, readJson, httpError, db, q, grant, razorpay, realEmail, hmacHex, safeEqual } = require('./_lib');
+const { sendPurchase } = require('./_capi');
 
 module.exports = handler(['POST'], async (req, res) => {
-  const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: sig } = await readJson(req);
+  const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: sig, email: typed } = await readJson(req);
   if (!orderId || !paymentId || !sig) throw httpError(400, 'Payment details missing');
 
   const expected = hmacHex(env('RAZORPAY_KEY_SECRET', ''), orderId + '|' + paymentId);
@@ -19,12 +21,22 @@ module.exports = handler(['POST'], async (req, res) => {
     await db(`orders?id=eq.${q(orderId)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', payment_id: paymentId, updated_at: new Date().toISOString() } });
     return json(res, 200, { ok: true, tender_plan: order.raw.tender_plan, valid_until: r.valid_until, amount_paise: order.amount_paise });
   }
+  if (!order.course_id) throw httpError(400, 'Course not found on this order');
 
-  await grant({ email: order.email, course_id: order.course_id, source: 'razorpay', payment_id: paymentId, amount_paise: order.amount_paise });
-  await db(`orders?id=eq.${q(orderId)}`, {
+  let email = realEmail(order.email), contact = order.raw && order.raw.contact;
+  if (!email) {
+    const p = await razorpay('payments/' + encodeURIComponent(paymentId)).catch(() => ({}));
+    contact = p.contact || contact || null;
+    email = realEmail(p.email) || realEmail(typed);
+    if (typed && !email) throw httpError(400, 'Sahi email daaliye');
+  }
+  const first = order.status === 'created';
+  if (email) await grant({ email, course_id: order.course_id, source: 'razorpay', payment_id: paymentId, amount_paise: order.amount_paise });
+  await db(`orders?id=eq.${q(orderId)}${email ? '' : '&email=is.null'}`, {
     method: 'PATCH', prefer: 'return=minimal',
-    body: { status: 'paid', payment_id: paymentId, updated_at: new Date().toISOString() },
+    body: { status: email ? 'paid' : 'unmatched', ...(email ? { email } : {}), payment_id: paymentId, raw: { ...order.raw, contact: contact || null }, updated_at: new Date().toISOString() },
   });
+  if (first) await sendPurchase({ order, email, phone: contact });
 
-  json(res, 200, { ok: true, course_id: order.course_id, amount_paise: order.amount_paise });
+  json(res, 200, { ok: true, course_id: order.course_id, amount_paise: order.amount_paise, email: email || null, need_email: !email });
 });

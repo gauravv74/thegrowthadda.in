@@ -2,7 +2,8 @@
 // Backup for when the buyer closes the tab before /api/verify-payment runs.
 // Payments the portal did not create (e.g. old Payment Buttons) are saved as "unmatched";
 // admin can grant them with one click in /admin.html.
-const { env, json, handler, readRaw, httpError, db, q, grant, hmacHex, safeEqual } = require('./_lib');
+const { env, json, handler, readRaw, httpError, db, q, realEmail, grant, hmacHex, safeEqual } = require('./_lib');
+const { sendPurchase } = require('./_capi');
 
 module.exports = handler(['POST'], async (req, res) => {
   const raw = await readRaw(req);
@@ -18,7 +19,7 @@ module.exports = handler(['POST'], async (req, res) => {
   // Same Razorpay account also takes ThetaGrid payments (thetagrid.peerpays.in); its own server handles those.
   if (p.notes && p.notes.app === 'thetagrid') return json(res, 200, { ignored: 'thetagrid' });
 
-  const [order] = p.order_id ? await db(`orders?select=id,email,course_id,amount_paise,raw&id=eq.${q(p.order_id)}`) : [];
+  const [order] = p.order_id ? await db(`orders?select=id,email,course_id,amount_paise,status,raw&id=eq.${q(p.order_id)}`) : [];
   // ₹9 single-tender unlock (/t/<bid_id>): just mark it paid, never match it to a course by price.
   if (order && order.raw && order.raw.tender_unlock) {
     await db(`orders?id=eq.${q(order.id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', payment_id: p.id, email: (p.email || '').toLowerCase() || order.email || null, raw: { ...order.raw, contact: p.contact || null }, updated_at: new Date().toISOString() } });
@@ -31,17 +32,23 @@ module.exports = handler(['POST'], async (req, res) => {
     return json(res, 200, { tender_plan: true });
   }
   if (order && order.course_id) {
-    await grant({ email: order.email, course_id: order.course_id, source: 'razorpay', payment_id: p.id, amount_paise: p.amount });
-    await db(`orders?id=eq.${q(order.id)}`, {
-      method: 'PATCH', prefer: 'return=minimal',
-      body: { status: 'paid', payment_id: p.id, updated_at: new Date().toISOString() },
-    });
-    return json(res, 200, { granted: true });
+    const email = realEmail(order.email) || realEmail(p.email);
+    const now = new Date().toISOString();
+    if (email) {
+      await grant({ email, course_id: order.course_id, source: 'razorpay', payment_id: p.id, amount_paise: p.amount });
+      await db(`orders?id=eq.${q(order.id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', email, payment_id: p.id, updated_at: now } });
+    } else {
+      // Paid without an email: the thank-you page asks for it. Until then it shows in Admin → Unmatched with the phone number.
+      // The filters stop this from undoing an email the buyer typed a moment ago.
+      await db(`orders?id=eq.${q(order.id)}&email=is.null&status=eq.created`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'unmatched', payment_id: p.id, raw: { ...order.raw, contact: p.contact || null }, updated_at: now } });
+    }
+    if (order.status === 'created') await sendPurchase({ order, email, phone: p.contact });
+    return json(res, 200, { granted: !!email, waiting_for_email: !email });
   }
 
   // Not our order (e.g. old Payment Button on the landing pages).
   // If exactly one published course has this price, grant it to the payer's email automatically.
-  const email = (p.email || (p.notes && p.notes.email) || '').toLowerCase();
+  const email = realEmail(p.email) || realEmail(p.notes && p.notes.email);
   const byPrice = await db(`courses?select=id&published=eq.true&price_paise=eq.${Number(p.amount) || 0}`);
   if (email && byPrice.length === 1) {
     await grant({ email, course_id: byPrice[0].id, source: 'razorpay', payment_id: p.id, amount_paise: p.amount, granted_by: 'auto:price-match' });
@@ -57,7 +64,7 @@ module.exports = handler(['POST'], async (req, res) => {
     method: 'POST',
     prefer: 'resolution=ignore-duplicates,return=minimal',
     body: {
-      id: p.id, email: (p.email || (p.notes && p.notes.email) || '').toLowerCase() || null,
+      id: p.id, email: email || null,
       amount_paise: p.amount, status: 'unmatched', payment_id: p.id,
       raw: { contact: p.contact, notes: p.notes, method: p.method, order_id: p.order_id, description: p.description },
     },

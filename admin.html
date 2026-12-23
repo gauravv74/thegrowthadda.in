@@ -85,13 +85,13 @@
         '<h2 class="p-h2">New lesson</h2>' + lessonForm({ position: list.length + 1 }, cid);
     },
     payments: function () {
-      if (!D.unmatched.length) return '<div class="empty">No unmatched payments. 👍<br><small>Payments from the old Razorpay Payment Buttons that couldn&#39;t be matched to a course automatically will show up here.</small></div>';
+      if (!D.unmatched.length) return '<div class="empty">No unmatched payments. 👍<br><small>Buyers who paid but haven&#39;t typed their email yet, and old Payment Button payments, show up here.</small></div>';
       return '<div class="panel tscroll"><table class="t"><thead><tr><th>Payment</th><th>Amount</th><th>Email</th><th>Course</th><th></th></tr></thead><tbody>' +
         D.unmatched.map(function (o) {
           return '<tr><td>' + E(o.id) + '<br><span class="muted">' + new Date(o.created_at).toLocaleString('en-IN') + (o.raw && o.raw.contact ? ' · ' + E(o.raw.contact) : '') + '</span></td>' +
             '<td>' + TGA.rupees(o.amount_paise || 0) + '</td>' +
             '<td><input data-em="' + E(o.id) + '" value="' + E(o.email || '') + '" style="padding:.35rem;border:1px solid var(--line2);border-radius:6px;width:200px"></td>' +
-            '<td><select data-co="' + E(o.id) + '">' + courseOptions() + '</select></td>' +
+            '<td><select data-co="' + E(o.id) + '">' + courseOptions(o.course_id) + '</select></td>' +
             '<td><button class="btn btn-sm" data-resolve="' + E(o.id) + '">Give access</button> <button class="btn btn-sm btn-ghost" data-dismiss="' + E(o.id) + '">Ignore</button></td></tr>';
         }).join('') + '</tbody></table></div>';
     },

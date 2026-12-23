@@ -94,6 +94,12 @@ async function db(path, { method = 'GET', body, prefer } = {}) {
 
 const q = encodeURIComponent;
 
+// Razorpay sends "void@razorpay.com" when the buyer gave no email. Returns '' unless it is a usable address.
+function realEmail(v) {
+  const e = String(v || '').trim().toLowerCase();
+  return e.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && !/^void@/.test(e) ? e : '';
+}
+
 function isAdmin(email) {
   const list = String(env('ADMIN_EMAILS', '')).toLowerCase().split(/[\s,]+/).filter(Boolean);
   return !!email && list.includes(String(email).toLowerCase());
@@ -209,7 +215,7 @@ function signedVideoUrl(objectKey) {
 
 module.exports = {
   env, json, readRaw, readJson, httpError, handler, need,
-  getUser, optionalUser, db, q, isAdmin, isEnrolled, grant,
+  getUser, optionalUser, db, q, realEmail, isAdmin, isEnrolled, grant,
   razorpay, hmacHex, safeEqual,
   presignV4, signedVideoUrl, ociObjectUrl,
 };
