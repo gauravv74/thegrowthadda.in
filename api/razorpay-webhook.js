@@ -2,8 +2,8 @@
 // Backup for when the buyer closes the tab before /api/verify-payment runs.
 // Payments the portal did not create (e.g. old Payment Buttons) are saved as "unmatched";
 // admin can grant them with one click in /admin.html.
-const { env, json, handler, readRaw, httpError, db, q, realEmail, grant, hmacHex, safeEqual } = require('./_lib');
-const { settle, qrPayment } = require('./_pay');
+const { env, json, handler, readRaw, httpError, db, q, realEmail, buyerPhone, grant, hmacHex, safeEqual } = require('./_lib');
+const { sendPurchase } = require('./_capi');
 
 module.exports = handler(['POST'], async (req, res) => {
   const raw = await readRaw(req);
@@ -32,18 +32,18 @@ module.exports = handler(['POST'], async (req, res) => {
     return json(res, 200, { tender_plan: true });
   }
   if (order && order.course_id) {
-    const r = await settle({ order, payment: p });
-    return json(res, 200, { granted: !r.need_email, waiting_for_email: r.need_email });
-  }
-
-  // UPI QR checkout: these payments carry no order id. Match against QRs opened in the last 30 minutes.
-  if (!p.order_id && p.method === 'upi') {
-    const since = new Date(Date.now() - 30 * 60e3).toISOString();
-    const open = await db(`orders?select=id,email,course_id,amount_paise,status,payment_id,raw&id=like.qr_*&amount_paise=eq.${Number(p.amount) || 0}&created_at=gt.${q(since)}&order=created_at.desc&limit=30`);
-    if (open.some((o) => o.payment_id === p.id)) return json(res, 200, { qr: true, already: true });
-    const paid = await Promise.all(open.filter((o) => !o.payment_id).map((o) => qrPayment(o).then((x) => x && x.id === p.id && o).catch(() => null)));
-    const row = paid.find(Boolean);
-    if (row) { const r = await settle({ order: row, payment: p }); return json(res, 200, { qr: true, waiting_for_email: r.need_email }); }
+    const email = realEmail(order.email) || realEmail(p.email);
+    const now = new Date().toISOString();
+    if (email) {
+      await grant({ email, course_id: order.course_id, source: 'razorpay', payment_id: p.id, amount_paise: p.amount });
+      await db(`orders?id=eq.${q(order.id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', email, payment_id: p.id, updated_at: now } });
+    } else {
+      // Paid without an email: the thank-you page asks for it. Until then it shows in Admin → Unmatched.
+      // The filters stop this from undoing an email the buyer typed a moment ago.
+      await db(`orders?id=eq.${q(order.id)}&email=is.null&status=eq.created`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'unmatched', payment_id: p.id, raw: { ...order.raw, contact: buyerPhone(p.contact) }, updated_at: now } });
+    }
+    if (email && order.status !== 'paid') await sendPurchase({ order, email, phone: buyerPhone(p.contact) });
+    return json(res, 200, { granted: !!email, waiting_for_email: !email });
   }
 
   // Not our order (e.g. old Payment Button on the landing pages).

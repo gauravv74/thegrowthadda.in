@@ -28,7 +28,7 @@
     fbq('track', 'PageView');
     (function () {
       // Portal orders carry their id: counted once per order, and matched with the server event (api/_capi.js).
-      var oid = (location.search.match(/[?&]oid=((?:order|qr)_\w+)/) || [])[1];
+      var oid = (location.search.match(/[?&]oid=(order_\w+)/) || [])[1];
       var key = 'tga_purchase_tracked' + (oid ? '_' + oid : ''), store = oid ? 'localStorage' : 'sessionStorage', done = false;
       try { done = window[store].getItem(key) === '1'; } catch (e) {}
       if (!done) {
@@ -120,21 +120,22 @@
     }
     // Pay-first checkout: if we still have no email for this order, ask for it here, then the course is unlocked.
     (function () {
-      var oid = (location.search.match(/[?&]oid=((?:order|qr)_\w+)/) || [])[1], pay = null;
+      var oid = (location.search.match(/[?&]oid=(order_\w+)/) || [])[1], pay = null;
       try { pay = JSON.parse(localStorage.getItem('tga_paid') || 'null'); } catch (e) {}
       if (!oid) return;
       var box = document.getElementById('mailBox'), ok = document.getElementById('mailOk'), inp = document.getElementById('mbEmail');
       var err = box.querySelector('.mb-err'), btn = box.querySelector('button'), list = document.querySelector('ol'), go = document.querySelectorAll('.wa')[0];
       function lost() { ok.hidden = false; ok.textContent = 'Course ka mail nahi aaya? Neeche WhatsApp button se apna email bhej dijiye, hum turant access de denge.'; }
-      if (!pay || (pay.razorpay_order_id || pay.qr_id) !== oid) return lost();
+      if (!pay || pay.razorpay_order_id !== oid) return lost();
       function send(email, phone) {
         return fetch('/api/verify-payment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, pay, email ? { email: email, phone: phone } : {})) })
           .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(r.status < 500 && d.error || 'Kuch galat hua, dobara try kariye'); return d; }); })
           .then(function (d) {
-            var need = !!d.need_email;
+            var need = !!(d.need_email || d.need_phone);
+            if (d.email) { inp.value = d.email; inp.readOnly = true; }
             box.hidden = !need; list.hidden = need;
             if (TGA_COURSE.key !== 'masterclass') go.hidden = need;
-            if (need) { inp.focus(); return; }
+            if (need) { (d.email ? document.getElementById('mbPhone') : inp).focus(); return; }
             ok.hidden = false; ok.textContent = '✅ Access is email pe bhej diya: ' + d.email;
             try { localStorage.setItem('tga_buyer_email', d.email); } catch (e) {}
           });

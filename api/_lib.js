@@ -94,6 +94,13 @@ async function db(path, { method = 'GET', body, prefer } = {}) {
 
 const q = encodeURIComponent;
 
+// Checkout fills Razorpay's mobile field with our own number (js/checkout.js), so it is never the buyer's.
+const OUR_PHONE = '8007974088';
+function buyerPhone(v) {
+  const d = String(v || '').replace(/\D/g, '').slice(-10);
+  return /^[6-9]\d{9}$/.test(d) && d !== OUR_PHONE ? '+91' + d : null;
+}
+
 // Razorpay sends "void@razorpay.com" when the buyer gave no email. Returns '' unless it is a usable address.
 function realEmail(v) {
   const e = String(v || '').trim().toLowerCase();
@@ -215,7 +222,7 @@ function signedVideoUrl(objectKey) {
 
 module.exports = {
   env, json, readRaw, readJson, httpError, handler, need,
-  getUser, optionalUser, db, q, realEmail, isAdmin, isEnrolled, grant,
+  getUser, optionalUser, db, q, realEmail, buyerPhone, isAdmin, isEnrolled, grant,
   razorpay, hmacHex, safeEqual,
   presignV4, signedVideoUrl, ociObjectUrl,
 };
