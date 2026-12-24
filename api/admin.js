@@ -1,5 +1,5 @@
 // POST /api/admin { action, ... } — only for emails listed in ADMIN_EMAILS.
-const { json, handler, readJson, httpError, getUser, db, q, isAdmin, grant, ociObjectUrl } = require('./_lib');
+const { env, json, handler, readJson, httpError, getUser, db, q, isAdmin, grant, ociObjectUrl } = require('./_lib');
 const coupons = require('./_coupons');
 
 const SLUG = /^[a-z0-9][a-z0-9-]{1,48}$/;
@@ -239,6 +239,28 @@ const actions = {
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw httpError(502, data.error || `Sync worker HTTP ${r.status}`);
     return { configured: true, ...data };
+  },
+
+  // ─── Site analytics (js/track.js → /api/beacon → site_events) ───
+  async analytics({ days }) {
+    const A = require('./_analytics');
+    const n = Math.max(1, Math.min(Number(days) || 7, 90));
+    const since = A.istDay(Date.now() - (n - 1) * 86400000);
+    const rows = [];
+    try {
+      for (let page = 0; page < 60; page++) {
+        const part = await db(`site_events?select=ts,day,vid,sid,email,kind,page,target,src,camp,device&day=gte.${since}&order=id.asc&limit=1000&offset=${page * 1000}`);
+        rows.push(...part);
+        if (part.length < 1000) break;
+      }
+    } catch (e) {
+      if (/site_events|42P01|PGRST205/.test(e.message)) return { setup: true };
+      throw e;
+    }
+    // Keep 120 days. Rare, so it costs nothing.
+    if (Math.random() < 0.05) db(`site_events?day=lt.${A.istDay(Date.now() - 120 * 86400000)}`, { method: 'DELETE', prefer: 'return=minimal' }).catch(() => {});
+    const admins = String(env('ADMIN_EMAILS', '')).toLowerCase().split(/[\s,]+/).filter(Boolean);
+    return A.summary(rows, { days: n, since, admins });
   },
 
   async dismiss_payment({ id }) {

@@ -70,12 +70,14 @@
           name: 'The Growth Adda', description: o.course_title,
           prefill: { email: o.email }, theme: { color: '#f2b63c' },
           handler: function (resp) {
+            if (window.tgaTrack) tgaTrack('paid', courseId);
             api('/api/verify-payment', { body: resp }).then(function (v) { v.amount = o.amount / 100; resolve(v); }, reject);
           },
           modal: { ondismiss: function () { reject(Object.assign(new Error('Payment cancelled'), { cancelled: true })); } },
         });
         rzp.on('payment.failed', function (e) { reject(new Error((e.error && e.error.description) || 'Payment failed')); });
         rzp.open();
+        if (window.tgaTrack) tgaTrack('order', courseId);
       });
     }).then(function (v) {
       try { if (window.fbq) fbq('track', 'Purchase', { content_name: courseId, value: v.amount, currency: 'INR' }); } catch (e) {}

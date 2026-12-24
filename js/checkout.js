@@ -72,6 +72,7 @@
         notes: { course_id: course },
         handler: function (resp) {
           if (paid) return; paid = true;
+          if (window.tgaTrack) tgaTrack('paid', course);
           box('<div class="bx-s"></div><p>Payment ho gaya ✅ Course khul raha hai…</p>');
           // Kept until the buyer gives an email, so a reload of the thank-you page can still finish it.
           try { localStorage.setItem('tga_paid', JSON.stringify(resp)); } catch (e) {}
@@ -81,6 +82,7 @@
       });
       rzp.on('payment.failed', function (x) { if (window.console) console.warn('payment failed', x.error && x.error.reason); }); // Razorpay shows its own retry screen
       rzp.open();
+      if (window.tgaTrack) tgaTrack('order', course);
     }).catch(function (x) {
       var owned = x.data && x.data.already;
       var b = box('<p></p>' + (owned

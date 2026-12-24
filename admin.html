@@ -34,6 +34,7 @@
       <button data-tab="lessons">Lessons</button>
       <button data-tab="coupons">🏷️ Coupons</button>
       <button data-tab="tenders">📑 Tenders</button>
+      <button data-tab="analytics">📊 Analytics</button>
       <button data-tab="payments">Unmatched payments <span class="pill" id="unCount">0</span></button>
     </div>
     <div id="view" class="loading">Loading…</div>
@@ -342,6 +343,51 @@
       '<button class="btn">' + (l.id ? 'Save' : 'Add lesson') + '</button>' +
       (l.id ? ' <button type="button" class="btn btn-danger" data-del="' + E(l.id) + '">Delete</button>' : '') + '</form>';
   }
+
+  // ─── Site analytics ───
+  var AN = null, AN_DAYS = 7, AN_BUSY = false;
+  function loadAnalytics() {
+    if (AN_BUSY) return; AN_BUSY = true;
+    return TGA.api('/api/admin', { body: { action: 'analytics', days: AN_DAYS } }).then(function (d) { AN = d; AN_BUSY = false; if (tab === 'analytics') draw(); })
+      .catch(function (e) { AN_BUSY = false; TGA.toast(e.message, true); });
+  }
+  views.analytics = function () {
+    if (!AN) { loadAnalytics(); return '<div class="loading">Loading analytics…</div>'; }
+    if (AN.setup) return '<div class="panel"><b>One-time setup</b><p class="muted" style="margin:.5rem 0">Supabase → SQL Editor → New query → paste the file <code>supabase/analytics.sql</code> → Run. Then reload this tab. Visits are counted from then on.</p></div>';
+    var pct = function (a, b) { return b ? Math.round(a / b * 100) + '%' : '—'; };
+    var hm = function (t) { return new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); };
+    var dur = function (s) { return s < 60 ? s + 's' : Math.round(s / 60) + ' min'; };
+    var max = Math.max.apply(null, AN.daily.map(function (d) { return d.visitors; }).concat([1]));
+    var bar = function (n, m) { return '<span class="an-bar"><i style="width:' + Math.max(2, Math.round(n / Math.max(m, 1) * 100)) + '%"></i></span>'; };
+    var kpi = function (n, l) { return '<div class="an-kpi"><b>' + n + '</b><span>' + l + '</span></div>'; };
+    var table = function (head, rows) { return '<div class="tscroll"><table class="t"><thead><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.join('') || '<tr><td colspan="' + head.length + '" class="muted">No data yet</td></tr>') + '</tbody></table></div>'; };
+    var f0 = AN.funnel[0].people;
+    return '<div class="panel an-head"><b>Site analytics</b> <span class="muted">since ' + E(AN.since) + ' · your own visits are left out</span>' +
+      '<span class="an-days">' + [1, 7, 30, 90].map(function (d) { return '<button class="btn btn-sm' + (d === AN_DAYS ? '' : ' btn-ghost') + '" data-andays="' + d + '">' + (d === 1 ? 'Today' : d + ' days') + '</button>'; }).join('') +
+      ' <button class="btn btn-sm btn-ghost" data-andays="' + AN_DAYS + '">↻</button></span></div>' +
+      '<div class="an-kpis">' + kpi(AN.visitors, 'Visitors') + kpi(AN.views, 'Page views') + kpi(AN.buyers, 'Clicked Buy') + kpi(AN.whatsapp, 'Clicked WhatsApp') + kpi(AN.paid, 'Paid') + kpi(pct(AN.paid, AN.visitors), 'Visit → paid') + '</div>' +
+      '<div class="panel"><b>Funnel</b>' + AN.funnel.map(function (s) { return '<div class="an-row"><span>' + E(s.step) + '</span>' + bar(s.people, f0) + '<b>' + s.people + '</b><span class="muted">' + pct(s.people, f0) + '</span></div>'; }).join('') + '</div>' +
+      '<div class="panel"><b>Visitors per day</b>' + AN.daily.slice().reverse().map(function (d) { return '<div class="an-row"><span>' + E(d.day.slice(5)) + '</span>' + bar(d.visitors, max) + '<b>' + d.visitors + '</b><span class="muted">' + d.buy + ' buy · ' + d.paid + ' paid</span></div>'; }).join('') + '</div>' +
+      '<div class="grid2">' +
+        '<div class="panel"><b>Where they came from</b>' + table(['Source', 'People', 'Buy', 'Paid'], AN.sources.map(function (s) { return '<tr><td>' + E(s.name) + '</td><td>' + s.people + '</td><td>' + s.buy + '</td><td>' + s.paid + '</td></tr>'; })) +
+          (AN.campaigns.length ? '<p class="muted" style="margin:.75rem 0 .25rem;font-size:.8rem">Campaigns (utm_campaign)</p>' + table(['Campaign', 'People'], AN.campaigns.map(function (c) { return '<tr><td>' + E(c[0]) + '</td><td>' + c[1] + '</td></tr>'; })) : '') + '</div>' +
+        '<div class="panel"><b>Devices</b>' + table(['Device', 'People'], AN.devices.map(function (d) { return '<tr><td>' + E(d[0]) + '</td><td>' + d[1] + '</td></tr>'; })) + '</div>' +
+      '</div>' +
+      '<div class="panel"><b>Pages</b> <span class="muted" style="font-size:.8rem">read half = scrolled at least 50%</span>' + table(['Page', 'People', 'Read half', 'Buy', 'WhatsApp', 'Paid'], AN.pages.map(function (p) {
+        return '<tr><td>' + E(p.page) + '</td><td>' + p.people + '</td><td>' + p.half + ' <span class="muted">' + pct(p.half, p.people) + '</span></td><td>' + p.buy + ' <span class="muted">' + pct(p.buy, p.people) + '</span></td><td>' + p.whatsapp + '</td><td>' + p.paid + '</td></tr>'; })) + '</div>' +
+      '<div class="panel"><b>What they clicked</b>' + table(['Page', 'Button / link', 'People', 'Clicks'], AN.clicks.map(function (c) {
+        return '<tr><td class="muted">' + E(c.page) + '</td><td>' + (c.kind === 'buy' ? '<span class="pill an-buy">BUY</span> ' : c.kind === 'whatsapp' ? '<span class="pill an-wa">WA</span> ' : '') + E(c.target) + '</td><td>' + c.people + '</td><td>' + c.clicks + '</td></tr>'; })) + '</div>' +
+      '<div class="panel"><b>Recent visits</b> <span class="muted" style="font-size:.8rem">tap one to see every step</span>' + (AN.sessions.map(function (s) {
+        var paid = s.steps.some(function (x) { return /^PAID/.test(x.what); }), buy = s.steps.some(function (x) { return /^BUY/.test(x.what); });
+        return '<details class="an-sess"><summary><span>' + hm(s.start) + '</span> <span class="pill">' + E(s.src || 'direct') + '</span> ' + E(s.device) + ' · ' + dur(s.seconds) + ' · ' + s.steps.length + ' steps' +
+          (s.email ? ' · <b>' + E(s.email) + '</b>' : ' · <span class="muted">visitor ' + E(s.visitor) + '</span>') + (paid ? ' <span class="pill an-wa">PAID</span>' : buy ? ' <span class="pill an-buy">BUY</span>' : '') + '</summary>' +
+          '<ol>' + s.steps.map(function (x) { return '<li><span class="muted">' + new Date(x.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + '</span> ' + E(x.what) + '</li>'; }).join('') + '</ol></details>';
+      }).join('') || '<p class="muted">No visits yet</p>') + '</div>';
+  };
+  view.addEventListener('click', function (ev) {
+    var d = ev.target.getAttribute && ev.target.getAttribute('data-andays');
+    if (d) { AN_DAYS = Number(d); AN = null; draw(); }
+  });
 
   function draw() {
     document.getElementById('unCount').textContent = D.unmatched.length;
