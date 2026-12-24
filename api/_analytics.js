@@ -55,9 +55,14 @@ function toRow(b, ua) {
 const pageName = (p) => (p || '/').replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
 const BUYISH = new Set(['buy', 'order', 'paid']);
 
-function summary(rows, { days, since, admins = [] }) {
+// students: { email → time of their first enrollment (ms) }. A visitor who was already a student when the
+// visit started is left out, so the numbers are about new people. Someone who buys during the visit stays in.
+function summary(rows, { days, since, admins = [], students = {} }) {
   const owner = new Set(rows.filter((r) => r.email && admins.includes(r.email)).map((r) => r.vid));
-  rows = rows.filter((r) => !owner.has(r.vid) && !/^\/(admin)/.test(r.page || ''));
+  const firstAt = {};
+  for (const r of rows) { const x = Date.parse(r.ts); if (!(r.vid in firstAt) || x < firstAt[r.vid]) firstAt[r.vid] = x; }
+  const old = new Set(rows.filter((r) => r.email && students[r.email] != null && students[r.email] < firstAt[r.vid] && !owner.has(r.vid)).map((r) => r.vid));
+  rows = rows.filter((r) => !owner.has(r.vid) && !old.has(r.vid) && !/^\/(admin)/.test(r.page || ''));
   const t = (r) => Date.parse(r.ts);
 
   const firstSrc = {}, firstCamp = {};
@@ -137,7 +142,7 @@ function summary(rows, { days, since, admins = [] }) {
   }));
 
   return {
-    days, since, visitors: visitors.size, views: rows.filter((r) => r.kind === 'view').length, whatsapp: wa.size,
+    days, since, students_hidden: old.size, visitors: visitors.size, views: rows.filter((r) => r.kind === 'view').length, whatsapp: wa.size,
     buyers: buyers.size, paid: paid.size, daily, sources: srcRows, campaigns: top(camp, 10), devices: top(dev, 6),
     pages: pageRows, clicks: topClicks, funnel, sessions: recent,
   };

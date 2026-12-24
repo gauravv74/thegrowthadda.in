@@ -362,7 +362,7 @@
     var kpi = function (n, l) { return '<div class="an-kpi"><b>' + n + '</b><span>' + l + '</span></div>'; };
     var table = function (head, rows) { return '<div class="tscroll"><table class="t"><thead><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.join('') || '<tr><td colspan="' + head.length + '" class="muted">No data yet</td></tr>') + '</tbody></table></div>'; };
     var f0 = AN.funnel[0].people;
-    return '<div class="panel an-head"><b>Site analytics</b> <span class="muted">since ' + E(AN.since) + ' · your own visits are left out</span>' +
+    return '<div class="panel an-head"><b>Site analytics</b> <span class="muted">since ' + E(AN.since) + ' · your own visits and students who had already bought are left out' + (AN.students_hidden ? ' (' + AN.students_hidden + ' student' + (AN.students_hidden > 1 ? 's' : '') + ' hidden)' : '') + '</span>' +
       '<span class="an-days">' + [1, 7, 30, 90].map(function (d) { return '<button class="btn btn-sm' + (d === AN_DAYS ? '' : ' btn-ghost') + '" data-andays="' + d + '">' + (d === 1 ? 'Today' : d + ' days') + '</button>'; }).join('') +
       ' <button class="btn btn-sm btn-ghost" data-andays="' + AN_DAYS + '">↻</button></span></div>' +
       '<div class="an-kpis">' + kpi(AN.visitors, 'Visitors') + kpi(AN.views, 'Page views') + kpi(AN.buyers, 'Clicked Buy') + kpi(AN.whatsapp, 'Clicked WhatsApp') + kpi(AN.paid, 'Paid') + kpi(pct(AN.paid, AN.visitors), 'Visit → paid') + '</div>' +

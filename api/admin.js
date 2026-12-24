@@ -260,7 +260,16 @@ const actions = {
     // Keep 120 days. Rare, so it costs nothing.
     if (Math.random() < 0.05) db(`site_events?day=lt.${A.istDay(Date.now() - 120 * 86400000)}`, { method: 'DELETE', prefer: 'return=minimal' }).catch(() => {});
     const admins = String(env('ADMIN_EMAILS', '')).toLowerCase().split(/[\s,]+/).filter(Boolean);
-    return A.summary(rows, { days: n, since, admins });
+    const students = {};
+    const emails = [...new Set(rows.map((r) => r.email).filter(Boolean))];
+    for (let i = 0; i < emails.length; i += 100) {
+      const list = emails.slice(i, i + 100).map((e) => '"' + e.replace(/"/g, '') + '"').join(',');
+      for (const e of await db(`enrollments?select=email,created_at&email=in.(${q(list)})`)) {
+        const t = Date.parse(e.created_at);
+        if (students[e.email] == null || t < students[e.email]) students[e.email] = t;
+      }
+    }
+    return A.summary(rows, { days: n, since, admins, students });
   },
 
   async dismiss_payment({ id }) {
