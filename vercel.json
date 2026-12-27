@@ -20,6 +20,10 @@
     {
       "source": "/t/:id",
       "destination": "/t.html?id=:id"
+    },
+    {
+      "source": "/bio",
+      "destination": "/bio.html"
     }
   ]
 }

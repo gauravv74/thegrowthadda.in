@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1024">
+  <title>Reel wale tenders | The Growth Adda</title>
+  <meta name="description" content="Reel mein dikhaye GeM tenders ₹9 mein kholiye, aur GeM recorded course ₹999 mein.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1121105617218977'); fbq('track', 'PageView');
+  </script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/css/course.css?v=20261211v">
+  <style>
+    body { background: #f6f5f2; }
+    .b-top { background: #0b1024; color: #fff; padding: 1.1rem 1rem 1.3rem; }
+    .b-in { max-width: 520px; margin: 0 auto; }
+    .b-brand { display: flex; align-items: center; gap: .6rem; font-weight: 800; font-size: .95rem; }
+    .b-brand img { width: 32px; height: 32px; }
+    .b-top h1 { font-size: clamp(1.5rem, 6.6vw, 1.9rem); line-height: 1.2; font-weight: 900; letter-spacing: -.02em; margin-top: .9rem; }
+    .b-top h1 span { color: var(--gold2); }
+    .b-main { padding: 1rem 1rem 2.5rem; }
+    .b-list { display: grid; gap: .6rem; }
+    .b-t { display: grid; grid-template-columns: 52px 1fr auto; gap: .8rem; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: .75rem .8rem; }
+    .b-t:active { background: #fffaf0; }
+    .b-e { width: 52px; height: 52px; border-radius: 13px; display: grid; place-items: center; font-size: 1.75rem; background: var(--gold-soft); }
+    .b-t b { display: block; font-size: 1.02rem; line-height: 1.25; font-weight: 800; }
+    .b-t small { display: block; font-size: .8rem; color: var(--muted); line-height: 1.4; margin-top: .1rem; }
+    .b-t small.red { color: #b91c1c; font-weight: 700; }
+    .b-p { background: var(--gold); color: #18181b; font-weight: 900; font-size: .9rem; border-radius: 10px; padding: .55rem .7rem; white-space: nowrap; }
+    .b-all { display: block; text-align: center; font-weight: 700; font-size: .92rem; padding: .95rem; text-decoration: underline; color: var(--ink2); }
+    .b-c { background: #0b1024; color: #fff; border-radius: 20px; padding: 1.25rem 1.1rem 1.1rem; margin-top: .4rem; }
+    .b-c h2 { font-size: 1.3rem; line-height: 1.25; font-weight: 900; }
+    .b-c p { color: #c9cfe6; font-size: .93rem; margin: .4rem 0 .2rem; line-height: 1.5; }
+    .b-c .btn { display: flex; width: 100%; justify-content: center; margin-top: .9rem; font-size: 1.05rem; padding: .95rem 1rem; }
+    .b-f { text-align: center; color: var(--dim); font-size: .76rem; line-height: 1.5; margin-top: 1.3rem; }
+    .b-sk { height: 76px; border-radius: 16px; background: #eceae5; }
+  </style>
+  <script src="/js/track.js" defer></script>
+</head>
+<body>
+  <header class="b-top"><div class="b-in">
+    <div class="b-brand"><img src="/assets/favicon.svg" alt="">The Growth Adda</div>
+    <h1>Reel mein jo tender dekha, <span>yahan kholiye</span></h1>
+  </div></header>
+  <main class="b-main"><div class="b-in">
+    <div class="b-list" id="list"><div class="b-sk"></div><div class="b-sk"></div><div class="b-sk"></div></div>
+    <a class="b-all" href="/tenders.html">Saare open tenders dekhiye</a>
+    <section class="b-c">
+      <h2>Tender mil gaya. Bid kaise daalein?</h2>
+      <p>GeM registration se bid submit tak, Hindi mein step by step. Recorded course, lifetime access.</p>
+      <a class="btn btn-lg" id="course" href="/gem-recorded-course.html">Course dekhiye · ₹999 →</a>
+    </section>
+    <p class="b-f">The Growth Adda GeM se juda nahi hai. Course se tender ya order milne ki guarantee nahi hoti.</p>
+  </div></main>
+<script>
+// Instagram bio page. A new reel's tender goes on top of this list: [bid id, emoji, name as said in the reel].
+// Closed tenders hide themselves; quantity, ministry and last date come from the site's own data.
+var REELS = [
+  ['10309238', '🥚', 'Navy ke ande'],
+  ['10356077', '🚙', 'Railway ko SUV'],
+  ['10278235', '🥚', 'Chicken eggs'],
+  ['10265837', '🎸', 'Guitar, mic aur speaker'],
+  ['10281560', '🎶', 'Guitar, dholak aur harmonium'],
+];
+(function () {
+  var list = document.getElementById('list');
+  function esc(s) { var d = document.createElement('i'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+  // Keep the campaign tags, so a sale on the next page is still counted as coming from the bio link.
+  var q = new URLSearchParams(location.search), keep = new URLSearchParams();
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid'].forEach(function (k) { if (q.get(k)) keep.set(k, q.get(k)); });
+  if (!keep.get('utm_source')) keep.set('utm_source', 'instagram');
+  if (!keep.get('utm_campaign')) keep.set('utm_campaign', 'link_in_bio');
+  var tail = '?' + keep.toString();
+  document.getElementById('course').href += tail;
+  function left(ms) { var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5); return d >= 1 ? d + ' din baaki' : h >= 1 ? h + ' ghante baaki' : 'Aaj band hoga'; }
+  Promise.all(REELS.map(function (r) {
+    return fetch('/api/tenders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'unlock_teaser', id: r[0] }) })
+      .then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; });
+  })).then(function (out) {
+    var html = '';
+    out.forEach(function (d, i) {
+      var t = d && d.tender, r = REELS[i], ms = t ? new Date(t.end_at) - Date.now() : 0;
+      if (!t || !(ms > 0)) return;
+      html += '<a class="b-t" href="/t/' + r[0] + esc(tail).replace(/"/g, '&quot;') + '" data-track="Bio: ' + esc(r[2]) + '"><span class="b-e" aria-hidden="true">' + r[1] + '</span>' +
+        '<span><b>' + esc(r[2]) + '</b><small>' + (t.quantity ? 'Qty ' + Number(t.quantity).toLocaleString('en-IN') : '') + (t.ministry ? (t.quantity ? ' · ' : '') + esc(t.ministry.replace('Ministry of ', '')) : '') + '</small>' +
+        '<small' + (ms < 5 * 864e5 ? ' class="red"' : '') + '>⏰ ' + left(ms) + '</small></span><span class="b-p">₹' + ((d.price_paise || 900) / 100) + ' mein kholo</span></a>';
+    });
+    list.innerHTML = html;
+    if (!html) list.remove();
+  });
+})();
+</script>
+</body>
+</html>
