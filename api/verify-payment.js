@@ -30,7 +30,7 @@ module.exports = handler(['POST'], async (req, res) => {
     email = realEmail(p.email) || realEmail(typed);
     if (typed && !email) throw httpError(400, 'Sahi email daaliye');
   }
-  if (email) await grant({ email, course_id: order.course_id, source: 'razorpay', payment_id: paymentId, amount_paise: order.amount_paise });
+  if (email) await grant({ email, course_id: order.course_id, source: 'razorpay', payment_id: paymentId, amount_paise: order.amount_paise, phone: contact });
   await db(`orders?id=eq.${q(orderId)}${email ? '' : '&email=is.null'}`, {
     method: 'PATCH', prefer: 'return=minimal',
     body: { status: email ? 'paid' : 'unmatched', ...(email ? { email } : {}), payment_id: paymentId, raw: { ...order.raw, contact: contact || null }, updated_at: new Date().toISOString() },

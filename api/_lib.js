@@ -107,9 +107,12 @@ function realEmail(v) {
   return e.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && !/^void@/.test(e) ? e : '';
 }
 
+function adminEmails() {
+  return [...new Set(String(env('ADMIN_EMAILS', '')).toLowerCase().split(/[\s,]+/).filter(Boolean))];
+}
+
 function isAdmin(email) {
-  const list = String(env('ADMIN_EMAILS', '')).toLowerCase().split(/[\s,]+/).filter(Boolean);
-  return !!email && list.includes(String(email).toLowerCase());
+  return !!email && adminEmails().includes(String(email).toLowerCase());
 }
 
 async function isEnrolled(email, courseId) {
@@ -117,7 +120,7 @@ async function isEnrolled(email, courseId) {
   return rows.length > 0;
 }
 
-async function grant({ email, course_id, source, payment_id = null, amount_paise = null, granted_by = null }) {
+async function grant({ email, course_id, source, payment_id = null, amount_paise = null, granted_by = null, phone = null }) {
   email = String(email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw httpError(400, 'Please enter a valid email');
   const rows = await db('enrollments?on_conflict=email,course_id', {
@@ -126,23 +129,30 @@ async function grant({ email, course_id, source, payment_id = null, amount_paise
     body: { email, course_id, source, payment_id, amount_paise, granted_by },
   });
   const isNew = Array.isArray(rows) && rows.length > 0;
-  if (isNew) await sendAccessEmail(email, course_id);
+  // Only the first grant is new, so the webhook and verify-payment never send these twice.
+  if (isNew) await sendEnrollmentEmails({ email, course_id, source, payment_id, amount_paise, granted_by, phone });
   return { isNew };
 }
 
-// "Your course is ready" email. Never blocks access: errors are only logged.
-async function sendAccessEmail(email, course_id) {
-  const { sendMail, mailConfigured, accessEmail } = require('./_mail');
-  if (!mailConfigured()) { console.warn('[mail] SMTP not configured; skipped access email'); return false; }
-  try {
-    const [course] = await db(`courses?select=id,title&id=eq.${q(course_id)}`);
-    await sendMail({ to: email, ...accessEmail({ email, course: course || { id: course_id } }) });
-    console.log('[mail] access email sent for', course_id);
-    return true;
-  } catch (e) {
-    console.error('[mail] access email failed:', e.message);
-    return false;
-  }
+// "Your course is ready" to the student, plus an alert to each owner in ADMIN_EMAILS.
+// Never blocks access: errors are only logged.
+async function sendEnrollmentEmails(e) {
+  const { sendMail, mailConfigured, accessEmail, enrollmentAlert } = require('./_mail');
+  if (!mailConfigured()) { console.warn('[mail] SMTP not configured; skipped enrolment emails'); return; }
+  const [found] = await db(`courses?select=id,title&id=eq.${q(e.course_id)}`).catch(() => []);
+  const course = found || { id: e.course_id };
+  const send = async (label, to, make) => {
+    try {
+      await sendMail({ to, ...make() });
+      console.log(`[mail] ${label} sent for`, e.course_id);
+    } catch (err) {
+      console.error(`[mail] ${label} failed:`, err.message);
+    }
+  };
+  await Promise.all([
+    send('access email', e.email, () => accessEmail({ email: e.email, course })),
+    ...adminEmails().map((to) => send('enrolment alert', to, () => enrollmentAlert({ ...e, course }))),
+  ]);
 }
 
 // ─── Razorpay ───

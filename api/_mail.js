@@ -145,4 +145,33 @@ function accessEmail({ email, course }) {
   return { subject, text, html };
 }
 
-module.exports = { sendMail, mailConfigured, accessEmail };
+// Note to the owners (ADMIN_EMAILS) that someone just got a course.
+function enrollmentAlert({ email, course, phone, amount_paise, payment_id, source, granted_by, at = new Date() }) {
+  const site = env('SITE_URL', 'https://thegrowthadda.in').replace(/\/+$/, '');
+  const title = course.title || course.id;
+  const paid = source === 'razorpay';
+  const amount = amount_paise == null ? null : '₹' + (amount_paise / 100).toLocaleString('en-IN');
+  const rows = [
+    ['Course', title],
+    ['Student email', email],
+    ['Phone', phone || 'Nahi mila'],
+    ['Amount', paid ? amount || 'Pata nahi' : 'Admin ne access diya (payment nahi)'],
+    ...(payment_id ? [['Payment ID', payment_id]] : []),
+    ...(granted_by && granted_by !== 'auto:price-match' ? [['Access diya', granted_by]] : []),
+    ['Time', at.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })],
+  ];
+  const subject = `Naya enrolment: ${title}${paid && amount ? ' · ' + amount : ''}`;
+  const text = ['Course mein naya enrolment hua hai.', '', ...rows.map(([k, v]) => `${k}: ${v}`), '', `Admin: ${site}/admin.html`].join('\n');
+  const html = `<!DOCTYPE html><html><body style="margin:0;background:#f5f6fa;font-family:Arial,Helvetica,sans-serif;color:#1d2540">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f6fa;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px;padding:28px"><tr><td>
+<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3">Course mein naya enrolment hua hai</h1>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:1.5">
+${rows.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#6b7188;white-space:nowrap;vertical-align:top">${escHtml(k)}</td><td style="padding:6px 0;font-weight:bold;word-break:break-word">${escHtml(v)}</td></tr>`).join('\n')}
+</table>
+<p style="margin:20px 0 0"><a href="${escHtml(site)}/admin.html" style="color:#1d2540">Admin panel kholiye</a></p>
+</td></tr></table></td></tr></table></body></html>`;
+  return { subject, text, html };
+}
+
+module.exports = { sendMail, mailConfigured, accessEmail, enrollmentAlert };

@@ -35,7 +35,7 @@ module.exports = handler(['POST'], async (req, res) => {
     const email = realEmail(order.email) || realEmail(p.email);
     const now = new Date().toISOString();
     if (email) {
-      await grant({ email, course_id: order.course_id, source: 'razorpay', payment_id: p.id, amount_paise: p.amount });
+      await grant({ email, course_id: order.course_id, source: 'razorpay', payment_id: p.id, amount_paise: p.amount, phone: buyerPhone(p.contact) });
       await db(`orders?id=eq.${q(order.id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', email, payment_id: p.id, updated_at: now } });
     } else {
       // Paid without an email: the thank-you page asks for it. Until then it shows in Admin → Unmatched.
@@ -51,7 +51,7 @@ module.exports = handler(['POST'], async (req, res) => {
   const email = realEmail(p.email) || realEmail(p.notes && p.notes.email);
   const byPrice = await db(`courses?select=id&published=eq.true&price_paise=eq.${Number(p.amount) || 0}`);
   if (email && byPrice.length === 1) {
-    await grant({ email, course_id: byPrice[0].id, source: 'razorpay', payment_id: p.id, amount_paise: p.amount, granted_by: 'auto:price-match' });
+    await grant({ email, course_id: byPrice[0].id, source: 'razorpay', payment_id: p.id, amount_paise: p.amount, granted_by: 'auto:price-match', phone: buyerPhone(p.contact) });
     await db('orders?on_conflict=id', {
       method: 'POST', prefer: 'resolution=ignore-duplicates,return=minimal',
       body: { id: p.id, email, course_id: byPrice[0].id, amount_paise: p.amount, status: 'paid', payment_id: p.id },

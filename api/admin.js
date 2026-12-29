@@ -97,7 +97,7 @@ const actions = {
   async resolve_payment({ id, email, course_id }, admin) {
     const [o] = await db(`orders?select=*&id=eq.${q(id)}`);
     if (!o) throw httpError(404, 'Payment not found');
-    await grant({ email: email || o.email, course_id, source: 'razorpay', payment_id: o.payment_id, amount_paise: o.amount_paise, granted_by: admin });
+    await grant({ email: email || o.email, course_id, source: 'razorpay', payment_id: o.payment_id, amount_paise: o.amount_paise, granted_by: admin, phone: o.raw && o.raw.contact });
     await db(`orders?id=eq.${q(id)}`, {
       method: 'PATCH', prefer: 'return=minimal',
       body: { status: 'paid', course_id, email: (email || o.email || '').toLowerCase(), updated_at: new Date().toISOString() },
