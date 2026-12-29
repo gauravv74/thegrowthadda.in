@@ -111,32 +111,37 @@
           <ul class="vfacts"><li>10 modules, poora process</li><li>Lifetime access</li><li>Mobile ya laptop par</li><li>End mein 1 live doubt session</li><li>Hindi + English, shuru se</li><li>Payment ke turant baad shuru</li><li class="vf-s"><b>500+</b> students</li></ul>
           <div class="vbox">
             <div class="vframe"><video src="assets/video/gem-recorded-999.mp4" poster="assets/video/gem-recorded-999_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Course video"></video></div>
-            <button class="vsound" type="button">Awaaz chalu karein</button>
+            <button class="vsound" type="button" aria-pressed="false">🔇 Unmute video</button>
           </div>
         </div>
         <script>
           (function () {
             var v = document.querySelector('.vframe video'), b = document.querySelector('.vsound');
             if (!v || !b) return;
-            var done = false;
-            function sound(restart) {
-              if (done) return; done = true;
-              if (restart) v.currentTime = 0;
-              v.muted = false; v.loop = false; b.hidden = true;
-              var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play(); done = false; b.hidden = false; });
-              ['pointerdown', 'touchend', 'keydown'].forEach(function (e) { document.removeEventListener(e, first, true); });
+            var started = false;
+            v.muted = true;
+            var p = v.play(); if (p && p.catch) p.catch(function () {});
+            function sync() {
+              b.textContent = v.muted ? '🔇 Unmute video' : '🔊 Mute';
+              b.setAttribute('aria-pressed', String(!v.muted));
             }
-            function first(e) { if (e.target.closest && e.target.closest('.vframe, .vsound')) return; sound(true); }
-            // 1) try to start with sound right away (works only where the browser allows it)
-            v.muted = false;
-            var p = v.play();
-            if (p && p.then) p.then(function () { done = true; v.loop = false; b.hidden = true; }).catch(function () {
-              // 2) blocked: play muted, and turn sound on at the visitor's first tap/click/key anywhere on the page
-              v.muted = true; v.play();
-              ['pointerdown', 'touchend', 'keydown'].forEach(function (e) { document.addEventListener(e, first, true); });
+            function unmute() {
+              if (!started) { v.currentTime = 0; started = true; }
+              v.muted = false; v.loop = false;
+              var m = v.closest('.media'); if (m) m.classList.add('big');
+              var pr = v.play(); if (pr && pr.catch) pr.catch(function () { v.muted = true; sync(); });
+              sync();
+            }
+            b.addEventListener('click', function () {
+              if (v.muted) unmute();
+              else { v.muted = true; sync(); }
             });
-            b.addEventListener('click', function () { sound(true); v.closest('.media').classList.add('big'); });
-            v.parentNode.addEventListener('click', function () { if (v.muted) sound(true); else if (v.paused) v.play(); else v.pause(); });
+            v.parentNode.addEventListener('click', function () {
+              if (v.muted) unmute();
+              else if (v.paused) v.play();
+              else v.pause();
+            });
+            sync();
           })();
         </script>
 
