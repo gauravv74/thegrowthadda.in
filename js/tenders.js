@@ -67,41 +67,50 @@
     return it.length > 1 ? '<div class="t-items">+' + (it.length - 1) + ' aur item' + (it.length > 2 ? 's' : '') + ': ' + E(it.slice(1, 4).join(', ')) + (it.length > 4 ? '…' : '') + '</div>' : '';
   }
 
+  // Category look: [tile colour, icon colour, icon].
+  var LOOK = {
+    furniture: ['#fdebd9', '#a84a0b', '<path d="M6 11V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v6M4 11h16v5H4zM6 16v5M18 16v5"/>'],
+    it: ['#dfeaff', '#1d4fbf', '<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 20h20"/>'],
+    cctv: ['#ece4ff', '#6334b5', '<path d="M3 6l14 4-2 6L2 12zM8 14v6H3M17 11l4 2-1 3-4-1"/>'],
+    electrical: ['#fff0c4', '#7d5a00', '<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-.7.7-1 1.300-1 2H9c0-.7-.3-1.300-1-2z"/>'],
+    appliances: ['#d9f2f4', '#0b6872', '<path d="M12 2v20M3.500 7l17 10M20.500 7l-17 10"/>'],
+    medical: ['#ffe3e7', '#b4233f', '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>'],
+    manpower: ['#dfeaff', '#1d4fbf', '<circle cx="9" cy="8" r="3.500"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.500.8 4 2.600 4 5.500"/>'],
+    vehicles: ['#d9f2f4', '#0b6872', '<path d="M3 16v-4l3-6h11l4 6v4zM3 12h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>'],
+    stationery: ['#ece4ff', '#6334b5', '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>'],
+    cleaning: ['#d9f2f4', '#0b6872', '<path d="M9 9h6l2 4v8H7v-8zM10 9V5h5l3 2M10 5H8"/>'],
+    construction: ['#fdebd9', '#a84a0b', '<path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/>'],
+    textiles: ['#ffe3e7', '#b4233f', '<path d="M8 3l-6 4 2 5 3-1v10h10V11l3 1 2-5-6-4a4 4 0 0 1-8 0z"/>'],
+    food: ['#e0f4e5', '#177040', '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-8M17 13c-3 0-3-10 0-10 2 0 3 4 3 7 0 2-1 3-3 3z"/>'],
+    education: ['#ece4ff', '#6334b5', '<path d="M9 3h6M10 3v6L4 19a1.500 1.500 0 0 0 1.300 2h13.400a1.500 1.500 0 0 0 1.300-2L14 9V3M7.500 15h9"/>'],
+    safety: ['#ffe3e7', '#b4233f', '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/>'],
+    agriculture: ['#e0f4e5', '#177040', '<path d="M12 21v-9M12 12C12 7 8 5 3 5c0 5 3 7 9 7zM12 15c0-4 3-6 9-6 0 5-3 7-9 6z"/>'],
+    services: ['#fff0c4', '#7d5a00', '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>'],
+    other: ['#e4e8f4', '#414a6b', '<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>'],
+  };
+  function icon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (LOOK[id] || LOOK.other)[2] + '</svg>'; }
+  function tint(id) { var l = LOOK[id] || LOOK.other; return '--c:' + l[0] + ';--i:' + l[1]; }
+  function buyerOf(t) { return [t.department, t.ministry].filter(Boolean).filter(function (v, i, s) { return s.indexOf(v) === i; }).join(' · ') || 'GeM buyer'; }
+
+  function row(t, cls, attrs, title, more) {
+    var c = closes(t.end_at), cat = CATS[t.category], where = placeOf(t);
+    return '<article class="t-card' + cls + '" ' + attrs + '>' +
+      '<span class="t-ico" style="' + tint(t.category) + '">' + icon(t.category) + '</span>' +
+      '<div class="t-body">' + title + more +
+        '<div class="t-loc">' + (where ? E(where) : 'Location bid PDF mein') + (cat && cat.id !== 'other' ? ' · ' + E(cat.label) : '') + (t.is_high_value ? ' · <b>High value</b>' : '') + '</div></div>' +
+      '<div class="t-end"><b class="' + c.cls + '">' + c.label + '</b><small>' + (c.ms > 0 ? 'mein band' : '') + '</small></div></article>';
+  }
+
   function card(t) {
-    var c = closes(t.end_at);
-    var cls = 't-card' + (c.cls === 'red' ? ' urgent' : c.cls === 'amber' ? ' soon' : t.is_high_value ? ' hv' : '');
-    var badges = [], cat = CATS[t.category];
-    if (cat && cat.id !== 'other') badges.push('<span class="t-badge cat">' + cat.emoji + ' ' + E(cat.label) + '</span>');
-    var where = placeOf(t);
-    if (t.is_high_value) badges.push('<span class="t-badge gold">★ High value</span>');
-    if (c.cls === 'red' && c.ms > 0) badges.push('<span class="t-badge red">Closing soon</span>');
-    return '<article class="' + cls + '">' +
-      '<div class="t-top">' + badges.join('') + '<span class="t-num" style="margin-left:auto">' + E(t.bid_number) + '</span></div>' +
-      '<h3><a href="/tender.html?id=' + t.bid_id + '">' + E(titleOf(t)) + '</a></h3>' + moreItems(t) +
-      '<div class="t-buyer">' + E([t.department, t.ministry].filter(Boolean).filter(function (v, i, s) { return s.indexOf(v) === i; }).join(' · ') || 'GeM buyer') + '</div>' +
-      '<div class="t-loc">📍 ' + (where ? '<b>' + E(where) + '</b>' : '<span>Location: bid PDF mein</span>') + '</div>' +
-      '<div class="t-meta">' +
-        '<div><small>Qty</small><b>' + (t.quantity ? Number(t.quantity).toLocaleString('en-IN') : '—') + '</b></div>' +
-        '<div><small>Published</small><b>' + (t.start_at ? date(t.start_at) : '—') + '</b></div>' +
-        '<div><small>Closes in</small><b class="' + c.cls + '">' + c.label + '</b></div>' +
-      '</div></article>';
+    return row(t, '', 'data-id="' + t.bid_id + '"', '<h3><a href="/tender.html?id=' + t.bid_id + '">' + E(titleOf(t)) + '</a></h3>' + moreItems(t),
+      '<div class="t-buyer">' + E(buyerOf(t)) + (t.quantity ? ' · Quantity ' + Number(t.quantity).toLocaleString('en-IN') : '') + '</div>');
   }
 
   // A tender a free visitor can't open: real category, place and closing time, everything else blurred.
   // The blurred lines are filler, not the real text, so nothing is hidden in the page.
   function lockedCard(t) {
-    var c = closes(t.end_at), cat = CATS[t.category], where = placeOf(t);
-    return '<article class="t-card t-lock" data-locked tabindex="0" role="button" aria-label="Locked tender. Pro mein dekho">' +
-      '<div class="t-top">' + (cat && cat.id !== 'other' ? '<span class="t-badge cat">' + cat.emoji + ' ' + E(cat.label) + '</span>' : '') +
-        (t.is_high_value ? '<span class="t-badge gold">★ High value</span>' : '') + '<span class="t-num t-lock-ico" style="margin-left:auto">🔒 Pro</span></div>' +
-      '<div class="t-blur"><i style="width:92%"></i><i style="width:64%"></i></div>' +
-      '<div class="t-blur sm"><i style="width:55%"></i></div>' +
-      '<div class="t-loc">📍 ' + (where ? '<b>' + E(where) + '</b>' : '<span>Location: bid PDF mein</span>') + '</div>' +
-      '<div class="t-meta">' +
-        '<div><small>Qty</small><b class="t-fog">000</b></div>' +
-        '<div><small>Published</small><b class="t-fog">00 Dec</b></div>' +
-        '<div><small>Closes in</small><b class="' + c.cls + '">' + c.label + '</b></div>' +
-      '</div></article>';
+    return row(t, ' t-lock', 'data-locked tabindex="0" role="button" aria-label="Locked tender. Pro mein dekho"',
+      '<div class="t-blur"><i style="width:min(320px,80%)"></i><i style="width:min(210px,55%)"></i></div>', '<span class="t-pro">Pro mein khulega</span>');
   }
 
   // ─── Plans first: "Mere tenders set karo" → plan → login + payment → choose work & area ───
@@ -129,7 +138,7 @@
       '<h2>' + E(why || 'Pehle plan chuno') + '</h2>' +
       '<p class="muted">Pro mein saare tenders khulte hain, aur roz subah 8 baje sirf aapke kaam aur area ke naye tenders email pe.</p>' +
       planCards() +
-      '<ul class="t-pick-why"><li>✅ Saare tenders, poori list</li><li>✅ Roz subah aapke tenders email pe</li><li>✅ Payment ke baad 1 minute mein kaam aur area chuno</li></ul>' +
+      '<ul class="t-pick-why"><li>Saare tenders, poori list</li><li>Roz subah aapke tenders email pe</li><li>Payment ke baad 1 minute mein kaam aur area chuno</li></ul>' +
       '<p class="t-fine">Login sirf email pe code se. Koi auto-renew nahi: plan khatam, paise katna band.</p></div>';
     document.body.appendChild(el);
     document.body.style.overflow = 'hidden';
@@ -166,7 +175,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-locked]')) start('Ye tender Pro mein khulega'); });
 
   function skeleton(n) {
-    var one = '<article class="t-card"><div class="sk" style="height:14px;width:40%"></div><div class="sk" style="height:20px;width:90%"></div><div class="sk" style="height:14px;width:60%"></div><div class="sk" style="height:40px"></div><div class="sk" style="height:30px"></div></article>';
+    var one = '<article class="t-card t-load"><div class="sk" style="height:14px;width:40%"></div><div class="sk" style="height:20px;width:90%"></div><div class="sk" style="height:14px;width:60%"></div></article>';
     return new Array(n + 1).join(one);
   }
 
@@ -188,7 +197,7 @@
         return new Promise(function (resolve, reject) {
           var rzp = new window.Razorpay({
             key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency,
-            name: 'The Growth Adda', description: o.title, prefill: { email: o.email }, readonly: { email: true }, theme: { color: '#f2b63c' },
+            name: 'The Growth Adda', description: o.title, prefill: { contact: TGA.PHONE, email: o.email }, readonly: { email: true }, theme: { color: '#f5b932' },
             handler: function (resp) { TGA.api('/api/verify-payment', { body: resp }).then(function (v) { px('track', 'Purchase', { content_name: 'GeM Tenders ' + planId, value: o.amount / 100, currency: 'INR' }); setTimeout(function () { resolve(v); }, 600); }, reject); },
             modal: { ondismiss: function () { reject(Object.assign(new Error('cancelled'), { cancelled: true })); } },
           });
@@ -213,5 +222,5 @@
     }).catch(function () {});
   }
 
-  window.TT = { inr: inr, closes: closes, date: date, card: card, lockedCard: lockedCard, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, itemsOf: itemsOf, navInto: navInto, setCats: setCats, CATS: CATS, placeOf: placeOf, setPlans: setPlans, planCards: planCards, showPlans: showPlans, start: start, me: me };
+  window.TT = { icon: icon, tint: tint, buyerOf: buyerOf, inr: inr, closes: closes, date: date, card: card, lockedCard: lockedCard, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, itemsOf: itemsOf, navInto: navInto, setCats: setCats, CATS: CATS, placeOf: placeOf, setPlans: setPlans, planCards: planCards, showPlans: showPlans, start: start, me: me };
 })();

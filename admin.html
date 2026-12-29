@@ -7,18 +7,20 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/course.css">
-  <link rel="stylesheet" href="css/portal.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/course.css?v=20261230a">
+  <link rel="stylesheet" href="css/portal.css?v=20261230a">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="js/portal.js"></script>
+  <script src="js/portal.js?v=20261230p"></script>
   <title>Admin | The Growth Adda</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/theme.css?v=20261230c">
 </head>
 <body>
   <header class="nav">
     <div class="nav-in" style="max-width:1120px">
       <a class="brand" href="index.html">
-        <img src="assets/favicon.svg" alt="">
+        <img src="/assets/mark-light.svg" alt="">
         <div>The Growth Adda<small>Course Admin</small></div>
       </a>
       <div class="p-nav-right" id="navRight"></div>
@@ -273,7 +275,7 @@
       '<li>Neeche se token banao, extension icon pe click karke paste karo → Save &amp; test.</li>' +
       '<li><a class="linkbtn" href="https://bidplus.gem.gov.in/advance-search" target="_blank">GeM Advance Search</a> kholo → <b>Search by Consignee Location</b> → State chuno (city optional) → Search. Panel mein “📍 Location” dikhega; “Save this page” dabao. Har page pe 10 bids; RA apne aap skip. Category apne aap lagti hai.</li>' +
       '<li>Har state ke liye ye karo (ya “Jo page kholu, apne aap save karo” tick karke bas pages palto). <a class="linkbtn" href="https://bidplus.gem.gov.in/all-bids" target="_blank">All bids</a> list se save kiye bids bina location ke jaate hain.</li></ol>' +
-      (NEWTOKEN ? '<div style="background:#fffbea;border:1px solid #f2b63c;border-radius:10px;padding:.7rem;margin-bottom:.8rem"><b>Naya token (sirf abhi dikhega, copy kar lo):</b><br><code style="word-break:break-all;font-size:.85rem" id="newTok">' + E(NEWTOKEN) + '</code><br><button type="button" class="btn btn-sm" data-tcopy>Copy</button></div>' : '') +
+      (NEWTOKEN ? '<div style="background:#fffbea;border:1px solid #f5b932;border-radius:10px;padding:.7rem;margin-bottom:.8rem"><b>Naya token (sirf abhi dikhega, copy kar lo):</b><br><code style="word-break:break-all;font-size:.85rem" id="newTok">' + E(NEWTOKEN) + '</code><br><button type="button" class="btn btn-sm" data-tcopy>Copy</button></div>' : '') +
       '<form id="tokForm" style="display:flex;gap:.5rem;flex-wrap:wrap"><input name="label" placeholder="Kiska? e.g. Omkar laptop" style="flex:1;min-width:180px;padding:.5rem .7rem;border:1px solid #d6d3d1;border-radius:9px"><button class="btn btn-sm">New extension token</button></form>' +
       (TD.tokens.length ? '<div class="tscroll" style="margin-top:.8rem"><table class="t"><thead><tr><th>Token</th><th>Made</th><th>Last used</th><th></th></tr></thead><tbody>' + TD.tokens.map(function (t) {
         return '<tr><td>' + E(t.label || '—') + (t.revoked ? ' <span class="pill">off</span>' : '') + '</td><td>' + ago(t.created_at) + '</td><td>' + ago(t.last_used_at) + '</td><td>' + (t.revoked ? '' : '<button class="btn btn-sm btn-danger" data-trevoke="' + E(t.id) + '">Band karo</button>') + '</td></tr>';

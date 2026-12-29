@@ -49,7 +49,7 @@
   function addBox(anchorEl) {
     var wrap = document.createElement('div');
     wrap.className = 'coupon';
-    wrap.innerHTML = '<button type="button" class="cp-toggle">🏷️ Coupon code hai?</button>' +
+    wrap.innerHTML = '<button type="button" class="cp-toggle">Coupon code hai?</button>' +
       '<form class="cp-form" hidden><input type="text" placeholder="Coupon code" autocomplete="off" autocapitalize="characters" maxlength="30" aria-label="Coupon code">' +
       '<button type="submit" class="btn btn-sm">Apply</button></form><p class="cp-msg" aria-live="polite"></p>';
     anchorEl.parentNode.insertBefore(wrap, anchorEl.nextSibling);

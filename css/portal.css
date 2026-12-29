@@ -32,7 +32,7 @@
 /* course cards */
 .cgrid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .ccard { border: 1px solid var(--line); border-radius: 18px; background: #fff; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
-.ccard .thumb { aspect-ratio: 16/9; background: linear-gradient(160deg, #0d1129, #05060d 70%); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 1.15rem; padding: 1rem; text-align: center; }
+.ccard .thumb { aspect-ratio: 16/9; background: linear-gradient(160deg, #101a43, #101a43 70%); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 1.15rem; padding: 1rem; text-align: center; }
 .ccard .thumb img { width: 100%; height: 100%; object-fit: cover; }
 .ccard .body { padding: 1rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
 .ccard h3 { font-size: 1rem; font-weight: 800; }
@@ -103,7 +103,7 @@ table.t th { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em
 .an-kpi span { font-size: .78rem; color: var(--muted); }
 .an-row { display: grid; grid-template-columns: minmax(90px, 170px) 1fr 44px minmax(60px, auto); gap: .6rem; align-items: center; font-size: .85rem; margin-top: .55rem; }
 .an-bar { height: 10px; background: var(--card2); border-radius: 99px; overflow: hidden; }
-.an-bar i { display: block; height: 100%; background: #f2b63c; border-radius: 99px; }
+.an-bar i { display: block; height: 100%; background: #f5b932; border-radius: 99px; }
 .an-buy { background: #fde9b8; } .an-wa { background: #c9f2d6; }
 .an-sess { border-top: 1px solid var(--line2); padding: .55rem 0; font-size: .85rem; }
 .an-sess summary { cursor: pointer; }

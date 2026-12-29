@@ -9,10 +9,10 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-  <link rel="stylesheet" href="/css/course.css">
-  <link rel="stylesheet" href="/css/portal.css">
-  <link rel="stylesheet" href="/css/tenders.css?v=20261212b">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/course.css?v=20261230a">
+  <link rel="stylesheet" href="/css/portal.css?v=20261230a">
+  <link rel="stylesheet" href="/css/tenders.css?v=20261230p">
   <style>
     .u-pay { text-align: center; }
     .u-pay .price { font-size: 2.6rem; font-weight: 900; color: var(--ink); line-height: 1; margin: .3rem 0 .2rem; }
@@ -23,6 +23,8 @@
     .u-pay .safe { font-size: .75rem; color: #8a90a6; margin-top: .55rem; }
     .u-locked b { filter: blur(6px); user-select: none; }
     .bid-pages img { display: block; width: 100%; height: auto; border: 1px solid var(--line3); border-radius: 8px; margin-bottom: .7rem; background: #f4f5fa; }
+    .ask-ph label { font-weight: 800; font-size: 1.05rem; } .ask-ph p { font-size: .9rem; margin: .2rem 0 .6rem; } .ask-ph .ask-m { color: #b4233f; margin: .4rem 0 0; }
+    .ask-ph div { display: flex; gap: .5rem; } .ask-ph input { flex: 1; min-width: 0; font: inherit; font-size: 1rem; padding: .7rem .8rem; border: 1.5px solid #c9d0e6; border-radius: 10px; }
     .bid-act { display: grid; gap: .5rem; margin-bottom: .9rem; }
     .bid-act .btn { width: 100%; margin: 0; }
     .bid-note { font-size: .8rem; color: #4a5272; margin: 0; }
@@ -39,10 +41,10 @@
     .lk-buyer { margin-top: .8rem; font-size: .95rem; font-weight: 700; color: #3c4566; }
     .lk-qty { font-size: clamp(2.3rem, 11vw, 3.2rem); font-weight: 900; line-height: 1; color: var(--ink); letter-spacing: -.02em; margin: .15rem 0 .7rem; }
     .lk-qty span { display: block; font-size: clamp(1.15rem, 5vw, 1.5rem); letter-spacing: 0; color: #2b3352; margin-top: .25rem; }
-    .lk-file { position: relative; background: #0b1024; border-radius: 18px; padding: .9rem .9rem 1rem; color: #fff; overflow: hidden; box-shadow: 0 12px 30px rgba(11,16,36,.25); }
-    .lk-file::after { content: ""; position: absolute; right: -80px; top: -100px; width: 260px; height: 260px; background: radial-gradient(circle, rgba(242,182,60,.35), transparent 65%); pointer-events: none; }
+    .lk-file { position: relative; background: #101a43; border-radius: 18px; padding: .9rem .9rem 1rem; color: #fff; overflow: hidden; box-shadow: 0 12px 30px rgba(11,16,36,.25); }
+    .lk-file::after { content: ""; position: absolute; right: -80px; top: -100px; width: 260px; height: 260px; background: radial-gradient(circle, rgba(245,185,50,.35), transparent 65%); pointer-events: none; }
     .lk-fh { display: flex; justify-content: space-between; align-items: center; font-size: .72rem; font-weight: 800; letter-spacing: .08em; color: #9aa3c7; margin-bottom: .6rem; }
-    .lk-fh i { font-style: normal; color: #ffd25a; }
+    .lk-fh i { font-style: normal; color: #ffcb52; }
     .lk-row { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .42rem .65rem; border-radius: 10px; background: rgba(255,255,255,.07); margin-top: .4rem; }
     .lk-row small { font-size: .7rem; font-weight: 800; color: #c9cfe6; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
     .lk-row b { filter: blur(5px); user-select: none; font-size: .9rem; color: #fff; white-space: nowrap; overflow: hidden; }
@@ -50,14 +52,14 @@
     .lk-pdf .pg { width: 26px; height: 32px; border-radius: 6px; background: repeating-linear-gradient(#e5e7ef 0 3px, #fff 3px 8px); border: 1px solid #e5e7ef; filter: blur(1.5px); flex-shrink: 0; }
     .lk-pdf b { display: block; font-size: .92rem; }
     .lk-pdf span { font-size: .74rem; color: #5b6280; }
-    .lk-lock { position: absolute; z-index: 2; left: 50%; top: 52%; transform: translate(-50%, -50%); background: #ffd25a; color: #111; font-weight: 900; font-size: .9rem; padding: .55rem .9rem; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.35); white-space: nowrap; border: 0; cursor: pointer; font-family: inherit; animation: lkPulse2 1.8s ease-in-out infinite; }
+    .lk-lock { position: absolute; z-index: 2; left: 50%; top: 52%; transform: translate(-50%, -50%); background: #ffcb52; color: #111; font-weight: 900; font-size: .9rem; padding: .55rem .9rem; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.35); white-space: nowrap; border: 0; cursor: pointer; font-family: inherit; animation: lkPulse2 1.8s ease-in-out infinite; }
     @keyframes lkPulse2 { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.06); } }
     .lk-lock:active { filter: brightness(.95); }
-    .lk-btn { display: block; width: 100%; margin-top: .6rem; border: 0; cursor: pointer; background: linear-gradient(180deg, #ffd25a, #f2b63c); color: #111; font-weight: 900; font-size: 1.15rem; padding: 1rem; border-radius: 14px; box-shadow: 0 8px 22px rgba(242,182,60,.45); animation: lkPulse 1.8s ease-in-out infinite; font-family: inherit; }
+    .lk-btn { display: block; width: 100%; margin-top: .6rem; border: 0; cursor: pointer; background: linear-gradient(180deg, #ffcb52, #f5b932); color: #111; font-weight: 900; font-size: 1.15rem; padding: 1rem; border-radius: 14px; box-shadow: 0 8px 22px rgba(245,185,50,.45); animation: lkPulse 1.8s ease-in-out infinite; font-family: inherit; }
     .lk-btn:disabled { animation: none; opacity: .7; }
     .lk-btn small { display: block; font-size: .75rem; font-weight: 700; color: #5a3d00; margin-top: .15rem; }
     @keyframes lkPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
-    .lk-vs { margin-top: .55rem; background: #fff7e0; border: 1.5px dashed #f2b63c; border-radius: 12px; padding: .5rem .7rem; text-align: center; }
+    .lk-vs { margin-top: .55rem; background: #fff7e0; border: 1.5px dashed #f5b932; border-radius: 12px; padding: .5rem .7rem; text-align: center; }
     .lk-vs-row { display: flex; align-items: center; justify-content: center; gap: .35rem; flex-wrap: wrap; font-size: .9rem; line-height: 1.25; }
     .lk-vs-row b { color: var(--ink); }
     .lk-vs-row .big { color: #0a7a3d; }
@@ -72,18 +74,22 @@
     .lk-bar.show { display: flex; }
     .lk-bar div { flex: 1; font-size: .78rem; color: #5b6280; line-height: 1.25; }
     .lk-bar div b { display: block; color: var(--ink); font-size: .95rem; }
-    .lk-bar button { border: 0; background: #f2b63c; color: #111; font-weight: 900; font-size: 1rem; padding: .8rem 1.1rem; border-radius: 12px; cursor: pointer; font-family: inherit; }
+    .lk-bar button { border: 0; background: #f5b932; color: #111; font-weight: 900; font-size: 1rem; padding: .8rem 1.1rem; border-radius: 12px; cursor: pointer; font-family: inherit; }
     #pay-err { color: var(--red); font-size: .85rem; margin-top: .5rem; min-height: 1em; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script src="/js/portal.js" defer></script>
-  <script src="/js/tenders.js?v=20261212c" defer></script>
+  <script src="/js/portal.js?v=20261230p" defer></script>
+  <script src="/js/tenders.js?v=20261230p" defer></script>
   <script src="/js/track.js" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/theme.css?v=20261230c">
+  <link rel="stylesheet" href="/css/shell.css?v=20261230q"><script src="/js/shell.js?v=20261230q" defer></script>
 </head>
 <body class="t-page">
-  <header class="nav">
-    <div class="nav-in" style="max-width:1160px">
-      <a class="brand" href="/index.html"><img src="/assets/favicon.svg" alt=""><div>The Growth Adda<small>GeM Tenders</small></div></a>
+  <header class="gx">
+    <div class="gx-in">
+      <a class="gx-logo" href="/index.html"><img src="/assets/mark-dark.svg" alt="" width="34" height="28">The Growth Adda</a>
+      <div class="gx-right"></div>
     </div>
   </header>
 
@@ -100,9 +106,14 @@
     </div>
   </div>
 
-  <footer>
-    <p><strong>The Growth Adda</strong> · GeM Tenders</p>
-    <p>Bid daalne se pehle GeM ka original bid document zaroor padhiye. The Growth Adda GeM se juda nahi hai.</p>
+  <footer class="gf">
+    <div class="gf-in">
+      <div class="gf-b"><a class="gx-logo" href="/index.html"><img src="/assets/mark-light.svg" alt="" width="34" height="28">The Growth Adda</a><p>GeM par business karna, Hindi mein.</p></div>
+      <nav aria-label="Courses"><b>Courses</b><a href="/gem-live-course.html">Live Course</a><a href="/gem-recorded-course.html">Recorded Course</a></nav>
+      <nav aria-label="Tenders"><b>Tenders</b><a href="/tenders.html">Khule tenders</a><a href="/tenders.html#pricing">Pro plans</a><a href="/tender-account.html">Mere tenders</a></nav>
+      <nav aria-label="Contact"><b>Baat kariye</b><a href="https://wa.me/918007974088" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+918007974088">+91 80079 74088</a><a href="mailto:contact@thegrowthadda.in">contact@thegrowthadda.in</a><a href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener">Instagram</a></nav>
+    </div>
+    <p class="gf-s">The Growth Adda is an independent platform, not affiliated with Government e-Marketplace. Courses do not guarantee tender eligibility, award or income. Always check the original bid document before bidding. © 2026 The Growth Adda</p>
   </footer>
 
 <script>
@@ -177,6 +188,19 @@ document.addEventListener('DOMContentLoaded', function () {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(done, old); else old();
   }
 
+  // After payment: WhatsApp number, optional. The tender is already open, so nothing waits for it.
+  function askPhone() {
+    var k; try { k = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} if (!k) return;
+    var f = document.createElement('form'); f.className = 'd-card ask-ph'; f.id = 'askPh'; f.noValidate = true;
+    f.innerHTML = '<label for="askTel">WhatsApp number</label><p>Tender mein madad chahiye ho toh hum isi par baat karenge.</p><div><input id="askTel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10 digit number"><button class="btn">Bhejiye</button></div><p class="ask-m" aria-live="polite"></p>';
+    f.onsubmit = function (e) {
+      e.preventDefault(); var n = $('askTel').value.replace(/\D/g, '').slice(-10), m = f.querySelector('.ask-m'), b = f.querySelector('button');
+      if (!/^[6-9]\d{9}$/.test(n)) { m.textContent = 'Sahi 10 digit number daaliye'; $('askTel').focus(); return; }
+      b.disabled = true; m.textContent = '';
+      post({ action: 'unlock_contact', id: id, order_id: k.o, key: k.k, phone: n }).then(function () { f.innerHTML = '<b>Number mil gaya, dhanyavaad.</b>'; }, function (x) { m.textContent = x.message; b.disabled = false; });
+    };
+    $('mainCol').insertBefore(f, $('mainCol').firstElementChild.nextSibling); // under "Payment ho gaya"
+  }
   function full(t, justPaid) {
     T = t; document.body.classList.remove('lk-on'); var lb = $('lkBar'); if (lb) lb.remove();
     head(t, true);
@@ -199,8 +223,9 @@ document.addEventListener('DOMContentLoaded', function () {
       '<button class="btn btn-ghost" type="button" id="copyBtn">🔗 Link copy karo</button><p class="bid-note">Instagram mein download na ho toh link copy karke Chrome mein kholo. Dobara pay nahi karna padega.</p></div>' +
       '<a class="btn btn-ghost" href="https://bidplus.gem.gov.in/all-bids" target="_blank" rel="noopener">GeM pe bid lagao ↗</a>' +
       '<div class="d-kv"><div><span>Bid number</span><b>' + E(t.bid_number) + '</b></div></div></div>' +
-      '<div class="d-card" style="background:#0b1024;color:#fff;border-color:#0b1024"><b style="font-size:1.05rem">GeM pe bid lagana seekhna hai?</b><p style="color:#c9cfe6;font-size:.88rem;margin:.35rem 0 .7rem">Registration se bid submit tak, Hindi mein step by step.</p><a class="btn" href="/">Course dekho</a></div>';
+      '<div class="d-card" style="background:#101a43;color:#fff;border-color:#101a43"><b style="font-size:1.05rem">GeM pe bid lagana seekhna hai?</b><p style="color:#c9cfe6;font-size:.88rem;margin:.35rem 0 .7rem">Registration se bid submit tak, Hindi mein step by step.</p><a class="btn" href="/">Course dekho</a></div>';
     $('copyBtn').onclick = function () { copyLink(this); };
+    if (justPaid) askPhone();
     if (d) $('readPdf').onclick = function (e) { e.preventDefault(); $('bidPages').scrollIntoView({ behavior: 'smooth' }); };
   }
 
@@ -212,7 +237,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var o = r[0]; try { localStorage.setItem(HOLD, o.order_id); } catch (e) {}
       var rzp = new window.Razorpay({
         key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency,
-        name: 'The Growth Adda', description: o.title, theme: { color: '#f2b63c' },
+        name: 'The Growth Adda', description: o.title, prefill: { contact: TGA.PHONE }, theme: { color: '#f5b932' },
         handler: function (resp) {
           btn.textContent = 'Check ho raha hai…';
           post(Object.assign({ action: 'unlock_verify' }, resp)).then(function (v) {

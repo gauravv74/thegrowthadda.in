@@ -3,7 +3,7 @@
 //   GET  ?id=<bid_id>                                                   → one tender
 //   GET  ?stats=1                                                       → counts + filter options\n//   GET  ?places=1                                                      → states and their districts
 //   POST { action: 'me' | 'save_profile' | 'checkout', ... }           → member actions (login required)
-const { env, json, handler, readJson, httpError, getUser, optionalUser, db, q, razorpay, hmacHex, safeEqual } = require('./_lib');
+const { env, json, handler, readJson, httpError, getUser, optionalUser, db, q, razorpay, buyerPhone, hmacHex, safeEqual } = require('./_lib');
 const T = require('./_tenders');
 const C = require('./_categories');
 const DOCS = require('./_tender_docs');
@@ -144,7 +144,7 @@ const unlock = {
     const [order] = await db(`orders?select=id,raw&id=eq.${q(orderId)}`);
     if (!order || !order.raw || !order.raw.tender_unlock) throw httpError(404, 'Order not found');
     const p = await razorpay('payments/' + encodeURIComponent(paymentId)).catch(() => ({}));
-    await db(`orders?id=eq.${q(orderId)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', payment_id: paymentId, email: (p.email || '').toLowerCase() || null, raw: { ...order.raw, contact: p.contact || null }, updated_at: new Date().toISOString() } });
+    await db(`orders?id=eq.${q(orderId)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', payment_id: paymentId, email: (p.email || '').toLowerCase() || null, raw: { ...order.raw, contact: buyerPhone(p.contact) }, updated_at: new Date().toISOString() } });
     const t = await tenderById(order.raw.tender_unlock);
     return { key: unlockKey(t.bid_id, orderId), order_id: orderId, tender: paidRow(t) };
   },
@@ -152,6 +152,16 @@ const unlock = {
     const t = await tenderById(body.id);
     if (!body.order_id || !safeEqual(unlockKey(t.bid_id, String(body.order_id)), body.key)) throw httpError(403, 'Locked');
     return { tender: paidRow(t) };
+  },
+  // Optional WhatsApp number typed after paying. Only the browser holding this tender's key can set it.
+  async contact(body) {
+    const orderId = String(body.order_id || ''), phone = buyerPhone(body.phone);
+    if (!orderId || !safeEqual(unlockKey(Number(body.id), orderId), body.key)) throw httpError(403, 'Locked');
+    if (!phone) throw httpError(400, 'Sahi 10 digit number daaliye');
+    const [order] = await db(`orders?select=id,raw&id=eq.${q(orderId)}`);
+    if (!order) throw httpError(404, 'Order not found');
+    await db(`orders?id=eq.${q(orderId)}`, { method: 'PATCH', prefer: 'return=minimal', body: { raw: { ...order.raw, contact: phone }, updated_at: new Date().toISOString() } });
+    return { ok: true };
   },
   // Paid in the UPI app but the page was reloaded or closed before 'verify' ran: the phone still knows
   // its order id, so ask Razorpay's answer (webhook → orders, or the order itself) and open the tender.

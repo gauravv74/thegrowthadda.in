@@ -11,93 +11,81 @@
   <meta property="og:image" content="https://thegrowthadda.in/assets/og.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-  <link rel="stylesheet" href="css/course.css">
-  <link rel="stylesheet" href="css/portal.css">
-  <link rel="stylesheet" href="css/tenders.css?v=20261212b">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/course.css?v=20261230a">
+  <link rel="stylesheet" href="css/portal.css?v=20261230a">
+  <link rel="stylesheet" href="css/tenders.css?v=20261230p">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script src="js/portal.js" defer></script>
-  <script src="js/tenders.js?v=20261212c" defer></script>
+  <script src="js/portal.js?v=20261230p" defer></script>
+  <script src="js/tenders.js?v=20261230p" defer></script>
   <script src="/js/track.js" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/theme.css?v=20261230c">
+  <link rel="stylesheet" href="/css/shell.css?v=20261230q"><script src="/js/shell.js?v=20261230q" defer></script>
 </head>
 <body class="t-page">
-  <header class="nav">
-    <div class="nav-in" style="max-width:1160px">
-      <a class="brand" href="index.html"><img src="assets/favicon.svg" alt=""><div>The Growth Adda<small>GeM Tenders</small></div></a>
-      <nav class="nav-links" aria-label="Main">
+  <header class="gx">
+    <div class="gx-in">
+      <a class="gx-logo" href="/index.html"><img src="/assets/mark-dark.svg" alt="" width="34" height="28">The Growth Adda</a>
+      <nav class="gx-menu" id="gxMenu" aria-label="Main">
         <a href="/tenders.html" class="on">Tenders</a>
-        <a href="#cats">Categories</a>
-        <a href="#how">How it works</a>
-        <a href="#pricing">Pricing</a>
-        <a href="/index.html">Courses</a>
+        <details class="gx-drop">
+          <summary>Courses</summary>
+          <div class="gx-panel">
+            <a href="/gem-live-course.html"><b>Live Course</b><span>Teacher ke saath, live doubts</span><em>₹2,999</em></a>
+            <a href="/gem-recorded-course.html"><b>Recorded Course</b><span>Apne time par dekhiye</span><em>₹999</em></a>
+          </div>
+        </details>
+        <a href="/index.html#how">GeM ke 4 steps</a>
+        <a href="/my-courses.html">My courses</a>
       </nav>
-      <div class="t-nav-right" id="navRight"><a class="btn btn-sm btn-ghost" href="/login.html?next=%2Ftenders.html">Login</a></div>
+      <div class="gx-right"><div class="t-nav-right" id="navRight"><a class="btn btn-sm btn-ghost" href="/login.html?next=%2Ftenders.html">Login</a></div><button class="gx-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gxMenu"><i></i><i></i></button></div>
     </div>
   </header>
 
   <section class="t-hero">
-    <div class="t-wrap t-hero-grid">
-      <div>
-        <span class="t-kicker"><i class="t-dot"></i> <span id="kick">New GeM bids, every day</span></span>
-        <h1>Aapke kaam ke GeM tenders, <em>roz subah aapke paas.</em></h1>
-        <p class="t-lead">Batao aap kya supply karte ho aur kahan. Roz ke naye GeM tenders mein se sirf aapke kaam aur aapke area wale, seedha aapke email pe. GeM pe ghanton dhoondhne ki zaroorat nahi.</p>
-        <div class="t-cta">
-          <a class="btn t-cta-main" id="heroCta" href="/tender-account.html" data-start><span aria-hidden="true">🔔</span> Mere tenders set karo</a>
-          <a class="t-cta-sub" href="#list">Aaj ke tenders dekho ↓</a>
-        </div>
-        <form class="t-search" id="searchForm" role="search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="q" type="search" placeholder="Search: almirah, laptop, CCTV, Pune…" aria-label="Search tenders" autocomplete="off">
-          <button type="submit">Search</button>
-        </form>
-        <div class="t-chips" id="chips"><span>Popular</span>
-          <button class="t-chip" data-cat="furniture">🪑 Furniture</button>
-          <button class="t-chip" data-cat="it">💻 Computers</button>
-          <button class="t-chip" data-cat="cctv">📹 CCTV</button>
-          <button class="t-chip" data-cat="manpower">👷 Manpower</button>
-          <button class="t-chip" data-cat="medical">🩺 Medical</button>
-        </div>
-      </div>
-      <div class="t-mail" aria-hidden="true">
-        <div class="t-mail-top"><span class="t-mail-av">TGA</span><div><b>The Growth Adda</b><small>aaj, 8:00 am</small></div><span class="t-mail-ex">Example</span></div>
-        <div class="t-mail-sub">5 new GeM tenders for you</div>
-        <div class="t-mail-for">🪑 Furniture · 📍 Pune, Maharashtra</div>
-        <div class="t-mail-it"><b>60 steel almirahs for a college hostel</b><small>Pune · Qty 60 · closes in 6 days</small></div>
-        <div class="t-mail-it"><b>200 dual desks for ZP schools</b><small>Pune · Qty 200 · closes in 9 days</small></div>
-        <div class="t-mail-it"><b>40 revolving chairs for a court office</b><small>Pune · Qty 40 · closes in 3 days</small></div>
-        <div class="t-mail-btn">See my tenders →</div>
-      </div>
-    </div>
-  </section>
-
-  <section class="t-cats" id="cats">
     <div class="t-wrap">
-      <div class="t-cats-head"><h2>Apna kaam chuno</h2><span id="catsNote">Har tender apne aap sahi category mein</span></div>
-      <div class="t-tiles" id="tiles"></div>
+      <h1>Aap kya supply karte ho? <em>Uske tenders yahan hain.</em></h1>
+      <p class="t-lead">Apna kaam aur state chuniye. Naye tenders roz subah email par bhi mil sakte hain.</p>
+      <div class="t-cta">
+        <a class="btn t-cta-main" id="heroCta" href="/tender-account.html" data-start>Roz email par paaiye</a>
+        <span class="t-kicker" id="kick"></span>
+      </div>
     </div>
   </section>
 
-  <div class="t-bar">
-    <div class="t-wrap" id="filters">
-      <select class="t-sel" id="fCat" aria-label="Category"><option value="">All categories</option></select>
-      <select class="t-sel" id="fState" aria-label="State"><option value="">All states</option></select>
-      <select class="t-sel" id="fDist" aria-label="District" hidden></select>
-      <select class="t-sel" id="fMin" aria-label="Ministry"><option value="">All ministries</option></select>
-      <select class="t-sel" id="fClose" aria-label="Closing">
-        <option value="">Any closing date</option><option value="2">Closing in 2 days</option><option value="7">Closing in 7 days</option><option value="15">Closing in 15 days</option>
-      </select>
-      <select class="t-sel" id="fSort" aria-label="Sort"><option value="new">Newest first</option><option value="closing">Closing first</option></select>
-      <button class="t-tog" id="fHv" type="button">★ High value</button>
-    </div>
+  <div class="t-wrap">
+    <section class="t-finder" id="cats" aria-label="Tender finder">
+      <form class="t-find" id="searchForm" role="search">
+        <input id="q" type="search" placeholder="Search: almirah, laptop, CCTV" aria-label="Search tenders" autocomplete="off">
+        <select class="t-sel" id="fState" aria-label="State"><option value="">All states</option></select>
+        <select class="t-sel" id="fDist" aria-label="District" hidden></select>
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <div class="t-tiles" id="tiles"></div>
+      <div class="t-under"><button class="t-link" id="allCats" type="button" aria-expanded="false" hidden>Saari categories</button><button class="t-link" id="moreF" type="button" aria-expanded="false" aria-controls="filters">Aur filters</button></div>
+      <div class="t-filters" id="filters" hidden>
+        <select class="t-sel" id="fCat" aria-label="Category"><option value="">All categories</option></select>
+        <select class="t-sel" id="fMin" aria-label="Ministry"><option value="">All ministries</option></select>
+        <select class="t-sel" id="fClose" aria-label="Closing">
+          <option value="">Any closing date</option><option value="2">Closing in 2 days</option><option value="7">Closing in 7 days</option><option value="15">Closing in 15 days</option>
+        </select>
+        <button class="t-tog" id="fHv" type="button">High value</button>
+      </div>
+    </section>
   </div>
 
   <main class="t-main" id="list">
     <div class="t-wrap">
       <div class="t-mine" id="mine" hidden></div>
-      <h2 class="t-list-h">Open GeM tenders</h2>
-      <div class="t-count"><span id="count">Loading tenders…</span><button class="t-clear" id="clear" hidden>Clear filters</button></div>
-      <div class="t-grid" id="grid"></div>
-      <button class="btn btn-ghost t-more" id="more" hidden>Load more tenders</button>
+      <div class="t-listbar">
+        <div><h2 class="t-list-h">Open GeM tenders</h2><div class="t-count"><span id="count" aria-live="polite">Loading tenders…</span><button class="t-clear" id="clear" hidden>Clear filters</button></div></div>
+        <div class="t-seg" id="fSort" role="group" aria-label="Sort"><button type="button" data-sort="new">Naye pehle</button><button type="button" data-sort="closing">Jaldi band hone wale</button></div>
+      </div>
+      <div class="t-split" id="split">
+        <div><div class="t-grid" id="grid"></div><button class="btn btn-ghost t-more" id="more" hidden>Load more tenders</button></div>
+        <aside class="t-panel" id="panel" aria-label="Tender details" hidden></aside>
+      </div>
     </div>
   </main>
 
@@ -113,10 +101,10 @@
       </div>
       <h3 class="t-h3">Har tender ke saath</h3>
       <div class="t-feats">
-        <div class="t-feat"><i>🗂️</i><h3>Sahi category</h3><p>17 groups: Furniture, IT, CCTV, Manpower, Medical… GeM ke hazaaron naam ek jagah.</p></div>
-        <div class="t-feat"><i>📍</i><h3>Location</h3><p>Kis state aur city mein delivery hai, card pe hi dikhta hai.</p></div>
-        <div class="t-feat"><i>⏰</i><h3>Closing date</h3><p>Kitne din bache hain, saaf dikhta hai. Jo jaldi band ho raha hai wo laal.</p></div>
-        <div class="t-feat"><i>🔗</i><h3>Seedha GeM link</h3><p>Ek click mein GeM pe original bid aur PDF. Bid wahin daalna hota hai.</p></div>
+        <div class="t-feat"><h3>Sahi category</h3><p>17 groups: Furniture, IT, CCTV, Manpower, Medical… GeM ke hazaaron naam ek jagah.</p></div>
+        <div class="t-feat"><h3>Location</h3><p>Kis state aur city mein delivery hai, card pe hi dikhta hai.</p></div>
+        <div class="t-feat"><h3>Closing date</h3><p>Kitne din bache hain, saaf dikhta hai. Jo jaldi band ho raha hai wo laal.</p></div>
+        <div class="t-feat"><h3>Seedha GeM link</h3><p>Ek click mein GeM pe original bid aur PDF. Bid wahin daalna hota hai.</p></div>
       </div>
     </div>
   </section>
@@ -165,10 +153,14 @@
     </div>
   </section>
 
-  <footer>
-    <p><strong>The Growth Adda</strong> · GeM Tenders</p>
-    <p>Independent platform. Not affiliated with Government e-Marketplace. Always verify details in the original bid document before bidding.</p>
-    <p style="margin-top:.6rem"><a href="/tenders.html">Tenders</a> &nbsp;·&nbsp; <a href="/index.html">Courses</a> &nbsp;·&nbsp; <a href="https://wa.me/918007974088" target="_blank" rel="noopener">WhatsApp</a></p>
+  <footer class="gf">
+    <div class="gf-in">
+      <div class="gf-b"><a class="gx-logo" href="/index.html"><img src="/assets/mark-light.svg" alt="" width="34" height="28">The Growth Adda</a><p>GeM par business karna, Hindi mein.</p></div>
+      <nav aria-label="Courses"><b>Courses</b><a href="/gem-live-course.html">Live Course</a><a href="/gem-recorded-course.html">Recorded Course</a></nav>
+      <nav aria-label="Tenders"><b>Tenders</b><a href="/tenders.html">Khule tenders</a><a href="/tenders.html#pricing">Pro plans</a><a href="/tender-account.html">Mere tenders</a></nav>
+      <nav aria-label="Contact"><b>Baat kariye</b><a href="https://wa.me/918007974088" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+918007974088">+91 80079 74088</a><a href="mailto:contact@thegrowthadda.in">contact@thegrowthadda.in</a><a href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener">Instagram</a></nav>
+    </div>
+    <p class="gf-s">The Growth Adda is an independent platform, not affiliated with Government e-Marketplace. Courses do not guarantee tender eligibility, award or income. Always check the original bid document before bidding. © 2026 The Growth Adda</p>
   </footer>
 
 <script>
@@ -193,9 +185,10 @@ document.addEventListener('DOMContentLoaded', function () {
   function sync() {
     if (state.cat && !$('fCat').querySelector('option[value="' + state.cat + '"]')) $('fCat').insertAdjacentHTML('beforeend', '<option value="' + TGA.esc(state.cat) + '">' + (state.cat.indexOf(',') > 0 ? 'My categories' : TGA.esc(state.cat)) + '</option>');
     if (state.state && !$('fState').querySelector('option[value="' + state.state + '"]')) $('fState').insertAdjacentHTML('beforeend', '<option value="' + TGA.esc(state.state) + '">' + TGA.esc(state.state) + '</option>');
-    $('fCat').value = state.cat; $('fState').value = state.state; $('fMin').value = state.ministry; $('fClose').value = state.closing; $('fSort').value = state.sort;
+    $('fCat').value = state.cat; $('fState').value = state.state; $('fMin').value = state.ministry; $('fClose').value = state.closing; [].forEach.call($('fSort').children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-sort') === state.sort); });
     districts();
-    [].forEach.call(document.querySelectorAll('.t-tile'), function (b) { b.classList.toggle('on', b.getAttribute('data-cat') === state.cat); });
+    [].forEach.call(document.querySelectorAll('.t-tile'), function (b) { var on = b.getAttribute('data-cat') === state.cat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (on && b.classList.contains('xtra')) allCats(true); });
+    if (state.ministry || state.closing || state.hv || state.cat.indexOf(',') > 0) moreF(true);
     $('fHv').classList.toggle('on', state.hv === '1');
     ['fCat', 'fState', 'fDist', 'fMin', 'fClose'].forEach(function (id) { $(id).classList.toggle('on', !!$(id).value); });
     var any = state.q || state.cat || state.states || state.cities || state.state || state.ministry || state.closing || state.hv;
@@ -204,32 +197,60 @@ document.addEventListener('DOMContentLoaded', function () {
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
   }
 
+  function allCats(open) { $('tiles').classList.toggle('all', open); $('allCats').setAttribute('aria-expanded', open); $('allCats').textContent = open ? 'Kam categories' : 'Saari categories'; }
+  function moreF(open) { $('filters').hidden = !open; $('moreF').setAttribute('aria-expanded', open); }
+  $('allCats').onclick = function () { allCats(!$('tiles').classList.contains('all')); };
+  $('moreF').onclick = function () { moreF($('filters').hidden); };
+
+  // Wide screens: a tender opens beside the list. Phones, keyboard and new-tab clicks go to its page.
+  var ITEMS = {}, SEL = null, wide = window.matchMedia('(min-width: 1000px)');
+  function show(id) {
+    var t = ITEMS[id], c; SEL = t ? id : null;
+    $('panel').hidden = !t; $('split').classList.toggle('two', !!t);
+    [].forEach.call(grid.querySelectorAll('.t-card'), function (x) { x.classList.toggle('on', x.getAttribute('data-id') === String(id)); });
+    if (!t) return;
+    c = TT.closes(t.end_at);
+    var fact = function (l, v) { return '<div><span>' + l + '</span><b>' + v + '</b></div>'; };
+    $('panel').innerHTML = '<div class="t-phead"><h2>' + TGA.esc(TT.titleOf(t)) + '</h2><p>' + TGA.esc(TT.buyerOf(t)) + '</p></div><div class="t-pbody"><div class="t-facts">' +
+      fact('Quantity', t.quantity ? n(t.quantity) : '—') + fact('Bid band hogi', '<span class="' + c.cls + '">' + c.label + ' mein</span>') +
+      fact('Location', TGA.esc(TT.placeOf(t) || 'Bid PDF mein')) + fact('Aakhri tareekh', TT.date(t.end_at, true)) + '</div>' +
+      '<div class="t-meter ' + c.cls + '"><i style="width:' + Math.max(3, Math.min(100, c.ms / 864e5 / 21 * 100)) + '%"></i></div>' +
+      '<a class="btn" href="/tender.html?id=' + t.bid_id + '">Poori details dekhiye</a><p class="t-pno">' + TGA.esc(t.bid_number) + '</p></div>';
+  }
+  grid.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-id]');
+    if (!el || !wide.matches || !e.detail || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); show(el.getAttribute('data-id'));
+  });
+
   function n(x) { return Number(x).toLocaleString('en-IN'); }
   function gate(total, shown) {
     var left = Math.max(0, total - shown);
-    return '<div class="t-gate" style="grid-column:1/-1"><div><b>🔒 ' + (left ? n(left) + ' aur tenders' : 'Baaki tenders') + ' is search mein</b>' +
+    return '<div class="t-gate" style="grid-column:1/-1"><div><b>' + (left ? n(left) + ' aur tenders' : 'Baaki tenders') + ' is search mein</b>' +
       '<span>Upar ' + shown + ' free sample the. Pro mein poori list, GeM link, aur roz subah aapke kaam + area ke naye tenders email pe.</span></div>' +
-      '<button class="btn" data-start="Saare tenders kholo">Plans dekho →</button></div>';
+      '<button class="btn" data-start="Saare tenders kholo">Plans dekho</button></div>';
   }
 
   var seq = 0;
   function load(append) {
     var my = ++seq;
-    if (!append) { state.page = 1; grid.innerHTML = TT.skeleton(4); $('more').hidden = true; }
+    if (!append) { ITEMS = {}; show(null); state.page = 1; grid.innerHTML = TT.skeleton(4); $('more').hidden = true; }
     sync();
     var qs = Object.keys(state).filter(function (k) { return state[k]; }).map(function (k) { return k + '=' + encodeURIComponent(state[k]); }).join('&');
     TGA.api('/api/tenders?' + qs).then(function (d) {
       if (my !== seq) return;
       PRO = !!d.pro;
+      d.items.forEach(function (t) { if (!t.locked) ITEMS[t.bid_id] = t; });
       var html = d.items.map(function (t) { return t.locked ? TT.lockedCard(t) : TT.card(t); }).join('');
       if (!PRO && d.total > Math.min(d.sample, d.items.length)) html += gate(d.total, Math.min(d.sample, d.items.length));
       if (append) grid.insertAdjacentHTML('beforeend', html); else grid.innerHTML = html;
+      if (!append) { var first = d.items.filter(function (t) { return !t.locked; })[0]; show(first && first.bid_id); } else show(SEL);
       $('more').hidden = !d.more; $('more').disabled = false;
       var shown = grid.querySelectorAll('.t-card').length, total = d.total == null ? shown : d.total;
       var what = (state.q ? ' for “' + TGA.esc(state.q) + '”' : '') + (state.city ? ' in ' + TGA.esc(state.city) : state.state ? ' in ' + TGA.esc(state.state) : '');
       $('count').innerHTML = !shown ? '' : PRO
         ? '<b>' + n(total) + '</b> open tenders' + what + (total > shown ? ' · showing ' + n(shown) : '')
-        : '<b>' + n(total) + '</b> open tenders' + what + ' · <span class="t-free">' + Math.min(d.sample, shown) + ' free sample, baaki 🔒 Pro</span>';
+        : '<b>' + n(total) + '</b> open tenders' + what + ' · <span class="t-free">' + Math.min(d.sample, shown) + ' free sample, baaki Pro mein</span>';
       if (!shown) grid.innerHTML = '<div class="t-empty" style="grid-column:1/-1"><b>Koi open tender nahi mila</b>' +
         (state.state ? 'Bahut se tenders ki location sirf GeM ke PDF mein hoti hai, isliye state filter mein kam dikhte hain. State hata ke category se dekhiye.' : 'Filter hata ke ya doosra keyword try kariye.') + '</div>';
     }).catch(function (e) {
@@ -243,15 +264,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
   fetch('/api/tenders?stats=1').then(function (r) { return r.json(); }).then(function (s) {
     if (s.error) return;
-    $('tiles').innerHTML = (s.categories || []).filter(function (c) { return c.id !== 'other'; }).map(function (c) {
-      return '<button class="t-tile" data-cat="' + c.id + '"><i>' + c.emoji + '</i><b>' + TGA.esc(c.label) + '</b><small>' + n(c.n || 0) + '</small></button>';
+    var cats = (s.categories || []).filter(function (c) { return c.id !== 'other'; }).sort(function (a, b) { return (b.n || 0) - (a.n || 0); });
+    $('tiles').innerHTML = cats.map(function (c, i) {
+      return '<button type="button" class="t-tile' + (i > 5 ? ' xtra' : '') + '" data-cat="' + c.id + '" style="' + TT.tint(c.id) + '">' + TT.icon(c.id) + '<span><b>' + TGA.esc(c.label) + '</b><small>' + n(c.n || 0) + ' tenders</small></span></button>';
     }).join('');
+    $('allCats').hidden = cats.length < 7;
     sync();
-    if (s.open) $('catsNote').textContent = n(s.open) + ' open tenders, har ek apni category mein';
     TT.setCats(s.categories); TT.setPlans(s.plans);
-    $('fCat').innerHTML = '<option value="">All categories</option>' + (s.categories || []).map(function (c) { return '<option value="' + c.id + '">' + c.emoji + ' ' + TGA.esc(c.label) + (c.n ? ' (' + c.n + ')' : '') + '</option>'; }).join('');
+    $('fCat').innerHTML = '<option value="">All categories</option>' + (s.categories || []).map(function (c) { return '<option value="' + c.id + '">' + TGA.esc(c.label) + (c.n ? ' (' + c.n + ')' : '') + '</option>'; }).join('');
     if (grid.querySelector('.t-card')) load();
-    if (s.today) $('kick').textContent = n(s.today) + ' new GeM bids in the last 24 hours';
+    if (s.today) $('kick').textContent = n(s.today) + ' naye tenders pichhle 24 ghante mein';
     $('fState').innerHTML = '<option value="">All states</option>' + s.states.map(function (x) { return '<option value="' + TGA.esc(x.name) + '">' + TGA.esc(x.name) + (x.n ? ' (' + x.n + ')' : '') + '</option>'; }).join('');
     s.ministries.forEach(function (x) { $('fMin').insertAdjacentHTML('beforeend', '<option value="' + TGA.esc(x.name) + '">' + TGA.esc(x.name.replace(/^Ministry of /, '')) + ' (' + x.n + ')</option>'); });
     (s.plans || []).forEach(function (pl) {
@@ -269,19 +291,19 @@ document.addEventListener('DOMContentLoaded', function () {
   // A Pro member doesn't need "Get Monthly" here: point them to their tenders instead.
   TT.me().then(function (m) {
     if (!m || !m.pro) return;
-    [].forEach.call(document.querySelectorAll('.t-plans [data-plan]'), function (b) { b.outerHTML = '<a class="btn btn-ghost" href="/tender-account.html">✅ Aap Pro ho · Mere tenders</a>'; });
-    $('heroCta').textContent = '🔔 Mere tenders'; $('heroCta').removeAttribute('data-start');
+    [].forEach.call(document.querySelectorAll('.t-plans [data-plan]'), function (b) { b.outerHTML = '<a class="btn btn-ghost" href="/tender-account.html">Aap Pro ho · Mere tenders</a>'; });
+    $('heroCta').textContent = 'Mere tenders'; $('heroCta').removeAttribute('data-start');
   });
 
   $('searchForm').onsubmit = function (e) { e.preventDefault(); state.q = $('q').value.trim(); load(); $('grid').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-  function pickCat(e) { var b = e.target.closest('[data-cat]'); if (!b) return; state.cat = b.getAttribute('data-cat'); load(); $('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  $('chips').onclick = pickCat; $('tiles').onclick = pickCat;
+  function pickCat(e) { var b = e.target.closest('[data-cat]'); if (!b) return; var c = b.getAttribute('data-cat'); state.cat = state.cat === c ? '' : c; load(); }
+  $('tiles').onclick = pickCat;
   $('fCat').onchange = function () { state.cat = this.value; load(); };
   $('fState').onchange = function () { state.state = this.value; state.city = ''; load(); };
   $('fDist').onchange = function () { state.city = this.value; load(); };
   $('fMin').onchange = function () { state.ministry = this.value; load(); };
   $('fClose').onchange = function () { state.closing = this.value; load(); };
-  $('fSort').onchange = function () { state.sort = this.value; load(); };
+  $('fSort').onclick = function (e) { var b = e.target.closest('[data-sort]'); if (b) { state.sort = b.getAttribute('data-sort'); load(); } };
   $('fHv').onclick = function () { state.hv = state.hv ? '' : '1'; load(); };
   $('clear').onclick = function () { state = Object.assign({}, BLANK); $('q').value = ''; $('mine').hidden = true; load(); };
   $('more').onclick = function () { this.disabled = true; state.page++; load(true); };
@@ -295,7 +317,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!cats.length && !(pr.alert_keywords || []).length) { location.href = '/tender-account.html?setup=1'; return; }
       TT.setCats(me.categories);
       state.cat = cats.join(','); state.states = sts.join(','); state.cities = cts.join(',');
-      var names = cats.map(function (c) { return TT.CATS[c] ? TT.CATS[c].emoji + ' ' + TT.CATS[c].label : c; });
+      var names = cats.map(function (c) { return TT.CATS[c] ? TT.CATS[c].label : c; });
       $('mine').innerHTML = '<b>Aapke tenders</b><span>' + TGA.esc(names.join(', ') || 'Keywords') + ' · ' + TGA.esc(cts.concat(sts).join(', ') || 'All India') + '</span><a href="/tender-account.html">Badlo</a>';
       $('mine').hidden = false;
       load();

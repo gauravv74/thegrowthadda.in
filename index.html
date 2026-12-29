@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#101a43">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <title>GeM Course in Hindi — Live ₹2,999 · Recorded ₹999 | The Growth Adda</title>
   <meta name="description" content="Learn the full GeM process from registration to bid submission. Live course ₹2,999 or Recorded course ₹999 (with 1 live doubt session at the end).">
@@ -38,249 +38,168 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/course.css?v=20261211b">
-  <style>
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
-    .home main { padding: 2rem 0 3rem; }
-
-    /* hero */
-    .hero { display: grid; grid-template-columns: 1fr; gap: 1.75rem; align-items: center; }
-    .eyebrow { display: inline-flex; align-items: center; gap: .45rem; font-size: .8rem; font-weight: 700; color: var(--gold-ink); background: var(--gold-soft); border: 1px solid var(--gold-line); padding: .35rem .85rem; border-radius: 999px; margin-bottom: 1rem; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.5rem; }
-    .btn-lg { padding: .85rem 1.4rem; font-size: 1rem; border-radius: 12px; }
-    .btn-ghost { background: #fff; color: var(--text); border: 1px solid var(--line2); }
-    .btn-ghost:hover { background: var(--card2); }
-    .hero .media { aspect-ratio: auto; min-height: 340px; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 1.5rem; }
-    .hero .media-big { font-size: clamp(2.4rem, 6vw, 4.2rem); }
-    .hero .media-steps { grid-template-columns: 1fr 1fr; }
-
-    /* course cards */
-    .cards { display: grid; grid-template-columns: 1fr; gap: 1.1rem; }
-    .ccard { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 22px; background: #fff; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.06); }
-    .ccard.feat { border-color: var(--gold-line); box-shadow: 0 16px 50px rgba(180,83,9,.12); }
-    .ccard-top { padding: 1.4rem 1.4rem 1.1rem; color: #fff; background: radial-gradient(ellipse at 85% 0%, rgba(242,182,60,.35), transparent 60%), linear-gradient(160deg, #0d1129, #05060d); }
-    .ccard-top.rec { background: radial-gradient(ellipse at 85% 0%, rgba(96,165,250,.35), transparent 60%), linear-gradient(160deg, #0d1129, #05060d); }
-    .badge { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: .25rem .6rem; border-radius: 999px; background: var(--gold); color: #111; margin-bottom: .8rem; }
-    .badge.blue { background: #bfdbfe; color: #1e3a8a; }
-    .ccard-top h3 { font-size: 1.35rem; font-weight: 900; line-height: 1.2; }
-    .ccard-top p { color: #c7c9d6; font-size: .88rem; margin-top: .3rem; }
-    .ccard-body { padding: 1.3rem 1.4rem 1.4rem; display: flex; flex-direction: column; flex: 1; }
-    .cprice { display: flex; align-items: baseline; gap: .5rem; margin-bottom: 1rem; }
-    .cprice strong { font-size: 2.4rem; font-weight: 900; line-height: 1; }
-    .cprice span { color: var(--muted); font-size: .85rem; }
-    .ccard .ticks { flex: 1; }
-    .ccard .btn { width: 100%; padding: .85rem; font-size: .98rem; border-radius: 12px; }
-
-    /* compare table */
-    .cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .9rem; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-    .cmp th, .cmp td { padding: .8rem .9rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
-    .cmp tr:last-child td { border-bottom: none; }
-    .cmp thead th { background: var(--card2); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-    .cmp td:first-child { font-weight: 600; color: var(--text); width: 34%; }
-    .cmp td { color: var(--ink2); }
-    .cmp .yes { color: var(--green); font-weight: 800; }
-
-    /* steps */
-    .steps { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
-    .step { border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 1.1rem; }
-    .step em { font-style: normal; font-size: .75rem; font-weight: 800; color: var(--gold-ink); }
-    .step strong { display: block; font-size: 1rem; margin: .35rem 0 .2rem; }
-    .step span { font-size: .84rem; color: var(--muted); }
-
-    /* insta strip */
-    .ig { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2.25rem; border-radius: 22px; padding: 1.4rem 1.5rem; color: #fff; background: linear-gradient(120deg, #7c3aed, #db2777 55%, #f59e0b); }
-    .ig strong { display: block; font-size: 1.15rem; font-weight: 800; }
-    .ig span { font-size: .9rem; opacity: .9; }
-    .ig a { background: #fff; color: #111; font-weight: 800; padding: .65rem 1.1rem; border-radius: 10px; white-space: nowrap; }
-
-    .home .fab { bottom: 1.25rem; }
-    .home footer { padding-bottom: 2rem; }
-
-    @media (min-width: 640px) {
-      .steps { grid-template-columns: repeat(4, 1fr); }
-    }
-    @media (min-width: 860px) {
-      .hero { grid-template-columns: 1.1fr .9fr; gap: 2.5rem; }
-      .cards { grid-template-columns: 1fr 1fr; }
-    }
-  </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/course.css?v=20261230a">
   <script src="/js/track.js" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/theme.css?v=20261230c">
+  <link rel="stylesheet" href="/css/home.css?v=20261230n">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grand+Hotel&text=Instagram&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/shell.css?v=20261230q"><script src="/js/shell.js?v=20261230q" defer></script>
 </head>
 <body class="home">
 
   <!-- OFFER STRIP -->
   <div class="strip">
-    <span>🎓 Live Course ₹2,999<span class="long"> · Recorded Course ₹999</span></span>
+    <span>Live Course ₹2,999<span class="long"> · Recorded Course ₹999</span></span>
     <a href="#courses">COURSES DEKHIYE</a>
   </div>
 
   <!-- NAV -->
-  <header class="nav">
-    <div class="nav-in" style="max-width:1120px">
-      <a class="brand" href="index.html">
-        <img src="assets/favicon.svg" alt="">
-        <div>The Growth Adda<small>GeM Learning in Hindi</small></div>
-      </a>
-      <nav class="nav-links" aria-label="Main">
-        <a href="#courses">Courses</a>
-        <a href="#compare">Compare</a>
-        <a href="#curriculum">Curriculum</a>
-        <a href="#faq">FAQs</a>
-        <a class="nav-tenders" href="/tenders.html">Tenders <span class="nav-new">New</span></a>
+  <header class="gx">
+    <div class="gx-in">
+      <a class="gx-logo" href="/index.html"><img src="/assets/mark-dark.svg" alt="" width="34" height="28">The Growth Adda</a>
+      <nav class="gx-menu" id="gxMenu" aria-label="Main">
+        <a href="/tenders.html">Tenders</a>
+        <details class="gx-drop">
+          <summary>Courses</summary>
+          <div class="gx-panel">
+            <a href="/gem-live-course.html"><b>Live Course</b><span>Teacher ke saath, live doubts</span><em>₹2,999</em></a>
+            <a href="/gem-recorded-course.html"><b>Recorded Course</b><span>Apne time par dekhiye</span><em>₹999</em></a>
+          </div>
+        </details>
+        <a href="/index.html#how">GeM ke 4 steps</a>
+        <a href="/my-courses.html">My courses</a>
       </nav>
-      <span class="nav-actions">
-        <a class="nav-tenders-m" href="/tenders.html">Tenders</a>
-        <a class="btn btn-ghost nav-login" href="/my-courses.html">Login</a>
-        <a class="btn nav-cta" href="#courses">Courses dekhiye</a>
-      </span>
+      <div class="gx-right"><a class="btn btn-ghost" href="/my-courses.html">Login</a><a class="btn gx-cta" href="#courses">Course chuniye</a><button class="gx-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gxMenu"><i></i><i></i></button></div>
     </div>
   </header>
 
-  <div class="wrap">
-    <main>
-
-      <!-- HERO -->
-      <section class="hero" id="top">
-        <div>
-          <div class="eyebrow">🇮🇳 GeM seekhiye, Hindi mein</div>
-          <h1>Sarkari business ka poora process,<br><span class="gold">ek jagah, step by step.</span></h1>
-          <p class="lead">Registration on the GeM portal, product listing, finding tenders and submitting bids. Learn in live classes or from recorded lectures at your own pace.</p>
-          <div class="cta-row">
-            <a class="btn btn-lg" href="#courses">Course chuniye →</a>
-            <a class="btn btn-lg btn-ghost" href="#curriculum">Kya seekhenge</a>
-          </div>
-          <div class="chips">
-            <span class="chip">🗣️ Hindi + English</span>
-            <span class="chip"><b>★</b> 500+ Students</span>
-            <span class="chip">📚 10 Modules</span>
-            <span class="chip">🌱 Beginner-friendly</span>
-          </div>
-        </div>
-
-        <div class="media" role="img" aria-label="GeM Course by The Growth Adda">
-          <div class="media-txt">
-            <div class="media-tag"><i></i>LIVE + RECORDED</div>
-            <div class="media-big">GeM<span>COURSE</span></div>
-            <div class="media-sub">by The Growth Adda</div>
-          </div>
-          <div class="media-steps" aria-hidden="true">
-            <div><b>01</b> Register</div>
-            <div><b>02</b> List Products</div>
-            <div><b>03</b> Find Tenders</div>
-            <div><b>04</b> Submit Bid</div>
-          </div>
-        </div>
+  <!-- HERO -->
+  <section class="hh" id="top" data-peak>
+    <div class="hm">
+      <div class="hh-t"><h1><span><i>Sarkar ko maal</i></span><span><i>bechna seekhiye.</i></span></h1>
+      <p>GeM par registration se lekar bid daalne tak, Hindi mein. <b>500+ students</b> seekh chuke hain.</p></div>
+      <!-- Real Instagram page. Numbers come from /api/insta; the ones here (30 Dec 2026) show if it fails; reel covers in assets/insta/. -->
+      <section class="ig-c" aria-label="Hamara Instagram page">
+        <a class="ig-s l" href="https://www.instagram.com/thegrowthadda.in/reel/DhhDMvFRtNU/" target="_blank" rel="noopener" aria-label="Reel: 30 halwai ka tender"><img src="/assets/insta/reel-3.jpg" alt="" width="315" height="560"></a><a class="ig-s r" href="https://www.instagram.com/thegrowthadda.in/reel/DhhrX1gsMQT/" target="_blank" rel="noopener" aria-label="Reel: Bahut saare tender"><img src="/assets/insta/reel-5.jpg" alt="" width="315" height="560"></a>
+        <div class="ph" data-tilt><div class="ph-s">
+          <div class="ph-bar" aria-hidden="true"><b>9:41</b><i></i><svg viewBox="0 0 46 12"><path d="M0 8h3v4H0zM4.5 5.500h3V12h-3zM9 3h3v9H9zM13.5 0h3v12h-3z"/><rect x="23.5" y=".5" width="19" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="25" y="2" width="14" height="8" rx="1.6"/><path d="M44 4v4c1-.3 1.5-1 1.5-2S45 4.3 44 4z"/></svg></div>
+          <a class="ph-top" href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener"><strong>Instagram</strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3 15 3 8.800A4.8 4.8 0 0 1 12 6.500a4.8 4.8 0 0 1 9 2.300C21 15 12 20.5 12 20.500z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3L10 12.500M21.5 3l-6 18-5.5-8.500L2.5 8z"/></svg></a>
+          <a class="ph-p" href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener"><span class="ph-dp"><img src="/assets/insta/dp.png" alt="" width="120" height="120"></span><span class="ph-n"><b>thegrowthadda.in</b><span><i><strong data-ig="posts">134</strong>posts</i><i><strong data-ig="followers">16.4K</strong>followers</i><i><strong data-ig="following">2</strong>following</i></span></span></a>
+          <p class="ph-bio"><b>The Growth Adda | Business Ideas</b>Business Ideas &amp; Opportunities<br>Startups | Side Hustles | GeM</p>
+          <div class="ph-b"><a href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener">Follow</a><a href="https://ig.me/m/thegrowthadda.in" target="_blank" rel="noopener">Message</a></div>
+          <div class="ph-t" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M8 3l3 5.5M14 3l3 5.5M10 12v5.5l4.5-2.75z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4.500L12 2l3.5 3H20v16H4z"/><circle cx="12" cy="11" r="2.6"/><path d="M7 18c.8-2.5 2.6-3.5 5-3.500s4.2 1 5 3.5"/></svg></div>
+          <div class="ph-g"><div><a href="https://www.instagram.com/thegrowthadda.in/reel/DhZlnjtMsyl/" target="_blank" rel="noopener" aria-label="Reel: 12,50,000 ande ka tender"><img src="/assets/insta/reel-1.jpg" alt="" width="315" height="560"></a><a href="https://www.instagram.com/thegrowthadda.in/reel/Dhefs1HxL37/" target="_blank" rel="noopener" aria-label="Reel: 14,30,500 kg aata ka tender"><img src="/assets/insta/reel-2.jpg" alt="" width="315" height="560"></a><a href="https://www.instagram.com/thegrowthadda.in/reel/DhhDMvFRtNU/" target="_blank" rel="noopener" aria-label="Reel: 30 halwai ka tender"><img src="/assets/insta/reel-3.jpg" alt="" width="315" height="560"></a><a href="https://www.instagram.com/thegrowthadda.in/reel/DhhD_0TxKaX/" target="_blank" rel="noopener" aria-label="Reel: Khara bid document"><img src="/assets/insta/reel-4.jpg" alt="" width="315" height="560"></a><a href="https://www.instagram.com/thegrowthadda.in/reel/DhhrX1gsMQT/" target="_blank" rel="noopener" aria-label="Reel: Bahut saare tender"><img src="/assets/insta/reel-5.jpg" alt="" width="315" height="560"></a><a href="https://www.instagram.com/thegrowthadda.in/reel/DhiGjn3s5fp/" target="_blank" rel="noopener" aria-label="Reel: Solar tender"><img src="/assets/insta/reel-6.jpg" alt="" width="315" height="560"></a><a href="https://www.instagram.com/thegrowthadda.in/reel/DhenHGkMkml/" target="_blank" rel="noopener" aria-label="Reel: Shaadi ka order"><img src="/assets/insta/reel-7.jpg" alt="" width="315" height="560"></a><a href="https://www.instagram.com/thegrowthadda.in/reel/DhcIQ7TMA82/" target="_blank" rel="noopener" aria-label="Reel: 19 lakh ka tender"><img src="/assets/insta/reel-8.jpg" alt="" width="315" height="560"></a><a href="https://www.instagram.com/thegrowthadda.in/reel/DhcyCd5smDF/" target="_blank" rel="noopener" aria-label="Reel: 1 lakh 40 hazaar"><img src="/assets/insta/reel-9.jpg" alt="" width="315" height="560"></a><a href="https://www.instagram.com/thegrowthadda.in/reel/DgKyFyRB79F/" target="_blank" rel="noopener" aria-label="Reel: GeM course aur govt orders"><img src="/assets/insta/reel-10.jpg" alt="" width="315" height="560"></a><a href="https://www.instagram.com/thegrowthadda.in/reel/Dhfhe0TsBHz/" target="_blank" rel="noopener" aria-label="Reel: Authorisation kab chahiye"><img src="/assets/insta/reel-11.jpg" alt="" width="315" height="560"></a><a href="https://www.instagram.com/thegrowthadda.in/reel/Dhh3MUiMr6O/" target="_blank" rel="noopener" aria-label="Reel: Sawaal ka jawab"><img src="/assets/insta/reel-12.jpg" alt="" width="315" height="560"></a></div></div>
+          <div class="ph-nav" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.500L12 3l9 7.500V21h-6v-6H9v6H3z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M8 3l3 5.5M14 3l3 5.5M10 12v5.5l4.5-2.75z"/></svg><img src="/assets/insta/dp.png" alt="" width="24" height="24"></div>
+        </div></div>
+        <a class="ig-l" href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener" aria-label="Instagram par dekhiye"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="igA" cx=".3" cy="1.07" r="1.1"><stop offset="0" stop-color="#fd5"/><stop offset=".12" stop-color="#fd5"/><stop offset=".48" stop-color="#ff543e"/><stop offset="1" stop-color="#c837ab"/></radialGradient><radialGradient id="igB" cx="-.1" cy=".02" r=".75"><stop offset="0" stop-color="#3771c8"/><stop offset=".2" stop-color="#3771c8"/><stop offset="1" stop-color="#60f" stop-opacity="0"/></radialGradient></defs><rect width="48" height="48" rx="11.5" fill="url(#igA)"/><rect width="48" height="48" rx="11.5" fill="url(#igB)"/><g fill="none" stroke="#fff" stroke-width="3.3"><rect x="9.6" y="9.6" width="28.8" height="28.8" rx="8.4"/><circle cx="24" cy="24" r="6.8"/></g><circle cx="31.9" cy="16.1" r="2" fill="#fff"/></svg></a>
       </section>
-
-      <!-- COURSES -->
-      <section class="sec" id="courses">
-        <h2>Apna <span class="gold">course chuniye</span><span class="dot"></span></h2>
-        <p class="sub">The curriculum is the same in both. The only difference is whether you want to learn live or from recorded lectures.</p>
-        <div class="cards">
-
-          <article class="ccard feat">
-            <div class="ccard-top">
-              <span class="badge">Most Complete</span>
-              <h3>GeM Live Course</h3>
-              <p>Instructor ke saath live classes</p>
-            </div>
-            <div class="ccard-body">
-              <div class="cprice"><strong>₹2,999</strong><span>one-time</span></div>
-              <ul class="ticks">
-                <li>Live interactive sessions</li>
-                <li>Har class mein real-time doubt solving</li>
-                <li>Lifetime session recordings</li>
-                <li>Batch discussion group</li>
-                <li>Study materials + templates</li>
-                <li>Certificate of completion</li>
-              </ul>
-              <a class="btn" href="gem-live-course.html">Live Course dekhiye →</a>
-            </div>
-          </article>
-
-          <article class="ccard">
-            <div class="ccard-top rec">
-              <span class="badge blue">Budget Pick</span>
-              <h3>GeM Recorded Course</h3>
-              <p>Apne time par, apni speed se</p>
-            </div>
-            <div class="ccard-body">
-              <div class="cprice"><strong>₹999</strong><span>one-time</span></div>
-              <ul class="ticks">
-                <li>Recorded video lectures</li>
-                <li>10 modules, complete process</li>
-                <li>Kabhi bhi, kahin bhi dekhiye</li>
-                <li>End mein 1 live doubt-clearing session</li>
-                <li>Hindi + English instruction</li>
-              </ul>
-              <a class="btn" href="gem-recorded-course.html">Recorded Course dekhiye →</a>
-            </div>
-          </article>
-
-        </div>
-      </section>
-
-      <!-- COMPARE -->
-      <section class="sec" id="compare">
-        <h2>Live vs <span class="gold">Recorded</span><span class="dot"></span></h2>
-        <p class="sub">Kaunsa course aapke liye sahi hai, ek nazar mein dekhiye.</p>
-        <div style="overflow-x:auto">
-          <table class="cmp">
-            <thead><tr><th></th><th>Live · ₹2,999</th><th>Recorded · ₹999</th></tr></thead>
-            <tbody>
-              <tr><td>Curriculum</td><td>10 modules</td><td>10 modules (same)</td></tr>
-              <tr><td>Classes</td><td>Live, instructor ke saath</td><td>Recorded lectures</td></tr>
-              <tr><td>Doubt solving</td><td>Har class mein live</td><td>End mein 1 live session</td></tr>
-              <tr><td>Timing</td><td>Batch timing par</td><td>Jab chahein tab</td></tr>
-              <tr><td>Recordings</td><td><span class="yes">✓</span> Lifetime</td><td><span class="yes">✓</span></td></tr>
-              <tr><td>Best for</td><td>Jinhe step by step guidance chahiye</td><td>Jinke paas fixed time nahi hai</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- HOW IT WORKS -->
-      <section class="sec" id="how">
-        <h2>GeM par business, <span class="gold">4 steps mein</span><span class="dot"></span></h2>
-        <p class="sub">Har step course mein practically samjhaya jata hai.</p>
-        <div class="steps">
-          <div class="step"><em>STEP 01</em><strong>Register</strong><span>Seller registration and profile setup</span></div>
-          <div class="step"><em>STEP 02</em><strong>List Products</strong><span>Sahi category aur catalogue</span></div>
-          <div class="step"><em>STEP 03</em><strong>Find Tenders</strong><span>Aapke kaam ke bids aur unki sharten</span></div>
-          <div class="step"><em>STEP 04</em><strong>Submit Bid</strong><span>Pricing, documents and submission</span></div>
-        </div>
-      </section>
-
-      <!-- CURRICULUM -->
-      <section class="sec" id="curriculum">
-        <h2>Curriculum<span class="dot"></span></h2>
-        <p class="sub">Both courses have these same 10 modules. Tap any module to see its topics.</p>
-        <div class="mods" id="mods"></div>
-      </section>
-
-      <!-- WHO -->
-      <section class="sec" id="who">
-        <h2>Yeh course <span class="gold">kiske liye</span> hai<span class="dot"></span></h2>
-        <p class="sub">It works even if you know nothing about GeM yet.</p>
-        <div class="who">
-          <div><span>🏪</span>Shop Owners<small>Retail ya wholesale</small></div>
-          <div><span>🏭</span>Manufacturers<small>MSME / factory</small></div>
-          <div><span>💼</span>Working Professionals<small>Side business</small></div>
-          <div><span>🌱</span>Beginners<small>Bilkul shuru se</small></div>
-        </div>
-      </section>
-
-      <!-- INSTAGRAM -->
-      <div class="ig">
-        <div><strong>Roz naye Government Tender Updates</strong><span>Follow @thegrowthadda.in on Instagram.</span></div>
-        <a href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener">Follow kariye →</a>
+      <div class="hh-o">
+        <a class="o1" href="gem-live-course.html"><span><b>Live Course</b><small>Teacher ke saath, live doubts</small></span><strong>₹2,999</strong></a>
+        <a href="gem-recorded-course.html"><span><b>Recorded Course</b><small>Apne time par dekhiye</small></span><strong>₹999</strong></a>
       </div>
+      <a class="hh-n" id="heroT" href="/tenders.html"><span><small>Sarkar abhi khareed rahi hai</small><b>Khule GeM tenders dekhiye</b></span><em>Dekhiye</em></a>
+    </div>
+  </section>
 
-      <!-- FAQ -->
-      <section class="sec" id="faq">
-        <h2>Frequently asked <span class="gold">questions</span><span class="dot"></span></h2>
-        <p class="sub">Kuch important sawalon ke jawab.</p>
+  <main>
+    <!-- COURSES -->
+    <section class="hm-sec" id="courses"><i id="compare"></i><i id="who"></i>
+      <div class="hm">
+        <h2 data-rise>Apne hisaab se seekhiye</h2>
+        <div class="cs">
+          <a class="c c1 lit" data-tilt data-rise href="gem-live-course.html"><div class="c-t"><h3>Live Course</h3><p>Teacher ke saath, har class mein sawal poochiye.</p><ul><li>Doubts usi waqt solve</li><li>Har class ki lifetime recording</li><li>Batch group, notes aur templates</li><li>Certificate</li></ul><strong>₹2,999</strong><span class="c-go">Live Course dekhiye</span></div><div class="c-v"><img src="assets/video/gem-live-2999_poster.jpg" alt="" loading="lazy"></div></a>
+          <a class="c c2 lit" data-tilt data-rise href="gem-recorded-course.html"><div class="c-t"><h3>Recorded Course</h3><p>Wahi 10 modules, apne time par. End mein 1 live doubt session.</p><strong>₹999</strong><span class="c-go">Recorded dekhiye</span></div><div class="c-v"><img src="assets/video/gem-recorded-999_poster.jpg" alt="" loading="lazy"></div></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE CLIMB -->
+    <section class="cl" id="how">
+      <div class="cl-in"><div class="hm">
+        <div class="cl-h"><h2>Pehli bid tak <em>4 padaav</em></h2></div>
+        <div class="cl-m" role="tablist" aria-label="GeM ke 4 steps">
+          <svg viewBox="0 0 600 430" aria-hidden="true">
+            <path d="M0 430 150 235 215 290 372 62 600 430z" fill="#1b2a66"/><path d="M372 62 600 430H410L350 300l40-70z" fill="#15215a"/><path d="M372 62l-46 67 26-8 18 22 17-20 25 6z" fill="#dfe6fb"/>
+            <path d="M0 430 90 350l70 42 90-66 110 74 90-50 150 80z" fill="#22337a"/>
+            <path id="trail" d="M60 402C140 372 250 386 262 330S150 262 236 226s158 6 146-50-60-36-10-114" fill="none" stroke="#5a689f" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round"/>
+            <path id="trailOn" class="go" d="M60 402C140 372 250 386 262 330S150 262 236 226s158 6 146-50-60-36-10-114" fill="none" stroke="#f5b932" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <button type="button" class="camp" role="tab" id="s1" aria-controls="q1" aria-selected="true">1<span>Register</span></button>
+          <button type="button" class="camp" role="tab" id="s2" aria-controls="q2" aria-selected="false">2<span>Product listing</span></button>
+          <button type="button" class="camp" role="tab" id="s3" aria-controls="q3" aria-selected="false">3<span>Tender padhna</span></button>
+          <button type="button" class="camp" role="tab" id="s4" aria-controls="q4" aria-selected="false">4<span>Bid submit</span></button>
+        </div>
+        <div class="cl-p">
+          <div class="st-p" id="q1" role="tabpanel" aria-labelledby="s1">
+            <h3>Registration ke liye aap kitne taiyar hain?</h3><p>Jo aapke paas hai us par tick kijiye.</p>
+            <div class="ck" id="docs">
+              <label><input type="checkbox">PAN card</label>
+              <label><input type="checkbox">Bank account</label>
+              <label><input type="checkbox">Aadhaar se juda mobile number</label>
+              <label><input type="checkbox"><span>GST number <small>(agar laagu ho)</small></span></label>
+            </div>
+            <div class="bar"><i id="docBar"></i></div><p class="st-out" id="docOut" aria-live="polite"></p>
+          </div>
+          <div class="st-p" id="q2" role="tabpanel" aria-labelledby="s2">
+            <h3>Aapko steel ki office almirah bechni hai. Kaunsi category?</h3><p>Ek chuniye. Galat category mein sahi buyer aapko dhoondh nahi paata.</p>
+            <div class="op" id="catQ">
+              <button type="button" data-why="Raw steel alag category hai. Buyer taiyar almirah khoj raha hai.">Steel aur metal</button>
+              <button type="button" data-ok data-why="Buyer almirah ko furniture mein hi khojta hai.">Office furniture</button>
+              <button type="button" data-why="Is mein almirah khojne wala buyer nahi aayega.">Office stationery</button>
+            </div>
+            <p class="st-out" id="catOut" aria-live="polite"></p>
+          </div>
+          <div class="st-p" id="q3" role="tabpanel" aria-labelledby="s3">
+            <h3>Bid daalne se pehle yeh 3 sharten padhiye</h3><p>Kisi par bhi click karke matlab dekhiye.</p>
+            <div class="fl">
+              <details open><summary>Turnover</summary><p>Buyer pooch sakta hai ki aapka saalana business kam se kam kitna hai.</p></details>
+              <details><summary>EMD</summary><p>Bid ke saath jama hone wali security raqam. Kuch bids mein lagti hai, kuch mein nahi.</p></details>
+              <details><summary>Past experience</summary><p>Kya aapne pehle aisa maal supply kiya hai? Kai bids mein iska saboot maanga jata hai.</p></details>
+            </div>
+            <a href="/tenders.html">Asli tenders kholkar dekhiye</a>
+          </div>
+          <div class="st-p" id="q4" role="tabpanel" aria-labelledby="s4">
+            <h3>Apna bid rate nikaliye</h3><p>Slider ghumaiye aur rate badalta dekhiye.</p>
+            <div class="rg">
+              <label><span>Ek piece ki aapki cost <b id="rCostV"></b></span><input type="range" id="rCost" min="100" max="10000" step="100" value="2000"></label>
+              <label><span>Aapka margin <b id="rMarginV"></b></span><input type="range" id="rMargin" min="2" max="40" value="12"></label>
+            </div>
+            <div class="rt" aria-live="polite"><span>GST ke saath rate<br><small id="rProfit"></small></span><strong id="rOut"></strong></div>
+            <small>Example, GST 18% maan kar. Asli GST aapke product par depend karta hai, aur delivery ka kharcha cost mein jodiye.</small>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- LIVE TENDERS -->
+    <section class="hm-sec hm-tint" id="board">
+      <div class="hm">
+        <div class="tn-h"><h2 data-rise>Sarkar abhi yeh khareed rahi hai</h2><span id="bdCount"></span></div>
+        <div class="bd-p" id="bdCats"><button type="button" data-cat="" aria-pressed="true">Sabhi</button></div>
+        <div class="bd-l" id="bdList" aria-live="polite"><p class="bd-r">Tenders aa rahe hain…</p></div>
+        <a class="bd-all" id="bdAll" href="/tenders.html">Saare tenders dekhiye</a>
+      </div>
+    </section>
+
+    <!-- CURRICULUM -->
+    <section class="hm-sec" id="curriculum">
+      <div class="hm">
+        <h2>10 modules, dono courses mein same</h2>
+        <p class="sub">Aap kaun hain? Chuniye, aur dekhiye kaunse modules aapke sabse zyada kaam ke hain.</p>
+        <div class="pk" id="whoPick">
+          <button type="button" data-who="shop" aria-pressed="false">Dukaandaar</button><button type="button" data-who="maker" aria-pressed="false">Manufacturer</button><button type="button" data-who="job" aria-pressed="false">Job karta hoon</button><button type="button" data-who="fresh" aria-pressed="false">Bilkul naya hoon</button>
+        </div>
+        <p class="pk-out" id="whoOut" aria-live="polite"></p>
+        <div class="mods" id="mods"></div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="hm-sec hm-tint" id="faq">
+      <div class="hm fq">
+        <div><h2>Aapke sawal</h2><p class="sub">Jawab nahi mila? Seedha pooch lijiye.</p><a class="wa-link" href="https://wa.me/918007974088?text=Hi%2C%20GeM%20course%20ke%20baare%20mein%20puchna%20tha." target="_blank" rel="noopener">WhatsApp par poochiye</a></div>
         <div class="faqs">
           <div class="faq"><button class="faq-q" aria-expanded="false"><span>Live aur Recorded mein se kaunsa lein?</span><span class="plus">+</span></button><div class="faq-a"><div><p>If you want to learn live with an instructor and ask questions in every class, take the Live Course (₹2,999). If joining classes at a fixed time is hard, take the Recorded Course (₹999). It has one live session at the end to clear everyone’s doubts.</p></div></div></div>
           <div class="faq"><button class="faq-q" aria-expanded="false"><span>Kya beginners yeh course kar sakte hain?</span><span class="plus">+</span></button><div class="faq-a"><div><p>Yes. Both courses are designed from scratch. It works even if you know nothing about GeM yet.</p></div></div></div>
@@ -288,17 +207,23 @@
           <div class="faq"><button class="faq-q" aria-expanded="false"><span>Kya orders milna guaranteed hai?</span><span class="plus">+</span></button><div class="faq-a"><div><p>No. The course teaches the process: registration, documents and bidding. Getting orders depends on bid conditions, pricing and the buyer’s evaluation.</p></div></div></div>
           <div class="faq"><button class="faq-q" aria-expanded="false"><span>Payment ke baad kya hoga?</span><span class="plus">+</span></button><div class="faq-a"><div><p>As soon as payment is confirmed, you’ll get course access and other details on WhatsApp. If you have any questions, ask us on WhatsApp.</p></div></div></div>
         </div>
-      </section>
-    </main>
-  </div>
+      </div>
+    </section>
+
+    <section class="he" data-peak>
+      <div class="hm"><h2>Pehla kadam aaj rakhiye.</h2><a class="btn btn-lg" href="#courses">Course chuniye</a></div>
+    </section>
+  </main>
 
   <!-- FOOTER -->
-  <footer>
-    <p><strong>The Growth Adda</strong></p>
-    <p>Independent GeM learning platform. Not affiliated with Government e-Marketplace.</p>
-    <p>Course participation does not guarantee tender eligibility, award or income.</p>
-    <p style="margin-top:.6rem"><a href="gem-live-course.html">Live Course</a> &nbsp;·&nbsp; <a href="gem-recorded-course.html">Recorded Course</a> &nbsp;·&nbsp; <a href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener">Instagram</a></p>
-    <p style="margin-top:.4rem">© 2026 The Growth Adda</p>
+  <footer class="gf">
+    <div class="gf-in">
+      <div class="gf-b"><a class="gx-logo" href="/index.html"><img src="/assets/mark-light.svg" alt="" width="34" height="28">The Growth Adda</a><p>GeM par business karna, Hindi mein.</p></div>
+      <nav aria-label="Courses"><b>Courses</b><a href="/gem-live-course.html">Live Course</a><a href="/gem-recorded-course.html">Recorded Course</a></nav>
+      <nav aria-label="Tenders"><b>Tenders</b><a href="/tenders.html">Khule tenders</a><a href="/tenders.html#pricing">Pro plans</a><a href="/tender-account.html">Mere tenders</a></nav>
+      <nav aria-label="Contact"><b>Baat kariye</b><a href="https://wa.me/918007974088" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+918007974088">+91 80079 74088</a><a href="mailto:contact@thegrowthadda.in">contact@thegrowthadda.in</a><a href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener">Instagram</a></nav>
+    </div>
+    <p class="gf-s">The Growth Adda is an independent platform, not affiliated with Government e-Marketplace. Courses do not guarantee tender eligibility, award or income. Always check the original bid document before bidding. © 2026 The Growth Adda</p>
   </footer>
 
   <!-- FLOATING WHATSAPP -->
@@ -306,7 +231,8 @@
     <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
   </a>
 
-  <script src="js/course.js"></script>
+  <script src="js/course.js?v=20261230b"></script>
+  <script src="js/home.js?v=20261230q"></script>
   <script>
     // WhatsApp → Contact
     document.addEventListener('click', function (e) {

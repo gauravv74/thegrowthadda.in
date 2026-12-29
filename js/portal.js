@@ -2,6 +2,9 @@
  * Needs supabase-js UMD loaded first. Config comes from /api/config (Vercel env vars). */
 (function () {
   'use strict';
+  // Our own number, filled in so Razorpay skips its contact screen and opens on the QR / UPI options.
+  // The server never saves it as the buyer's (OUR_PHONE in api/_lib.js, js/checkout.js): keep all three the same.
+  var OUR_PHONE = '+918007974088';
   var state = { cfg: null, sb: null, readyP: null };
 
   function ready() {
@@ -68,10 +71,10 @@
         var rzp = new window.Razorpay({
           key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency,
           name: 'The Growth Adda', description: o.course_title,
-          prefill: { email: o.email }, theme: { color: '#f2b63c' },
+          prefill: { contact: OUR_PHONE, email: o.email }, theme: { color: '#f5b932' },
           handler: function (resp) {
             if (window.tgaTrack) tgaTrack('paid', courseId);
-            api('/api/verify-payment', { body: resp }).then(function (v) { v.amount = o.amount / 100; resolve(v); }, reject);
+            api('/api/verify-payment', { body: resp }).then(function (v) { v.amount = o.amount / 100; v.resp = resp; resolve(v); }, reject);
           },
           modal: { ondismiss: function () { reject(Object.assign(new Error('Payment cancelled'), { cancelled: true })); } },
         });
@@ -80,6 +83,12 @@
         if (window.tgaTrack) tgaTrack('order', courseId);
       });
     }).then(function (v) {
+      // WhatsApp number still missing: the thank-you page asks for it (and counts the sale), then opens the course.
+      if (v.need_phone && /^gem-(recorded|live)$/.test(v.course_id)) {
+        try { localStorage.setItem('tga_paid', JSON.stringify(v.resp)); } catch (e) {}
+        location.href = '/thank-you.html?c=' + v.course_id.slice(4) + '&v=' + v.amount + '&portal=1&oid=' + encodeURIComponent(v.resp.razorpay_order_id);
+        return;
+      }
       try { if (window.fbq) fbq('track', 'Purchase', { content_name: courseId, value: v.amount, currency: 'INR' }); } catch (e) {}
       location.href = '/learn.html?c=' + encodeURIComponent(v.course_id) + '&welcome=1';
     }, function (e) {
@@ -119,5 +128,5 @@
     if (b) b.onclick = logout;
   }
 
-  window.TGA = { nav: nav, ready: ready, session: session, requireLogin: requireLogin, api: api, buy: buy, logout: logout, safeNext: safeNext, rupees: rupees, esc: esc, toast: toast };
+  window.TGA = { PHONE: OUR_PHONE, nav: nav, ready: ready, session: session, requireLogin: requireLogin, api: api, buy: buy, logout: logout, safeNext: safeNext, rupees: rupees, esc: esc, toast: toast };
 })();

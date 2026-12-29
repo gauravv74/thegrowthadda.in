@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#1a2456">
+  <meta name="theme-color" content="#101a43">
   <title>Payment Successful | The Growth Adda</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
   <!-- Meta Pixel: Purchase fires once per browser session (Razorpay redirects here after a successful payment) -->
   <script>
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -38,9 +38,9 @@
     })();
   </script>
   <style>
-    :root { --navy: #1a2456; --amber: #FFB224; --green: #2FB463; --ink: #0E1016; --muted: #5A5F6B; }
+    :root { --navy: #101a43; --amber: #f5b932; --green: #2FB463; --ink: #0E1016; --muted: #5A5F6B; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: "Noto Sans Devanagari", system-ui, sans-serif; background: #F6F4EF; color: var(--ink); min-height: 100vh;
+    body { font-family: "Noto Sans Devanagari", system-ui, sans-serif; background: #eef1fa; color: var(--ink); min-height: 100vh;
       display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
     .card { width: 100%; max-width: 480px; background: #fff; border-radius: 24px; padding: 32px 24px; text-align: center;
       box-shadow: 0 20px 60px rgba(26, 36, 86, .12); }
@@ -49,7 +49,7 @@
     h1 { font-size: 28px; line-height: 1.2; color: var(--navy); }
     .sub { color: var(--muted); margin-top: 8px; font-size: 16px; }
     ol { list-style: none; text-align: left; margin: 24px 0; display: grid; gap: 12px; }
-    li { display: flex; gap: 12px; align-items: flex-start; background: #F6F4EF; border-radius: 14px; padding: 14px; font-size: 16px; }
+    li { display: flex; gap: 12px; align-items: flex-start; background: #eef1fa; border-radius: 14px; padding: 14px; font-size: 16px; }
     li b { display: block; }
     li span.n { flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--amber); font-weight: 800; display: flex;
       align-items: center; justify-content: center; }
@@ -66,6 +66,8 @@
     .fine a { color: inherit; }
   </style>
   <script src="/js/track.js" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/theme.css?v=20261230c">
 </head>
 <body>
   <main class="card">
@@ -114,7 +116,7 @@
       d[0].innerHTML = '<b>Email check kariye 📧</b>Course access ka mail bhej diya hai (Spam/Promotions folder bhi dekh lijiye).';
       if (TGA_COURSE.key === 'recorded') d[1].innerHTML = '<b>Videos dekhiye</b>Usi email se login kariye (6-digit code) aur turant lectures shuru kariye.';
       var go = document.createElement('a');
-      go.className = 'wa'; go.style.background = '#1a2456'; go.style.marginBottom = '10px';
+      go.className = 'wa'; go.style.background = '#101a43'; go.style.marginBottom = '10px';
       go.href = '/login.html?next=' + encodeURIComponent('/learn.html?c=' + (TGA_COURSE.key === 'recorded' ? 'gem-recorded' : 'gem-live'));
       go.textContent = TGA_COURSE.key === 'recorded' ? '▶️ Abhi course kholiye' : '📚 Mera course kholiye';
       var w = document.querySelector('.wa'); w.parentNode.insertBefore(go, w);

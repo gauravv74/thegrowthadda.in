@@ -38,13 +38,13 @@
     '.bx{background:#fff;border-radius:18px;max-width:400px;width:100%;padding:24px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:inherit;text-align:center}' +
     '.bx p{margin:0;font-size:1rem;line-height:1.5}.bx .btn{width:100%;justify-content:center;margin-top:14px}' +
     '.bx .bx-l{border:0;background:none;color:#666;font:inherit;font-size:.9rem;margin-top:14px;text-decoration:underline;cursor:pointer}' +
-    '.bx .bx-s{width:34px;height:34px;margin:0 auto 12px;border:4px solid #eee;border-top-color:#f2b63c;border-radius:50%;animation:bxs .8s linear infinite}@keyframes bxs{to{transform:rotate(360deg)}}';
+    '.bx .bx-s{width:34px;height:34px;margin:0 auto 12px;border:4px solid #eee;border-top-color:#f5b932;border-radius:50%;animation:bxs .8s linear infinite}@keyframes bxs{to{transform:rotate(360deg)}}';
   css.textContent += '.rx-back{position:fixed;inset:0;background:rgba(10,14,30,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9999}' +
     '.rx{position:relative;background:#fff;color:#18181b;border-radius:22px 22px 0 0;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:22px 20px calc(18px + env(safe-area-inset-bottom));font-family:inherit;box-shadow:0 -12px 50px rgba(0,0,0,.3);animation:rxu .25s ease-out}' +
     '@keyframes rxu{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}@media(min-width:560px){.rx-back{align-items:center;padding:16px}.rx{border-radius:22px}}@media(prefers-reduced-motion:reduce){.rx{animation:none}}' +
     '.rx-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;color:#57534e;cursor:pointer}' +
     '.rx h2{margin:0 36px 6px 0;font-size:1.3rem;line-height:1.25;font-weight:900}.rx-sub{margin:0;color:#57534e;font-size:.95rem;line-height:1.45}' +
-    '.rx ul{list-style:none;margin:14px 0 0;padding:12px 14px;background:#fff8e6;border:1px solid rgba(242,182,60,.45);border-radius:14px;display:grid;gap:7px;font-size:.93rem;line-height:1.4}.rx li{display:flex;gap:8px}' +
+    '.rx ul{list-style:none;margin:14px 0 0;padding:12px 14px;background:#fff8e6;border:1px solid rgba(245,185,50,.45);border-radius:14px;display:grid;gap:7px;font-size:.93rem;line-height:1.4}.rx li{display:flex;gap:8px}' +
     '.rx .btn{display:flex;width:100%;justify-content:center;margin-top:14px;font-size:1.08rem;padding:.95rem 1rem}' +
     '.rx-l{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:#3f3f46;font:inherit;font-size:.92rem;font-weight:700;text-decoration:underline;cursor:pointer}' +
     '.rx-n{margin:4px 0 0;font-size:.8rem;line-height:1.45;color:#57534e;text-align:center}';
@@ -71,7 +71,7 @@
     var rzp = new window.Razorpay({
       key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency,
       name: 'The Growth Adda', description: o.course_title,
-      prefill: { contact: OUR_PHONE, email: o.email || undefined }, theme: { color: '#f2b63c' },
+      prefill: { contact: OUR_PHONE, email: o.email || undefined }, theme: { color: '#f5b932' },
       notes: { course_id: course },
       handler: function (resp) {
         if (paid) return; paid = true;

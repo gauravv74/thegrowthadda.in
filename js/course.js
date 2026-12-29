@@ -17,7 +17,7 @@
   var html = M.map(function (m, i) {
     var lessons = m[2].map(function (l, j) {
       var first = i === 0 && j === 0;
-      return '<div class="lesson"><span class="ico">' + (first ? '▶' : '📄') + '</span><div><strong>' + l[0] + (first ? ' <i>Intro</i>' : '') + '</strong><span>' + l[1] + '</span></div></div>';
+      return '<div class="lesson"><span class="ico">' + (j + 1) + '</span><div><strong>' + l[0] + (first ? ' <i>Intro</i>' : '') + '</strong><span>' + l[1] + '</span></div></div>';
     }).join('');
     return '<div class="mod' + (i === 0 ? ' open' : '') + '"><button class="mod-h" aria-expanded="' + (i === 0) + '"><span class="mod-n">' + (i + 1) + '</span><span class="mod-t">' + m[0] + '<small>' + m[1] + ' · ' + m[2].length + ' topics</small></span><span class="chev">' + chev + '</span></button><div class="mod-b"><div>' + lessons + '</div></div></div>';
   }).join('');
@@ -50,3 +50,32 @@ document.querySelectorAll('.faq-q').forEach(function (btn) {
   }
   window.addEventListener('scroll', spy, { passive: true }); spy();
 })();
+
+// The section guide becomes a tab bar under the header
+(function () {
+  var g = document.querySelector('.layout > .guide'); if (!g) return;
+  var bar = document.createElement('div'); bar.className = 'guide-tabs';
+  g.parentNode.parentNode.insertBefore(bar, g.parentNode); bar.appendChild(g);
+  var box = g.querySelector('.guide-box');
+  window.addEventListener('scroll', function () {
+    var on = g.querySelector('a.on'); if (!on || box.scrollWidth <= box.clientWidth) return;
+    var x = on.offsetLeft - box.offsetLeft - 16; if (Math.abs(box.scrollLeft - x) > 8) box.scrollLeft = x;
+  }, { passive: true });
+})();
+
+// "Our approach" rows become tabs
+document.querySelectorAll('.layout .rows').forEach(function (box, k) {
+  var rows = [].slice.call(box.children); if (rows.length < 2) return;
+  var bar = document.createElement('div'); bar.className = 'tabs'; bar.setAttribute('role', 'tablist');
+  var tabs = rows.map(function (r, i) {
+    var b = document.createElement('button'), h = r.querySelector('.row-h');
+    b.type = 'button'; b.setAttribute('role', 'tab'); b.id = 'rt' + k + i; r.id = 'rp' + k + i;
+    b.setAttribute('aria-controls', r.id); r.setAttribute('role', 'tabpanel'); r.setAttribute('aria-labelledby', b.id);
+    b.textContent = h.lastChild.textContent.trim();
+    b.onclick = function () { pick(i); };
+    b.onkeydown = function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { var n = (i + d + rows.length) % rows.length; pick(n); tabs[n].focus(); } };
+    bar.appendChild(b); return b;
+  });
+  function pick(n) { tabs.forEach(function (b, i) { b.setAttribute('aria-selected', i === n); b.tabIndex = i === n ? 0 : -1; rows[i].hidden = i !== n; }); }
+  box.classList.add('tabbed'); box.parentNode.insertBefore(bar, box); pick(0);
+});

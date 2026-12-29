@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2C3777">
+  <meta name="theme-color" content="#1b2a66">
   <meta name="color-scheme" content="light">
   <meta name="format-detection" content="telephone=no">
   <meta name="robots" content="index, follow">
@@ -14,8 +14,8 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/styles.css?v=20261230a">
   <style>
     /* ── Page-level overrides ── */
     * { box-sizing: border-box; }
@@ -32,9 +32,9 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
     .lp2-brand { display: flex; align-items: center; gap: 0.625rem; text-decoration: none; }
-    .lp2-brand span { font-size: 1rem; font-weight: 700; color: #223072; }
+    .lp2-brand span { font-size: 1rem; font-weight: 700; color: #101a43; }
     .lp2-header-btn {
-      background: #f2b63c; color: #1c2340;
+      background: #f5b932; color: #1c2340;
       font-size: 0.9375rem; font-weight: 700;
       padding: 0.625rem 1.5rem;
       border-radius: 8px; text-decoration: none;
@@ -42,11 +42,11 @@
       border: none; cursor: pointer;
       transition: background 0.2s;
     }
-    .lp2-header-btn:hover { background: #e4a52c; }
+    .lp2-header-btn:hover { background: #ffcb52; }
 
     /* HERO */
     .lp2-hero {
-      background: linear-gradient(135deg, #1a2456 0%, #2c3777 60%, #1a2456 100%);
+      background: linear-gradient(135deg, #101a43 0%, #1b2a66 60%, #101a43 100%);
       padding: 4rem 1.5rem 5rem;
       text-align: center;
       color: #fff;
@@ -55,9 +55,9 @@
 
     .lp2-pill {
       display: inline-flex; align-items: center; gap: 0.5rem;
-      background: rgba(242,182,60,0.18);
-      border: 1px solid rgba(242,182,60,0.4);
-      color: #ffd25a;
+      background: rgba(245,185,50,0.18);
+      border: 1px solid rgba(245,185,50,0.4);
+      color: #ffcb52;
       font-size: 0.875rem; font-weight: 600;
       padding: 0.4rem 1.1rem; border-radius: 50px;
       margin-bottom: 1.75rem;
@@ -68,7 +68,7 @@
       font-weight: 800; line-height: 1.18;
       color: #fff; margin: 0 0 1.25rem;
     }
-    .lp2-hero h1 span { color: #f2b63c; display: block; }
+    .lp2-hero h1 span { color: #f5b932; display: block; }
 
     .lp2-hero p {
       font-size: clamp(1rem, 2.5vw, 1.1875rem);
@@ -96,14 +96,14 @@
       margin-bottom: 1.75rem;
     }
     .lp2-btn-primary {
-      background: #f2b63c; color: #1c2340;
+      background: #f5b932; color: #1c2340;
       font-size: 1.125rem; font-weight: 800;
       padding: 1rem 2.5rem; border-radius: 10px;
       text-decoration: none; border: none; cursor: pointer;
       transition: all 0.2s;
-      box-shadow: 0 4px 20px rgba(242,182,60,0.4);
+      box-shadow: 0 4px 20px rgba(245,185,50,0.4);
     }
-    .lp2-btn-primary:hover { background: #e4a52c; transform: translateY(-2px); }
+    .lp2-btn-primary:hover { background: #ffcb52; transform: translateY(-2px); }
     .lp2-btn-secondary {
       background: transparent; color: #fff;
       font-size: 1.0625rem; font-weight: 600;
@@ -112,7 +112,7 @@
       border: 2px solid rgba(255,255,255,0.3);
       transition: all 0.2s;
     }
-    .lp2-btn-secondary:hover { border-color: #f2b63c; color: #f2b63c; }
+    .lp2-btn-secondary:hover { border-color: #f5b932; color: #f5b932; }
 
     .lp2-secure {
       font-size: 0.875rem; color: rgba(255,255,255,0.6);
@@ -132,7 +132,7 @@
     }
     @media(min-width:600px){ .lp2-stats-inner { grid-template-columns: repeat(4,1fr); } }
     .lp2-stat { text-align: center; padding: 1.25rem; border-radius: 12px; background: #f5f7fc; }
-    .lp2-stat-num { font-size: 2rem; font-weight: 800; color: #f2b63c; line-height: 1; margin-bottom: 0.25rem; }
+    .lp2-stat-num { font-size: 2rem; font-weight: 800; color: #f5b932; line-height: 1; margin-bottom: 0.25rem; }
     .lp2-stat-label { font-size: 0.875rem; color: #6b7390; font-weight: 500; }
 
     /* SECTIONS */
@@ -142,11 +142,11 @@
 
     .lp2-section-label {
       font-size: 0.8125rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.1em; color: #f2b63c; margin-bottom: 0.75rem;
+      letter-spacing: 0.1em; color: #f5b932; margin-bottom: 0.75rem;
     }
     .lp2-section h2 {
       font-size: clamp(1.5rem, 3.5vw, 2.25rem);
-      font-weight: 800; color: #223072;
+      font-weight: 800; color: #101a43;
       margin: 0 0 0.75rem; line-height: 1.25;
     }
     .lp2-section .lp2-sub {
@@ -163,9 +163,9 @@
       border-radius: 14px; padding: 1.75rem;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .lp2-feat:hover { border-color: #f2b63c; box-shadow: 0 4px 20px rgba(242,182,60,0.15); }
+    .lp2-feat:hover { border-color: #f5b932; box-shadow: 0 4px 20px rgba(245,185,50,0.15); }
     .lp2-feat-icon { font-size: 2rem; margin-bottom: 0.875rem; }
-    .lp2-feat h3 { font-size: 1.125rem; font-weight: 700; color: #223072; margin: 0 0 0.5rem; }
+    .lp2-feat h3 { font-size: 1.125rem; font-weight: 700; color: #101a43; margin: 0 0 0.5rem; }
     .lp2-feat p { font-size: 0.9375rem; color: #6b7390; line-height: 1.6; margin: 0; }
 
     /* CURRICULUM */
@@ -179,23 +179,23 @@
       display: flex; gap: 1rem; align-items: flex-start;
     }
     .lp2-mod-num {
-      background: #f2b63c; color: #1c2340;
+      background: #f5b932; color: #1c2340;
       font-size: 0.8125rem; font-weight: 800;
       min-width: 36px; height: 36px;
       border-radius: 8px;
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0;
     }
-    .lp2-mod-text h4 { font-size: 1rem; font-weight: 700; color: #223072; margin: 0 0 0.25rem; }
+    .lp2-mod-text h4 { font-size: 1rem; font-weight: 700; color: #101a43; margin: 0 0 0.25rem; }
     .lp2-mod-text p { font-size: 0.875rem; color: #6b7390; margin: 0; line-height: 1.5; }
 
     /* PRICING */
     .lp2-pricing-section {
-      background: linear-gradient(135deg, #1a2456 0%, #2c3777 100%);
+      background: linear-gradient(135deg, #101a43 0%, #1b2a66 100%);
       padding: 4rem 1.5rem;
     }
     .lp2-pricing-head { text-align: center; margin-bottom: 3rem; }
-    .lp2-pricing-head .lp2-section-label { color: #f2b63c; }
+    .lp2-pricing-head .lp2-section-label { color: #f5b932; }
     .lp2-pricing-head h2 { color: #fff; font-size: clamp(1.5rem,3.5vw,2.25rem); margin: 0 0 0.75rem; }
     .lp2-pricing-head p { color: rgba(255,255,255,0.75); font-size: 1.0625rem; }
 
@@ -213,21 +213,21 @@
     }
     .lp2-card-popular {
       position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
-      background: #f2b63c; color: #1c2340;
+      background: #f5b932; color: #1c2340;
       font-size: 0.8125rem; font-weight: 800;
       padding: 0.35rem 1.25rem; border-radius: 50px;
       text-transform: uppercase; letter-spacing: 0.05em;
       white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(242,182,60,0.5);
+      box-shadow: 0 4px 14px rgba(245,185,50,0.5);
     }
-    .lp2-card-featured { border: 3px solid #f2b63c; }
+    .lp2-card-featured { border: 3px solid #f5b932; }
 
     .lp2-card-type {
       font-size: 0.8125rem; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.08em; color: #6b7390; margin-bottom: 0.5rem;
     }
-    .lp2-card h3 { font-size: 1.5rem; font-weight: 800; color: #223072; margin: 0 0 1.5rem; }
-    .lp2-card-price { font-size: 3rem; font-weight: 900; color: #223072; line-height: 1; margin-bottom: 0.375rem; }
+    .lp2-card h3 { font-size: 1.5rem; font-weight: 800; color: #101a43; margin: 0 0 1.5rem; }
+    .lp2-card-price { font-size: 3rem; font-weight: 900; color: #101a43; line-height: 1; margin-bottom: 0.375rem; }
     .lp2-card-price-note { font-size: 0.875rem; color: #6b7390; margin-bottom: 1.75rem; }
 
     .lp2-card-features {
@@ -262,7 +262,7 @@
       color: #6b7390; text-decoration: none;
       transition: color 0.2s;
     }
-    .lp2-card-ask:hover { color: #223072; }
+    .lp2-card-ask:hover { color: #101a43; }
 
     .lp2-card-note { font-size: 0.8125rem; color: #aab0c6; text-align: center; margin-top: 0.75rem; }
 
@@ -281,7 +281,7 @@
     /* FAQ */
     .lp2-faq-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); }
     .lp2-faq-item { background: #fff; border: 1.5px solid #e7eaf2; border-radius: 14px; padding: 1.75rem; }
-    .lp2-faq-item h3 { font-size: 1rem; font-weight: 700; color: #223072; margin: 0 0 0.75rem; }
+    .lp2-faq-item h3 { font-size: 1rem; font-weight: 700; color: #101a43; margin: 0 0 0.75rem; }
     .lp2-faq-item p { font-size: 0.9375rem; color: #6b7390; line-height: 1.65; margin: 0; }
 
     /* FINAL CTA */
@@ -294,7 +294,7 @@
       max-width: 680px; margin: 0 auto;
       box-shadow: 0 4px 30px rgba(34,48,114,0.08);
     }
-    .lp2-final-box h2 { font-size: clamp(1.375rem,3vw,2rem); font-weight: 800; color: #223072; margin: 0 0 0.875rem; }
+    .lp2-final-box h2 { font-size: clamp(1.375rem,3vw,2rem); font-weight: 800; color: #101a43; margin: 0 0 0.875rem; }
     .lp2-final-box p { font-size: 1.0625rem; color: #6b7390; margin: 0 0 2rem; line-height: 1.6; }
     .lp2-final-trust { font-size: 0.875rem; color: #aab0c6; margin-top: 1.25rem; }
 
@@ -306,17 +306,19 @@
     .lp2-footer p { font-size: 0.8125rem; color: #aab0c6; margin: 0.375rem 0; line-height: 1.6; }
   </style>
   <script src="/js/track.js" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/theme.css?v=20261230c">
+  <link rel="stylesheet" href="/css/shell.css?v=20261230q"><script src="/js/shell.js?v=20261230q" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <!-- HEADER -->
-  <header class="lp2-header">
-    <a class="lp2-brand" href="index.html">
-      <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1b2a63"/><rect x="8.5" y="21" width="5.4" height="10.5" rx="2.7" fill="#f2b63c"/><rect x="17.3" y="16" width="5.4" height="15.5" rx="2.7" fill="#f2b63c"/><rect x="26.1" y="11" width="5.4" height="20.5" rx="2.7" fill="#ffd25a"/><path d="M9 26 L16.5 20.5 L24 15.5 L31 9.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25.5 9 L31.5 9 L31.5 15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>The Growth Adda</span>
-    </a>
-    <a class="lp2-header-btn" href="#enroll">Enroll Now</a>
+  <header class="gx">
+    <div class="gx-in">
+      <a class="gx-logo" href="/index.html"><img src="/assets/mark-dark.svg" alt="" width="34" height="28">The Growth Adda</a>
+      <div class="gx-right"><a class="btn gx-cta" href="#enroll">Enroll</a></div>
+    </div>
   </header>
 
   <main id="main">
@@ -609,10 +611,14 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="lp2-footer">
-    <p><a href="index.html" style="color:#223072;font-weight:600;">The Growth Adda</a> &nbsp;·&nbsp; <a href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener" style="color:#6b7390;">@thegrowthadda.in</a></p>
-    <p>The Growth Adda is an independent education platform, not affiliated with Government e-Marketplace. Course participation does not guarantee tender eligibility, award or income.</p>
-    <p>© 2026 The Growth Adda</p>
+  <footer class="gf">
+    <div class="gf-in">
+      <div class="gf-b"><a class="gx-logo" href="/index.html"><img src="/assets/mark-light.svg" alt="" width="34" height="28">The Growth Adda</a><p>GeM par business karna, Hindi mein.</p></div>
+      <nav aria-label="Courses"><b>Courses</b><a href="/gem-live-course.html">Live Course</a><a href="/gem-recorded-course.html">Recorded Course</a></nav>
+      <nav aria-label="Tenders"><b>Tenders</b><a href="/tenders.html">Khule tenders</a><a href="/tenders.html#pricing">Pro plans</a><a href="/tender-account.html">Mere tenders</a></nav>
+      <nav aria-label="Contact"><b>Baat kariye</b><a href="https://wa.me/918007974088" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+918007974088">+91 80079 74088</a><a href="mailto:contact@thegrowthadda.in">contact@thegrowthadda.in</a><a href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener">Instagram</a></nav>
+    </div>
+    <p class="gf-s">The Growth Adda is an independent platform, not affiliated with Government e-Marketplace. Courses do not guarantee tender eligibility, award or income. Always check the original bid document before bidding. © 2026 The Growth Adda</p>
   </footer>
 
   <script>

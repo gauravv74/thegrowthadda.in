@@ -8,25 +8,35 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-  <link rel="stylesheet" href="css/course.css">
-  <link rel="stylesheet" href="css/portal.css">
-  <link rel="stylesheet" href="css/tenders.css?v=20261212b">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/course.css?v=20261230a">
+  <link rel="stylesheet" href="css/portal.css?v=20261230a">
+  <link rel="stylesheet" href="css/tenders.css?v=20261230p">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script src="js/portal.js" defer></script>
-  <script src="js/tenders.js?v=20261212c" defer></script>
+  <script src="js/portal.js?v=20261230p" defer></script>
+  <script src="js/tenders.js?v=20261230p" defer></script>
   <script src="/js/track.js" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/theme.css?v=20261230c">
+  <link rel="stylesheet" href="/css/shell.css?v=20261230q"><script src="/js/shell.js?v=20261230q" defer></script>
 </head>
 <body class="t-page">
-  <header class="nav">
-    <div class="nav-in" style="max-width:1160px">
-      <a class="brand" href="index.html"><img src="assets/favicon.svg" alt=""><div>The Growth Adda<small>GeM Tenders</small></div></a>
-      <nav class="nav-links" aria-label="Main">
+  <header class="gx">
+    <div class="gx-in">
+      <a class="gx-logo" href="/index.html"><img src="/assets/mark-dark.svg" alt="" width="34" height="28">The Growth Adda</a>
+      <nav class="gx-menu" id="gxMenu" aria-label="Main">
         <a href="/tenders.html" class="on">Tenders</a>
-        <a href="/tenders.html#pricing">Pricing</a>
-        <a href="/index.html">Courses</a>
+        <details class="gx-drop">
+          <summary>Courses</summary>
+          <div class="gx-panel">
+            <a href="/gem-live-course.html"><b>Live Course</b><span>Teacher ke saath, live doubts</span><em>₹2,999</em></a>
+            <a href="/gem-recorded-course.html"><b>Recorded Course</b><span>Apne time par dekhiye</span><em>₹999</em></a>
+          </div>
+        </details>
+        <a href="/index.html#how">GeM ke 4 steps</a>
+        <a href="/my-courses.html">My courses</a>
       </nav>
-      <div class="t-nav-right" id="navRight"></div>
+      <div class="gx-right"><div class="t-nav-right" id="navRight"></div><button class="gx-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gxMenu"><i></i><i></i></button></div>
     </div>
   </header>
 
@@ -44,9 +54,14 @@
     </div>
   </div>
 
-  <footer>
-    <p><strong>The Growth Adda</strong> · GeM Tenders</p>
-    <p>Always check the original bid document on GeM before bidding. The Growth Adda is not affiliated with GeM.</p>
+  <footer class="gf">
+    <div class="gf-in">
+      <div class="gf-b"><a class="gx-logo" href="/index.html"><img src="/assets/mark-light.svg" alt="" width="34" height="28">The Growth Adda</a><p>GeM par business karna, Hindi mein.</p></div>
+      <nav aria-label="Courses"><b>Courses</b><a href="/gem-live-course.html">Live Course</a><a href="/gem-recorded-course.html">Recorded Course</a></nav>
+      <nav aria-label="Tenders"><b>Tenders</b><a href="/tenders.html">Khule tenders</a><a href="/tenders.html#pricing">Pro plans</a><a href="/tender-account.html">Mere tenders</a></nav>
+      <nav aria-label="Contact"><b>Baat kariye</b><a href="https://wa.me/918007974088" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+918007974088">+91 80079 74088</a><a href="mailto:contact@thegrowthadda.in">contact@thegrowthadda.in</a><a href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener">Instagram</a></nav>
+    </div>
+    <p class="gf-s">The Growth Adda is an independent platform, not affiliated with Government e-Marketplace. Courses do not guarantee tender eligibility, award or income. Always check the original bid document before bidding. © 2026 The Growth Adda</p>
   </footer>
 
 <script>
@@ -63,21 +78,21 @@ document.addEventListener('DOMContentLoaded', function () {
     var c = TT.closes(T.end_at), cat = CATS[T.category] || { emoji: '📦', label: 'Other', id: 'other' }, loc = where(T);
     document.title = TT.titleOf(T) + ' | GeM Tender | The Growth Adda';
     $('head').innerHTML = '<div class="t-top">' +
-      '<span class="t-badge cat">' + cat.emoji + ' ' + E(cat.label) + '</span>' +
-      (loc ? '<span class="t-badge">📍 ' + E(loc) + '</span>' : '') +
+      '<span class="t-badge cat">' + E(cat.label) + '</span>' +
+      (loc ? '<span class="t-badge">' + E(loc) + '</span>' : '') +
       (T.is_high_value ? '<span class="t-badge gold">★ High value</span>' : '') +
       '<span class="t-badge">' + E(T.bid_number) + '</span></div>' +
       '<h1>' + E(TT.titleOf(T)) + '</h1><div class="d-buyer">' + E([T.department, T.ministry].filter(Boolean).filter(function (v, i, s) { return s.indexOf(v) === i; }).join(' · ')) + '</div>';
 
-    var main = '<div class="d-card"><h2>📦 Kya chahiye</h2><div class="d-facts">' +
+    var main = '<div class="d-card"><h2>Kya chahiye</h2><div class="d-facts">' +
       fact(TT.itemsOf(T).length > 1 ? TT.itemsOf(T).length + ' items' : 'Item', TT.itemsOf(T).length > 1 ? '<span class="d-items">' + TT.itemsOf(T).map(function (x) { return '<i>' + E(x) + '</i>'; }).join('') + '</span>' : E(TT.titleOf(T)), true) +
       fact('Quantity', T.quantity ? Number(T.quantity).toLocaleString('en-IN') : null) +
-      fact('Category', cat.emoji + ' ' + E(cat.label)) +
+      fact('Category', E(cat.label)) +
       fact('Delivery location', loc ? E(loc) : 'Bid PDF mein dekhiye', true) +
       '</div><p class="d-src">Shartein (turnover, experience), documents aur delivery ki poori details GeM ke bid PDF mein hain. Bid daalne se pehle use zaroor padhiye.</p></div>';
-    main += '<div class="d-card"><h2>🏛️ Buyer</h2><div class="d-facts">' + fact('Ministry', T.ministry ? E(T.ministry) : null, true) + fact('Department', T.department ? E(T.department) : null, true) + '</div></div>';
+    main += '<div class="d-card"><h2>Buyer</h2><div class="d-facts">' + fact('Ministry', T.ministry ? E(T.ministry) : null, true) + fact('Department', T.department ? E(T.department) : null, true) + '</div></div>';
     var tl = [['Published', TT.date(T.start_at, true)], ['Bids close', TT.date(T.end_at, true), c.ms > 0 && c.cls === 'red']];
-    main += '<div class="d-card"><h2>🗓️ Dates</h2><div class="d-tl">' + tl.map(function (x) { return '<div' + (x[2] ? ' class="now"' : '') + '><i></i><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div></div>';
+    main += '<div class="d-card"><h2>Dates</h2><div class="d-tl">' + tl.map(function (x) { return '<div' + (x[2] ? ' class="now"' : '') + '><i></i><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div></div>';
     $('mainCol').innerHTML = main;
 
     var share = 'https://wa.me/?text=' + encodeURIComponent(TT.titleOf(T) + (loc ? ' (' + loc + ')' : '') + ' — GeM tender, closes ' + TT.date(T.end_at, true) + '\n' + location.href);
@@ -86,7 +101,7 @@ document.addEventListener('DOMContentLoaded', function () {
       '<a class="btn btn-ghost" href="https://bidplus.gem.gov.in/all-bids" target="_blank" rel="noopener">Bid on GeM portal ↗</a>' +
       '<a class="btn btn-ghost" href="' + share + '" target="_blank" rel="noopener">Share on WhatsApp</a>' +
       '<div class="d-kv"><div><span>Bid number</span><b>' + E(T.bid_number) + '</b></div></div></div>' +
-      '<div class="d-card" style="background:#0b1024;color:#fff;border-color:#0b1024"><b style="font-size:1.05rem">' + cat.emoji + ' ' + E(cat.label) + ' ke aise tenders roz chahiye?</b><p style="color:#c9cfe6;font-size:.88rem;margin:.35rem 0 .7rem">Apna kaam aur area chuno, roz subah naye tenders email pe.</p><a class="btn" href="/tender-account.html" data-start>🔔 Mere tenders set karo</a></div>';
+      '<div class="d-card" style="background:#101a43;color:#fff;border-color:#101a43"><b style="font-size:1.05rem">' + E(cat.label) + ' ke aise tenders roz chahiye?</b><p style="color:#c9cfe6;font-size:.88rem;margin:.35rem 0 .7rem">Apna kaam aur area chuno, roz subah naye tenders email pe.</p><a class="btn" href="/tender-account.html" data-start>Mere tenders set karo</a></div>';
   }
 
   if (!id) { $('mainCol').innerHTML = '<div class="t-empty"><b>Tender not found</b><a class="linkbtn" href="/tenders.html">All tenders</a></div>'; return; }

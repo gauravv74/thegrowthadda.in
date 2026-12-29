@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#101a43">
   <title>GeM Recorded Course — ₹999 | The Growth Adda</title>
   <!-- Meta Pixel (dataset "omkat"): PageView + ViewContent here; InitiateCheckout on Pay Now; Purchase on thank-you.html?c=recorded -->
   <script>
@@ -19,8 +19,8 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/course.css?v=20261211v">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/course.css?v=20261230a">
   <style>
     .media-tag.rec { color: #dbeafe; background: rgba(59,130,246,.18); border-color: rgba(96,165,250,.45); }
     .media-tag.rec i { background: #60a5fa; box-shadow: 0 0 0 4px rgba(96,165,250,.25); animation: none; }
@@ -30,30 +30,35 @@
     .upsell a { font-weight: 800; color: var(--gold-ink); white-space: nowrap; }
   </style>
   <script src="/js/track.js" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/theme.css?v=20261230g">
+  <link rel="stylesheet" href="/css/shell.css?v=20261230q"><script src="/js/shell.js?v=20261230q" defer></script>
 </head>
 <body>
 
   <!-- OFFER STRIP -->
   <div class="strip">
-    <span>🎥 GeM Recorded Course<span class="long"> · ₹999 · + 1 Live Doubt Session</span></span>
+    <span>GeM Recorded Course<span class="long"> · ₹999 · + 1 Live Doubt Session</span></span>
     <a href="#pricing">ENROLL NOW</a>
   </div>
 
   <!-- NAV -->
-  <header class="nav">
-    <div class="nav-in">
-      <a class="brand" href="index.html">
-        <img src="assets/favicon.svg" alt="">
-        <div>The Growth Adda<small>GeM Learning in Hindi</small></div>
-      </a>
-      <nav class="nav-links" aria-label="Main">
-        <a href="#curriculum">Curriculum</a>
-        <a href="#included">Kya milega</a>
-        <a href="#faq">FAQs</a>
-        <a class="nav-tenders" href="/tenders.html">Tenders <span class="nav-new">New</span></a>
-        <a href="gem-live-course.html">Live Course</a>
+  <header class="gx">
+    <div class="gx-in">
+      <a class="gx-logo" href="/index.html"><img src="/assets/mark-dark.svg" alt="" width="34" height="28">The Growth Adda</a>
+      <nav class="gx-menu" id="gxMenu" aria-label="Main">
+        <a href="/tenders.html">Tenders</a>
+        <details class="gx-drop">
+          <summary class="on">Courses</summary>
+          <div class="gx-panel">
+            <a href="/gem-live-course.html"><b>Live Course</b><span>Teacher ke saath, live doubts</span><em>₹2,999</em></a>
+            <a href="/gem-recorded-course.html"><b>Recorded Course</b><span>Apne time par dekhiye</span><em>₹999</em></a>
+          </div>
+        </details>
+        <a href="/index.html#how">GeM ke 4 steps</a>
+        <a href="/my-courses.html">My courses</a>
       </nav>
-      <a class="btn" href="#pricing">Enroll — ₹999</a>
+      <div class="gx-right"><a class="btn gx-cta" href="#pricing">Enroll ₹999</a><button class="gx-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gxMenu"><i></i><i></i></button></div>
     </div>
   </header>
 
@@ -81,13 +86,13 @@
           <a href="index.html">Home</a><span>/</span><a href="index.html#courses">Courses</a><span>/</span><span style="color:var(--text)">GeM Recorded Course</span>
         </nav>
 
-        <h1>GeM Recorded Course:<br><span class="gold">Apne time par, apni speed se</span></h1>
+        <h1>GeM Recorded Course <span class="gold">Apne time par, apni speed se</span></h1>
         <p class="lead">The full GeM process from registration to bid submission, in recorded lectures. At the end of the course there’s a live session to clear everyone’s doubts.</p>
 
         <div class="chips">
-          <span class="chip">🗣️ Hindi + English</span>
-          <span class="chip">🎥 Recorded Lectures</span>
-          <span class="chip">📚 10 Modules</span>
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Hindi + English</span>
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 11l7-4v10l-7-4"/></svg>Recorded Lectures</span>
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>10 Modules</span>
           <span class="chip"><b>★</b> 1 Live Doubt Session</span>
         </div>
 
@@ -103,9 +108,10 @@
             <div><b>03</b> Find Tenders</div>
             <div><b>04</b> Submit Bid</div>
           </div>
+          <ul class="vfacts"><li>10 modules, poora process</li><li>Lifetime access</li><li>Mobile ya laptop par</li><li>End mein 1 live doubt session</li><li>Hindi + English, shuru se</li><li>Payment ke turant baad shuru</li><li class="vf-s"><b>500+</b> students</li></ul>
           <div class="vbox">
             <div class="vframe"><video src="assets/video/gem-recorded-999.mp4" poster="assets/video/gem-recorded-999_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Course video"></video></div>
-            <button class="vsound" type="button">🔊 Awaaz ke saath dekhein</button>
+            <button class="vsound" type="button">Awaaz chalu karein</button>
           </div>
         </div>
         <script>
@@ -129,7 +135,7 @@
               v.muted = true; v.play();
               ['pointerdown', 'touchend', 'keydown'].forEach(function (e) { document.addEventListener(e, first, true); });
             });
-            b.addEventListener('click', function () { sound(true); });
+            b.addEventListener('click', function () { sound(true); v.closest('.media').classList.add('big'); });
             v.parentNode.addEventListener('click', function () { if (v.muted) sound(true); else if (v.paused) v.play(); else v.pause(); });
           })();
         </script>
@@ -149,9 +155,9 @@
         <h2>Course <span class="gold">at a glance</span><span class="dot"></span></h2>
         <p class="sub">The full GeM process in recorded lectures, with one live session at the end to clear all doubts.</p>
         <div class="stats">
-          <div class="stat"><div class="stat-top"><div class="ico">📚</div><hr></div><strong>10</strong><span>Modules</span></div>
-          <div class="stat"><div class="stat-top"><div class="ico">🎥</div><hr></div><strong>Recorded</strong><span>Apni speed se</span></div>
-          <div class="stat"><div class="stat-top"><div class="ico">🎙️</div><hr></div><strong>1 Live</strong><span>Doubt session</span></div>
+          <div class="stat"><div class="stat-top"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg></div><hr></div><strong>10</strong><span>Modules</span></div>
+          <div class="stat"><div class="stat-top"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 11l7-4v10l-7-4"/></svg></div><hr></div><strong>Recorded</strong><span>Apni speed se</span></div>
+          <div class="stat"><div class="stat-top"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><hr></div><strong>1 Live</strong><span>Doubt session</span></div>
           <div class="stat"><div class="stat-top"><div class="ico">₹</div><hr></div><strong>999</strong><span>One-time fee</span></div>
         </div>
       </section>
@@ -160,14 +166,14 @@
       <section class="sec" id="mission">
         <div class="rows">
           <div class="row">
-            <div class="row-h"><div class="ico">🎥</div>Recorded lectures</div>
+            <div class="row-h"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 11l7-4v10l-7-4"/></svg></div>Recorded lectures</div>
             <ul>
               <li>After payment you get access to the recorded lectures. Watch on your own time, at your own pace.</li>
               <li>Didn’t understand a topic? Watch the lecture again. No fear of missing a class.</li>
             </ul>
           </div>
           <div class="row">
-            <div class="row-h"><div class="ico">🎙️</div>Live doubt session</div>
+            <div class="row-h"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>Live doubt session</div>
             <ul>
               <li>There will be a live session at the end of the course to clear all students’ doubts.</li>
               <li>The session date and time will be shared on WhatsApp.</li>
@@ -195,12 +201,12 @@
         <h2>Course mein <span class="gold">kya milega</span><span class="dot"></span></h2>
         <p class="sub">All of this is included for ₹999.</p>
         <div class="ben">
-          <div class="ben-i"><div class="ico">🎥</div><div><strong>Recorded Video Lectures</strong><span>Everything from GeM registration to order fulfilment, recorded.</span></div></div>
-          <div class="ben-i"><div class="ico">⏱️</div><div><strong>Apni speed se</strong><span>Watch when you have time, pause, and rewatch.</span></div></div>
-          <div class="ben-i"><div class="ico">📋</div><div><strong>Complete Curriculum</strong><span>The same 10 modules as the Live course.</span></div></div>
-          <div class="ben-i"><div class="ico">🎙️</div><div><strong>1 Live Doubt Session</strong><span>A live session at the end of the course to clear everyone’s doubts.</span></div></div>
-          <div class="ben-i"><div class="ico">🗣️</div><div><strong>Hindi + English</strong><span>Simple language, without heavy jargon.</span></div></div>
-          <div class="ben-i"><div class="ico">🌱</div><div><strong>Beginner-friendly</strong><span>It works even if you know nothing about GeM yet.</span></div></div>
+          <div class="ben-i"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 11l7-4v10l-7-4"/></svg></div><div><strong>Recorded Video Lectures</strong><span>Everything from GeM registration to order fulfilment, recorded.</span></div></div>
+          <div class="ben-i"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div><div><strong>Apni speed se</strong><span>Watch when you have time, pause, and rewatch.</span></div></div>
+          <div class="ben-i"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12v16H6zM9 3h6v4H9zM9 12h6M9 16h4"/></svg></div><div><strong>Complete Curriculum</strong><span>The same 10 modules as the Live course.</span></div></div>
+          <div class="ben-i"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div><strong>1 Live Doubt Session</strong><span>A live session at the end of the course to clear everyone’s doubts.</span></div></div>
+          <div class="ben-i"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></div><div><strong>Hindi + English</strong><span>Simple language, without heavy jargon.</span></div></div>
+          <div class="ben-i"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 12C12 7 8 5 3 5c0 5 3 7 9 7zM12 15c0-4 3-6 9-6 0 5-3 7-9 6z"/></svg></div><div><strong>Beginner-friendly</strong><span>It works even if you know nothing about GeM yet.</span></div></div>
         </div>
 
         <div class="upsell">
@@ -214,10 +220,10 @@
         <h2>Yeh course <span class="gold">kiske liye</span> hai<span class="dot"></span></h2>
         <p class="sub">Best for people who can’t join classes at a fixed time.</p>
         <div class="who">
-          <div><span>🏪</span>Shop Owners<small>Retail ya wholesale</small></div>
-          <div><span>🏭</span>Manufacturers<small>MSME / factory</small></div>
-          <div><span>💼</span>Working Professionals<small>Side business</small></div>
-          <div><span>🌱</span>Beginners<small>Bilkul shuru se</small></div>
+          <div><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9M10 20v-6h4v6"/></svg></span>Shop Owners<small>Retail ya wholesale</small></div>
+          <div><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10l6 4v-4l6 4V4h5v16z"/></svg></span>Manufacturers<small>MSME / factory</small></div>
+          <div><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></svg></span>Working Professionals<small>Side business</small></div>
+          <div><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 12C12 7 8 5 3 5c0 5 3 7 9 7zM12 15c0-4 3-6 9-6 0 5-3 7-9 6z"/></svg></span>Beginners<small>Bilkul shuru se</small></div>
         </div>
       </section>
 
@@ -240,7 +246,7 @@
               <li>Hindi + English instruction</li>
             </ul>
             <div class="rzp"><a class="btn btn-lg pay-now" href="/my-courses.html?buy=gem-recorded" data-checkout>Pay Now · ₹999 →</a></div>
-            <p class="secure">🔒 Razorpay secure checkout · UPI / Card / Net Banking / Wallet<br>Course ka access payment ke turant baad aapke email pe aayega.</p>
+            <p class="secure">Razorpay secure checkout · UPI / Card / Net Banking / Wallet<br>Course ka access payment ke turant baad aapke email pe aayega.</p>
           </div>
         </div>
       </section>
@@ -271,30 +277,32 @@
           <div class="eprice"><strong>₹999</strong><span>one-time</span></div>
           <div class="rzp"><a class="btn btn-lg pay-now" href="/my-courses.html?buy=gem-recorded" data-checkout>Pay Now · ₹999 →</a></div>
           <ul class="elist">
-            <li><span class="ico">🎥</span>Recorded video lectures</li>
-            <li><span class="ico">♾️</span>Lifetime access</li>
-            <li><span class="ico">📚</span>10 modules, complete process</li>
-            <li><span class="ico">🎙️</span>End mein 1 live doubt session</li>
-            <li><span class="ico">🗣️</span>Hindi + English</li>
+            <li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 11l7-4v10l-7-4"/></svg></span>Recorded video lectures</li>
+            <li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2-3-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1-5.5-4z"/></svg></span>Lifetime access</li>
+            <li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg></span>10 modules, complete process</li>
+            <li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>End mein 1 live doubt session</li>
+            <li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Hindi + English</li>
           </ul>
-          <p class="secure" style="justify-content:center;margin-top:0">🔒 Razorpay · UPI / Card / Net Banking</p>
+          <p class="secure" style="justify-content:center;margin-top:0">Razorpay · UPI / Card / Net Banking</p>
         </div>
       </div>
     </aside>
   </div>
 
   <!-- FOOTER -->
-  <footer>
-    <p><strong>The Growth Adda</strong></p>
-    <p>Independent GeM learning platform. Not affiliated with Government e-Marketplace.</p>
-    <p>Course participation does not guarantee tender eligibility, award or income.</p>
-    <p style="margin-top:.6rem"><a href="index.html">Home</a> &nbsp;·&nbsp; <a href="gem-live-course.html">Live Course</a> &nbsp;·&nbsp; <a href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener">Instagram</a></p>
-    <p style="margin-top:.4rem">© 2026 The Growth Adda</p>
+  <footer class="gf">
+    <div class="gf-in">
+      <div class="gf-b"><a class="gx-logo" href="/index.html"><img src="/assets/mark-light.svg" alt="" width="34" height="28">The Growth Adda</a><p>GeM par business karna, Hindi mein.</p></div>
+      <nav aria-label="Courses"><b>Courses</b><a href="/gem-live-course.html">Live Course</a><a href="/gem-recorded-course.html">Recorded Course</a></nav>
+      <nav aria-label="Tenders"><b>Tenders</b><a href="/tenders.html">Khule tenders</a><a href="/tenders.html#pricing">Pro plans</a><a href="/tender-account.html">Mere tenders</a></nav>
+      <nav aria-label="Contact"><b>Baat kariye</b><a href="https://wa.me/918007974088" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+918007974088">+91 80079 74088</a><a href="mailto:contact@thegrowthadda.in">contact@thegrowthadda.in</a><a href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener">Instagram</a></nav>
+    </div>
+    <p class="gf-s">The Growth Adda is an independent platform, not affiliated with Government e-Marketplace. Courses do not guarantee tender eligibility, award or income. Always check the original bid document before bidding. © 2026 The Growth Adda</p>
   </footer>
 
   <!-- MOBILE STICKY PAY BAR -->
   <div class="mbar">
-    <div><strong>₹999</strong><small>Recorded + 1 Live Doubt Session</small></div>
+    <div><strong>₹999</strong><small>One-time · Lifetime access</small></div>
     <a class="btn btn-lg pay-now" href="/my-courses.html?buy=gem-recorded" data-checkout>Pay Now · ₹999 →</a>
   </div>
 
@@ -303,9 +311,9 @@
     <symbol id="wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol>
   </svg>
 
-  <script src="js/course.js"></script>
-  <script src="js/coupon.js"></script>
-  <script src="js/checkout.js?v=20261229"></script>
+  <script src="js/course.js?v=20261230b"></script>
+  <script src="js/coupon.js?v=20261230c"></script>
+  <script src="js/checkout.js?v=20261230a"></script>
 
   <script>
     // Portal checkout (login → pay → instant access + email) when the portal is set up on this host.
