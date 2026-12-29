@@ -9,7 +9,7 @@
  * Env vars:
  *   SYNC_WORKER_SECRET  (required) shared Bearer secret matching Vercel's SYNC_WORKER_SECRET
  *   TGA_INGEST_TOKEN    (required) tga_... token from /admin.html -> Tenders
- *   TGA_SITE_URL        default: https://thegrowthadda.peerpays.in
+ *   TGA_SITE_URL        default: https://thegrowthadda.in
  *   PORT                default: 4040
  *   SYNC_INTERVAL_HOURS optional auto-sync interval in hours (e.g. 4); 0 = manual only
  */
@@ -23,7 +23,7 @@ const { spawn } = require('child_process');
 const PORT = Number(process.env.PORT) || 4040;
 const SECRET = (process.env.SYNC_WORKER_SECRET || '').trim();
 const INGEST_TOKEN = (process.env.TGA_INGEST_TOKEN || '').trim();
-const SITE_URL = (process.env.TGA_SITE_URL || 'https://thegrowthadda.peerpays.in').replace(/\/+$/, '');
+const SITE_URL = (process.env.TGA_SITE_URL || 'https://thegrowthadda.in').replace(/\/+$/, '');
 const INTERVAL_HOURS = Math.max(0, Number(process.env.SYNC_INTERVAL_HOURS) || 0);
 const SCRIPT = path.join(__dirname, 'sync-gem-tenders.js');
 

@@ -18,7 +18,7 @@
  *   TGA_INGEST_TOKEN=tga_... node tools/sync-gem-tenders.js
  *
  * Env vars (all optional):
- *   TGA_SITE_URL      default https://thegrowthadda.peerpays.in
+ *   TGA_SITE_URL      default https://thegrowthadda.in
  *   GEM_SYNC_PAGES    browse pages to fetch, default 30 (max 100)
  *   GEM_BY_TYPE       GeM bid-type filter, default "product"  (values: all, product, service, bidToRA, custom, boq, rcbid, gt, lt, st)
  *   GEM_SORT          default "Bid-End-Date-Oldest"
@@ -31,7 +31,7 @@
 
 const { chromium } = require('playwright');
 
-const SITE_URL = (process.env.TGA_SITE_URL || 'https://thegrowthadda.peerpays.in').replace(/\/+$/, '');
+const SITE_URL = (process.env.TGA_SITE_URL || 'https://thegrowthadda.in').replace(/\/+$/, '');
 const TOKEN = (process.env.TGA_INGEST_TOKEN || '').trim();
 const MAX_PAGES = Math.max(1, Math.min(100, Number(process.env.GEM_SYNC_PAGES) || 30));
 const BY_TYPE = (process.env.GEM_BY_TYPE || 'product').trim();

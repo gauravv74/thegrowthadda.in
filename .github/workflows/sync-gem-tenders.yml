@@ -45,6 +45,6 @@ jobs:
       - name: Sync GeM tenders to The Growth Adda
         env:
           TGA_INGEST_TOKEN: ${{ secrets.TGA_INGEST_TOKEN }}
-          TGA_SITE_URL: ${{ vars.TGA_SITE_URL || 'https://thegrowthadda.peerpays.in' }}
+          TGA_SITE_URL: ${{ vars.TGA_SITE_URL || 'https://thegrowthadda.in' }}
           GEM_SYNC_PAGES: ${{ github.event.inputs.pages || '10' }}
         run: node tools/sync-gem-tenders.js

@@ -111,7 +111,7 @@ function sendMail({ to, subject, text, html, timeoutMs = 12000 }) {
 const escHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function accessEmail({ email, course }) {
-  const site = env('SITE_URL', 'https://thegrowthadda.peerpays.in').replace(/\/+$/, '');
+  const site = env('SITE_URL', 'https://thegrowthadda.in').replace(/\/+$/, '');
   const link = `${site}/login.html?next=${encodeURIComponent('/learn.html?c=' + course.id)}`;
   const title = course.title || course.id;
   const live = /live/.test(course.id || '');

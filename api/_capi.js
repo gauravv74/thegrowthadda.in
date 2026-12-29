@@ -24,7 +24,7 @@ async function sendPurchase({ order, email, phone }) {
   const ph = digits.length === 10 ? '91' + digits : digits;
   const event = {
     event_name: 'Purchase', event_time: Math.floor(Date.now() / 1000), event_id: order.id, action_source: 'website',
-    event_source_url: env('SITE_URL', 'https://thegrowthadda.peerpays.in').replace(/\/+$/, '') + '/' + (PAGES[order.course_id] || ''),
+    event_source_url: env('SITE_URL', 'https://thegrowthadda.in').replace(/\/+$/, '') + '/' + (PAGES[order.course_id] || ''),
     user_data: {
       em: email ? [sha(email.trim().toLowerCase())] : undefined, ph: ph ? [sha(ph)] : undefined, country: [sha('in')],
       client_ip_address: b.ip, client_user_agent: b.ua, fbp: b.fbp, fbc: b.fbc,

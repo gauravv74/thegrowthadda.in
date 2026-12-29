@@ -6,7 +6,7 @@
   if (window.__tgaPanel) return;
   window.__tgaPanel = true;
 
-  var cfg = { site: 'https://thegrowthadda.peerpays.in', token: '', auto: false };
+  var cfg = { site: 'https://thegrowthadda.in', token: '', auto: false };
   var page = { docs: [], total: 0, where: null };
   var busy = false, savedPages = {};
 

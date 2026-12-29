@@ -1,4 +1,4 @@
-var DEF = { site: 'https://thegrowthadda.peerpays.in', token: '' };
+var DEF = { site: 'https://thegrowthadda.in', token: '' };
 var $ = function (id) { return document.getElementById(id); };
 chrome.storage.sync.get(DEF, function (c) { $('site').value = c.site; $('token').value = c.token; });
 $('save').onclick = function () {

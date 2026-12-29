@@ -19,7 +19,7 @@ Backend: Vercel `/api/*` functions (koi npm install nahi) + Supabase (login + da
 3. **Authentication → Sign In / Providers → Email**: enabled rakho. "Confirm email" ON rehne do.
 4. **Authentication → Email Templates → Magic Link**: body mein code dikhane ke liye ye line add karo:
    `<h2>Aapka login code: {{ .Token }}</h2>`
-5. **Authentication → URL Configuration**: Site URL = `https://thegrowthadda.peerpays.in`, Redirect URLs mein `https://thegrowthadda.peerpays.in/**` aur `http://localhost:3000/**` add karo.
+5. **Authentication → URL Configuration**: Site URL = `https://thegrowthadda.in`, Redirect URLs mein `https://thegrowthadda.in/**`, `https://thegrowthadda.peerpays.in/**` (purana link, chalne do) aur `http://localhost:3000/**` add karo.
 6. Free plan ka built-in email sirf ~2-3 emails/hour bhejta hai. Live chalane se pehle **Authentication → SMTP** mein apna SMTP daalo (Brevo free: 300 emails/day, ya Resend free).
 7. **Project Settings → API** se URL, `anon` key, `service_role` key lo → `.env` mein (neeche).
 
@@ -60,7 +60,7 @@ Ye files commit karke push karo (Vercel auto-deploy). `.vercelignore` `supabase/
 
 ## Course access email
 Jab bhi kisi ko course ka access milta hai (payment, webhook ya admin se manual), use "Your course is ready" email jaata hai, login link ke saath.
-Vercel → Settings → Environment Variables mein ye daalo: `SMTP_HOST=smtp.hostinger.com`, `SMTP_PORT=465`, `SMTP_USER=thegrowthadda@peerpays.in`, `SMTP_PASS=<Hostinger app password>`, `MAIL_FROM_NAME=The Growth Adda`, `SITE_URL=https://thegrowthadda.peerpays.in`.
+Vercel → Settings → Environment Variables mein ye daalo: `SMTP_HOST=smtp.hostinger.com`, `SMTP_PORT=465`, `SMTP_USER=contact@thegrowthadda.in`, `SMTP_PASS=<Hostinger app password>`, `MAIL_FROM_NAME=The Growth Adda`, `SITE_URL=https://thegrowthadda.peerpays.in`.
 SMTP_PASS na ho toh access phir bhi milta hai, bas email nahi jaata.
 
 ## Recorded course Pay button

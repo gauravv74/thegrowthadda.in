@@ -133,7 +133,7 @@ function addPlace(row, old, place) {
 
 // ─── Emails ───
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const site = () => env('SITE_URL', 'https://thegrowthadda.peerpays.in').replace(/\/+$/, '');
+const site = () => env('SITE_URL', 'https://thegrowthadda.in').replace(/\/+$/, '');
 const day = (d) => (d ? new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
 
 function shell(title, inner) {
