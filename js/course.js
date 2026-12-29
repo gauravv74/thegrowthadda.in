@@ -19,7 +19,7 @@
       var first = i === 0 && j === 0;
       return '<div class="lesson"><span class="ico">' + (j + 1) + '</span><div><strong>' + l[0] + (first ? ' <i>Intro</i>' : '') + '</strong><span>' + l[1] + '</span></div></div>';
     }).join('');
-    return '<div class="mod' + (i === 0 ? ' open' : '') + '"><button class="mod-h" aria-expanded="' + (i === 0) + '"><span class="mod-n">' + (i + 1) + '</span><span class="mod-t">' + m[0] + '<small>' + m[1] + ' · ' + m[2].length + ' topics</small></span><span class="chev">' + chev + '</span></button><div class="mod-b"><div>' + lessons + '</div></div></div>';
+    return '<div class="mod"><button class="mod-h" aria-expanded="false"><span class="mod-n">' + (i + 1) + '</span><span class="mod-t">' + m[0] + '<small>' + m[1] + ' · ' + m[2].length + ' topics</small></span><span class="chev">' + chev + '</span></button><div class="mod-b"><div>' + lessons + '</div></div></div>';
   }).join('');
   var box = document.getElementById('mods'); if (!box) return; box.innerHTML = html;
   document.querySelectorAll('.mod-h').forEach(function (b) {

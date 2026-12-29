@@ -161,3 +161,40 @@ body:has(.guide-tabs) .nav-in { max-width: 1180px; }
   .vfacts .vf-s b { font: 700 1.5rem/1 var(--head); color: #fff; letter-spacing: -.05em; }
   #overview .media.big { grid-template-columns: minmax(0, 1fr); } #overview .media.big .vfacts { gap: .7rem; }
 }
+
+/* ─── Live / Recorded, lean: every fact once, more space ─── */
+.lean .vfacts li:not(.vf-s) { display: grid; grid-template-columns: 16px 1fr; gap: .6rem; }
+.lean .sec { padding: 4rem 0; }
+.lean .sub { margin-bottom: 1.8rem; font-size: 1rem; }
+.lean .ben-i { display: block; padding: 1.1rem 0; }
+.lean .ben-i strong { display: block; font-size: 1.05rem; } .lean .ben-i span { font-size: .95rem; }
+.lean .mods { gap: 0; } .lean .mod { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.lean .mod-h { padding: .9rem 0; } .lean .mod-t small { display: none; } .lean .mod-h:hover, .lean .faq-q:hover { background: none; color: #1b2a66; }
+.lean .mod-n { background: none; color: #a16207; } .lean .mod.open .mod-n { background: none; } .lean .chev { border: 0; }
+.lean .faqs { gap: 0; } .lean .faq { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; } .lean .faq-q { padding: 1.1rem 0; } .lean .faq-a p { padding: 0 0 1.1rem; }
+.lean .more summary { list-style: none; cursor: pointer; padding: 1.1rem 0; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.lean .more summary::-webkit-details-marker { display: none; } .lean .more[open] summary { display: none; }
+.lean .alt { margin-top: 1.6rem; color: var(--muted); } .lean .alt a { color: var(--navy); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.lean .pbig { font-family: var(--head); letter-spacing: -.05em; }
+@media (min-width: 700px) {
+  .layout.lean #overview:has(.has-video) { grid-template-rows: auto auto 1fr; padding: 3.2rem 0; }
+  .lean #overview > .media.has-video { display: contents; }
+  .lean #overview .vbox { grid-column: 2; grid-row: 1 / 4; align-self: start; }
+  .lean #overview .vfacts { display: grid; gap: .8rem; grid-column: 1; align-content: start; font-weight: 500; }
+  .lean .vfacts li:not(.vf-s)::before { content: ""; width: 5px; height: 10px; border: solid var(--gold); border-width: 0 2.5px 2.5px 0; transform: rotate(42deg); margin: .3rem 0 0 .3rem; }
+  .lean .vfacts .vf-s { color: #cbd3f0; margin-top: .7rem; } .lean .vfacts .vf-s b { font: 700 1.5rem/1 var(--head); color: #fff; letter-spacing: -.05em; margin-right: .2rem; }
+  .lean .mods { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; align-items: start; }
+}
+@media (min-width: 1100px) {
+  .layout.lean .ecard { top: 100px; margin-top: 3.2rem; } .lean .ecard-body { padding: 1.6rem; }
+  .lean #pricing { display: none; } /* the price card beside the page is always in view */
+}
+@media (max-width: 699px) {
+  .lean .sec { padding: 2.8rem 0; }
+  .layout.lean #overview .lead { margin: 1.2rem 0 0; }
+  .lean #overview .vfacts { justify-content: center; gap: 1rem; } .lean .vfacts .vf-s { padding-top: .9rem; }
+}
+.layout.lean { max-width: 1220px; }
+@media (min-width: 1100px) { body:has(.lean) .gx-cta { display: none; } }
+.layout.lean #overview > canvas.peak { left: 50%; width: 100vw; max-width: none; transform: translateX(-50%); }
+@media (min-width: 1100px) { .layout.lean #overview > canvas.peak { left: calc(50% + 198px); } } /* the price card column sits to the right */
