@@ -29,6 +29,7 @@
     } catch (e) { /* analytics never breaks the page */ }
   }
   window.tgaTrack = track;
+  window.tgaVid = vid;  // sent with a payment order, so a sale can be matched to the visit it came from
 
   var q = new URLSearchParams(location.search);
   track('view', document.title, {

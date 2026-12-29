@@ -61,7 +61,7 @@
   // Buy a course: create order on server → Razorpay Checkout → verify on server → go to course.
   function buy(courseId, coupon) {
     return requireLogin().then(function () {
-      return Promise.all([api('/api/create-order', { body: { course_id: courseId, coupon: coupon || undefined } }), loadScript('https://checkout.razorpay.com/v1/checkout.js')]);
+      return Promise.all([api('/api/create-order', { body: { course_id: courseId, coupon: coupon || undefined, vid: window.tgaVid } }), loadScript('https://checkout.razorpay.com/v1/checkout.js')]);
     }).then(function (r) {
       var o = r[0];
       return new Promise(function (resolve, reject) {

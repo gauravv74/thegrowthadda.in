@@ -51,13 +51,47 @@ function toRow(b, ua) {
   };
 }
 
+const visitorId = (v) => (ID.test(String(v || '')) ? String(v) : null);
+
 // "/gem-recorded-course.html" → "/gem-recorded-course", "/" stays.
 const pageName = (p) => (p || '/').replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
 const BUYISH = new Set(['buy', 'order', 'paid']);
 
+// Which visitor made each payment. New orders carry the visitor id. Older ones are matched by time: a course sale to the
+// first "paid" event for that course after the order was made, a tender unlock to the unlock tap on that tender's page
+// just before it. Then the sale belongs to the last campaign link that visitor opened before paying.
+const TRACKING_FROM = Date.parse('2026-12-24T14:30:00Z');  // the first visit ever recorded
+function salesOf(orders, rows, owner) {
+  const used = new Set(), views = {}, paidEv = [], taps = {};
+  for (const r of rows) {
+    const x = Date.parse(r.ts);
+    if (r.kind === 'view') (views[r.vid] || (views[r.vid] = [])).push({ x, src: r.src || 'direct', camp: r.camp || '' });
+    if (r.kind === 'paid') paidEv.push({ x, vid: r.vid, target: r.target });
+    if ((r.kind === 'buy' || r.kind === 'click') && /₹\d+ mein/.test(r.target || '')) (taps[pageName(r.page)] || (taps[pageName(r.page)] = [])).push({ x, vid: r.vid });
+  }
+  const out = [];
+  for (const o of orders.slice().sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))) {
+    const at = Date.parse(o.created_at);
+    let vid = visitorId(o.vid);
+    if (!vid && o.course_id) {
+      const e = paidEv.find((p) => !used.has(p) && p.target === o.course_id && p.x > at - 5000 && p.x < at + 3600000);
+      if (e) { used.add(e); vid = e.vid; }
+    } else if (!vid && o.tender) {
+      const near = (taps['/t/' + o.tender] || []).filter((c) => c.x < at + 5000 && c.x > at - 30000);
+      if (near.length) vid = near[near.length - 1].vid;
+    }
+    if (vid && owner.has(vid)) continue;
+    const seen = ((vid && views[vid]) || []).filter((v) => v.x <= at + 5000).sort((a, b) => a.x - b.x);
+    const withCamp = seen.filter((v) => v.camp), v = withCamp[withCamp.length - 1] || seen[0];
+    out.push({ at, item: o.course_id || (o.tender ? 'tender ' + o.tender : 'tender plan'), kind: o.course_id ? 'course' : 'tender', rupees: (o.amount_paise || 0) / 100, camp: v ? v.camp : '', src: v ? v.src : at < TRACKING_FROM ? 'before' : '' });
+  }
+  return out;
+}
+
 // students: { email → time of their first enrollment (ms) }. A visitor who was already a student when the
 // visit started is left out, so the numbers are about new people. Someone who buys during the visit stays in.
-function summary(rows, { days, since, admins = [], students = {} }) {
+function summary(rows, { days, since, admins = [], students = {}, orders: payments = [] }) {
+  const allRows = rows;
   const owner = new Set(rows.filter((r) => r.email && admins.includes(r.email)).map((r) => r.vid));
   const firstAt = {};
   for (const r of rows) { const x = Date.parse(r.ts); if (!(r.vid in firstAt) || x < firstAt[r.vid]) firstAt[r.vid] = x; }
@@ -85,8 +119,8 @@ function summary(rows, { days, since, admins = [], students = {} }) {
 
   const count = (m, k) => { m[k] = (m[k] || 0) + 1; };
   const top = (m, n) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n);
-  const src = {}, camp = {}, dev = {}, seenDev = new Set();
-  for (const v of visitors) { count(src, firstSrc[v] || 'direct'); if (firstCamp[v]) count(camp, firstCamp[v]); }
+  const src = {}, dev = {}, seenDev = new Set();
+  for (const v of visitors) count(src, firstSrc[v] || 'direct');
   for (const r of rows) if (r.kind === 'view' && !seenDev.has(r.vid)) { seenDev.add(r.vid); count(dev, r.device); }
 
   // Per source: how many of those visitors went on to click buy / pay.
@@ -94,6 +128,16 @@ function summary(rows, { days, since, admins = [], students = {} }) {
     const vs = [...visitors].filter((v) => (firstSrc[v] || 'direct') === name);
     return { name, people, buy: vs.filter((v) => buyers.has(v)).length, paid: vs.filter((v) => paid.has(v)).length };
   });
+
+  // Per campaign: people, buy clicks and the actual payments. Payments without a campaign link get a row per source.
+  const sales = salesOf(payments, allRows, owner), camps = {};
+  const campRow = (key, name, src) => camps[key] || (camps[key] = { name, src, people: 0, buy: 0, courses: 0, tenders: 0, rupees: 0 });
+  for (const v of visitors) if (firstCamp[v]) { const c = campRow(firstCamp[v], firstCamp[v], ''); c.people++; if (buyers.has(v)) c.buy++; }
+  for (const s of sales) {
+    const c = s.camp ? campRow(s.camp, s.camp, '') : campRow('\u0000' + s.src, '', s.src || 'unknown');
+    c[s.kind === 'course' ? 'courses' : 'tenders']++; c.rupees += s.rupees;
+  }
+  const campRows = Object.values(camps).sort((a, b) => b.rupees - a.rupees || b.people - a.people).slice(0, 40);
 
   // Per page: visitors, scrolled half, buy clicks, WhatsApp clicks, paid.
   const pages = {};
@@ -143,9 +187,11 @@ function summary(rows, { days, since, admins = [], students = {} }) {
 
   return {
     days, since, students_hidden: old.size, visitors: visitors.size, views: rows.filter((r) => r.kind === 'view').length, whatsapp: wa.size,
-    buyers: buyers.size, paid: paid.size, daily, sources: srcRows, campaigns: top(camp, 10), devices: top(dev, 6),
+    buyers: buyers.size, paid: paid.size, daily, sources: srcRows, campaigns: campRows, sales: sales.reverse().slice(0, 60),
+    sales_total: { courses: sales.filter((s) => s.kind === 'course').length, tenders: sales.filter((s) => s.kind === 'tender').length, rupees: sales.reduce((n, s) => n + s.rupees, 0) },
+    devices: top(dev, 6),
     pages: pageRows, clicks: topClicks, funnel, sessions: recent,
   };
 }
 
-module.exports = { toRow, summary, istDay, sourceOf };
+module.exports = { visitorId, toRow, summary, istDay, sourceOf };

@@ -127,7 +127,7 @@ const unlock = {
     const t = await tenderById(body.id);
     const amount = unlockPaise();
     const order = await razorpay('orders', { method: 'POST', body: { amount, currency: 'INR', receipt: ('tgau_' + Date.now()).slice(0, 40), notes: { tender_unlock: String(t.bid_id), bid_number: t.bid_number || '' } } });
-    await db('orders', { method: 'POST', prefer: 'return=minimal', body: { id: order.id, email: null, course_id: null, amount_paise: amount, status: 'created', raw: { tender_unlock: t.bid_id, source: String(body.src || '').slice(0, 40) || null } } });
+    await db('orders', { method: 'POST', prefer: 'return=minimal', body: { id: order.id, email: null, course_id: null, amount_paise: amount, status: 'created', raw: { tender_unlock: t.bid_id, source: String(body.src || '').slice(0, 40) || null, vid: require('./_analytics').visitorId(body.vid) } } });
     return { order_id: order.id, amount, currency: 'INR', key_id: env('RAZORPAY_KEY_ID'), title: 'GeM Tender: ' + String(t.title || '').slice(0, 60) };
   },
   async verify(body) {

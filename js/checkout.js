@@ -129,7 +129,7 @@
     var course = url.searchParams.get('buy'), coupon = url.searchParams.get('coupon') || '';
     var email = skipEmail ? '' : saved();
     box('<div class="bx-s"></div><p>Payment khul raha hai…</p>');
-    Promise.all([post('/api/create-order', { course_id: course, coupon: coupon || undefined, email: email || undefined, fbp: cookie('_fbp'), fbc: fbc() }), loadRzp()]).then(function (r) {
+    Promise.all([post('/api/create-order', { course_id: course, coupon: coupon || undefined, email: email || undefined, fbp: cookie('_fbp'), fbc: fbc(), vid: window.tgaVid }), loadRzp()]).then(function (r) {
       close();
       launch(r[0], course);
     }).catch(function (x) {

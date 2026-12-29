@@ -5,6 +5,7 @@
 const { env, json, handler, readJson, httpError, optionalUser, db, q, realEmail, isEnrolled, razorpay } = require('./_lib');
 const { applyCoupon, loadCoupons } = require('./_coupons');
 const { browserInfo } = require('./_capi');
+const { visitorId } = require('./_analytics');
 
 module.exports = handler(['POST'], async (req, res) => {
   const body = await readJson(req);
@@ -44,7 +45,7 @@ module.exports = handler(['POST'], async (req, res) => {
     prefer: 'return=minimal',
     body: {
       id: order.id, email: user.email || null, course_id: course.id, amount_paise: amount, status: 'created',
-      raw: { guest: !login, phone: phone || null, meta: browserInfo(req, body), ...(deal ? { coupon: deal.code, list_price_paise: course.price_paise, off_paise: deal.off_paise } : {}) },
+      raw: { guest: !login, phone: phone || null, meta: browserInfo(req, body), vid: visitorId(body.vid), ...(deal ? { coupon: deal.code, list_price_paise: course.price_paise, off_paise: deal.off_paise } : {}) },
     },
   });
 

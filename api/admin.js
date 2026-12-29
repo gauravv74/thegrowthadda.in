@@ -269,7 +269,14 @@ const actions = {
         if (students[e.email] == null || t < students[e.email]) students[e.email] = t;
       }
     }
-    return A.summary(rows, { days: n, since, admins, students });
+    // The payments themselves, from the orders table: this is the money that really came in.
+    const orders = [];
+    for (let page = 0; page < 20; page++) {
+      const part = await db(`orders?select=course_id,amount_paise,created_at,tender:raw->>tender_unlock,plan:raw->>tender_plan,vid:raw->>vid&status=in.(paid,unmatched)&created_at=gte.${since}T00:00:00%2B05:30&order=created_at.asc&limit=1000&offset=${page * 1000}`);
+      orders.push(...part.filter((o) => o.course_id || o.tender || o.plan));
+      if (part.length < 1000) break;
+    }
+    return A.summary(rows, { days: n, since, admins, students, orders });
   },
 
   async dismiss_payment({ id }) {

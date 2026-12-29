@@ -178,7 +178,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var btn = $('payBtn'); btn.disabled = true; var label = btn.innerHTML; btn.textContent = 'Khul raha hai…'; $('pay-err').textContent = '';
     px('trackCustom', 'TenderUnlockStart', { content_name: 'Tender ' + id, value: PRICE / 100, currency: 'INR' });
     var load = window.Razorpay ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = res; s.onerror = function () { rej(new Error('Razorpay load nahi hua. Internet check karo.')); }; document.head.appendChild(s); });
-    Promise.all([post({ action: 'unlock_order', id: id, src: qs.get('src') || 'ig' }), load]).then(function (r) {
+    Promise.all([post({ action: 'unlock_order', id: id, src: qs.get('src') || 'ig', vid: window.tgaVid }), load]).then(function (r) {
       var o = r[0];
       var rzp = new window.Razorpay({
         key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency,
