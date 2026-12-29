@@ -6,6 +6,7 @@
 const { env, json, handler, readJson, httpError, getUser, optionalUser, db, q, razorpay, hmacHex, safeEqual } = require('./_lib');
 const T = require('./_tenders');
 const C = require('./_categories');
+const DOCS = require('./_tender_docs');
 
 const PAGE = 20;
 const SAMPLE = 4; // free visitors see this many full tenders per search…
@@ -111,6 +112,12 @@ const unlockPaise = () => Number(env('TENDER_UNLOCK_PAISE', 900)) || 900;
 const unlockKey = (bid, orderId) => hmacHex(env('RAZORPAY_KEY_SECRET', '') + '|tender-unlock', bid + '|' + orderId);
 const teaserRow = (t) => ({ bid_id: t.bid_id, title: t.title, category: t.category || 'other', quantity: t.quantity, ministry: t.ministry, end_at: t.end_at, start_at: t.start_at, is_high_value: t.is_high_value, states: t.states || [], state: t.state || null });
 
+// After payment: the tender plus our own copy of the bid PDF when we have one (see _tender_docs.js).
+function paidRow(t) {
+  const d = DOCS[t.bid_id], base = d && `/assets/bids/${d.dir}/`;
+  return { ...T.publicRow(t), doc: d ? { pdf: `${base}GeM-${t.bid_id}.pdf`, pages: Array.from({ length: d.pages }, (_, i) => `${base}${i + 1}.jpg`) } : null };
+}
+
 async function tenderById(id) {
   if (!(Number(id) > 0)) throw httpError(400, 'Bad tender id');
   const [t] = await db(`tenders?select=*&bid_id=eq.${Number(id)}`);
@@ -139,12 +146,26 @@ const unlock = {
     const p = await razorpay('payments/' + encodeURIComponent(paymentId)).catch(() => ({}));
     await db(`orders?id=eq.${q(orderId)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', payment_id: paymentId, email: (p.email || '').toLowerCase() || null, raw: { ...order.raw, contact: p.contact || null }, updated_at: new Date().toISOString() } });
     const t = await tenderById(order.raw.tender_unlock);
-    return { key: unlockKey(t.bid_id, orderId), order_id: orderId, tender: T.publicRow(t) };
+    return { key: unlockKey(t.bid_id, orderId), order_id: orderId, tender: paidRow(t) };
   },
   async view(body) {
     const t = await tenderById(body.id);
     if (!body.order_id || !safeEqual(unlockKey(t.bid_id, String(body.order_id)), body.key)) throw httpError(403, 'Locked');
-    return { tender: T.publicRow(t) };
+    return { tender: paidRow(t) };
+  },
+  // Paid in the UPI app but the page was reloaded or closed before 'verify' ran: the phone still knows
+  // its order id, so ask Razorpay's answer (webhook → orders, or the order itself) and open the tender.
+  async restore(body) {
+    const orderId = String(body.order_id || '');
+    if (!/^order_[A-Za-z0-9]{8,30}$/.test(orderId)) throw httpError(400, 'Bad order');
+    const [order] = await db(`orders?select=id,status,raw&id=eq.${q(orderId)}`);
+    if (!order || !order.raw || String(order.raw.tender_unlock) !== String(body.id)) throw httpError(404, 'Order not found');
+    if (order.status !== 'paid') {
+      const o = await razorpay('orders/' + encodeURIComponent(orderId));
+      if (o.status !== 'paid') return { paid: false };
+    }
+    const t = await tenderById(body.id);
+    return { paid: true, key: unlockKey(t.bid_id, orderId), order_id: orderId, tender: paidRow(t) };
   },
 };
 

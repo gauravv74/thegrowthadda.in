@@ -22,6 +22,10 @@
     .u-pay .btn { width: 100%; font-size: 1.05rem; padding: .95rem 1rem; }
     .u-pay .safe { font-size: .75rem; color: #8a90a6; margin-top: .55rem; }
     .u-locked b { filter: blur(6px); user-select: none; }
+    .bid-pages img { display: block; width: 100%; height: auto; border: 1px solid var(--line3); border-radius: 8px; margin-bottom: .7rem; background: #f4f5fa; }
+    .bid-act { display: grid; gap: .5rem; margin-bottom: .9rem; }
+    .bid-act .btn { width: 100%; margin: 0; }
+    .bid-note { font-size: .8rem; color: #4a5272; margin: 0; }
     .u-done { background: #ecfdf3; border: 1px solid #b7ebc9; color: #166534; font-weight: 700; padding: .7rem .9rem; border-radius: 12px; margin-bottom: .8rem; font-size: .92rem; }
     @media (max-width: 959px) { .d-side { order: -1; } .d-grid { display: flex; flex-direction: column; } }
 
@@ -157,6 +161,22 @@ document.addEventListener('DOMContentLoaded', function () {
     $('lockBtn').onclick = function () { pay(); };
   }
 
+  // The unlock key goes in the #part of the address (never sent to a server or to analytics), so
+  // "open in Chrome" or a copied link opens the paid tender there too.
+  var HOLD = 'tuo_' + id;
+  function keep(v) {
+    try { localStorage.setItem(KEY, JSON.stringify({ o: v.order_id, k: v.key })); localStorage.removeItem(HOLD); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search + '#o=' + v.order_id + '&k=' + v.key); } catch (e) {}
+  }
+  function restore(orderId) {
+    return post({ action: 'unlock_restore', id: id, order_id: orderId }).then(function (v) { if (!v.paid) throw new Error('not paid'); keep(v); full(v.tender, true); window.scrollTo(0, 0); });
+  }
+  function copyLink(b) {
+    var done = function () { b.textContent = '✅ Copy ho gaya. Ab Chrome mein paste karo'; };
+    var old = function () { var a = document.createElement('textarea'); a.value = location.href; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) { b.textContent = location.href; } a.remove(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(done, old); else old();
+  }
+
   function full(t, justPaid) {
     T = t; document.body.classList.remove('lk-on'); var lb = $('lkBar'); if (lb) lb.remove();
     head(t, true);
@@ -167,11 +187,21 @@ document.addEventListener('DOMContentLoaded', function () {
       fact('Bid number', E(t.bid_number), true) + fact('Delivery location', loc ? E(loc) : 'Bid PDF mein dekhiye', true) + '</div>' +
       '<p class="d-src">Turnover, experience, EMD aur documents ki shartein bid PDF mein hain. Bid daalne se pehle poora PDF padhiye.</p></div>' +
       '<div class="d-card"><h2>🏛️ Buyer</h2><div class="d-facts">' + fact('Ministry', t.ministry ? E(t.ministry) : null, true) + fact('Department', t.department ? E(t.department) : null, true) + '</div></div>';
+    var d = t.doc, mc = $('mainCol');
+    if (d) {
+      var pg = document.createElement('div'); pg.className = 'd-card bid-pages'; pg.id = 'bidPages';
+      pg.innerHTML = '<h2>📄 Bid PDF · ' + d.pages.length + ' pages</h2>' + d.pages.map(function (u, i) { return '<img src="' + E(u) + '" width="1240" height="1754" loading="lazy" alt="Bid PDF page ' + (i + 1) + '">'; }).join('');
+      mc.appendChild(pg);
+    }
     $('side').innerHTML = '<div class="d-card"><div class="d-clock ' + (c.cls === 'red' ? 'urgent' : '') + '"><small>' + (c.ms > 0 ? 'Closes in' : 'Status') + '</small><b>' + c.label + '</b><span>' + TT.date(t.end_at, true) + '</span></div>' +
-      '<a class="btn" href="' + E(t.gem_url) + '" target="_blank" rel="noopener">📄 Bid PDF kholo (GeM)</a>' +
+      '<div class="bid-act">' + (t.doc ? '<a class="btn" id="readPdf" href="#bidPages">📄 Bid PDF yahin padho (' + t.doc.pages.length + ' pages)</a><a class="btn btn-ghost" href="' + E(t.doc.pdf) + '" download>⬇️ PDF download karo</a>'
+        : '<a class="btn" href="' + E(t.gem_url) + '" target="_blank" rel="noopener">📄 Bid PDF kholo (GeM)</a>') +
+      '<button class="btn btn-ghost" type="button" id="copyBtn">🔗 Link copy karo</button><p class="bid-note">Instagram mein download na ho toh link copy karke Chrome mein kholo. Dobara pay nahi karna padega.</p></div>' +
       '<a class="btn btn-ghost" href="https://bidplus.gem.gov.in/all-bids" target="_blank" rel="noopener">GeM pe bid lagao ↗</a>' +
       '<div class="d-kv"><div><span>Bid number</span><b>' + E(t.bid_number) + '</b></div></div></div>' +
       '<div class="d-card" style="background:#0b1024;color:#fff;border-color:#0b1024"><b style="font-size:1.05rem">GeM pe bid lagana seekhna hai?</b><p style="color:#c9cfe6;font-size:.88rem;margin:.35rem 0 .7rem">Registration se bid submit tak, Hindi mein step by step.</p><a class="btn" href="/">Course dekho</a></div>';
+    $('copyBtn').onclick = function () { copyLink(this); };
+    if (d) $('readPdf').onclick = function (e) { e.preventDefault(); $('bidPages').scrollIntoView({ behavior: 'smooth' }); };
   }
 
   function pay() {
@@ -179,19 +209,19 @@ document.addEventListener('DOMContentLoaded', function () {
     px('trackCustom', 'TenderUnlockStart', { content_name: 'Tender ' + id, value: PRICE / 100, currency: 'INR' });
     var load = window.Razorpay ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = res; s.onerror = function () { rej(new Error('Razorpay load nahi hua. Internet check karo.')); }; document.head.appendChild(s); });
     Promise.all([post({ action: 'unlock_order', id: id, src: qs.get('src') || 'ig', vid: window.tgaVid }), load]).then(function (r) {
-      var o = r[0];
+      var o = r[0]; try { localStorage.setItem(HOLD, o.order_id); } catch (e) {}
       var rzp = new window.Razorpay({
         key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency,
         name: 'The Growth Adda', description: o.title, theme: { color: '#f2b63c' },
         handler: function (resp) {
           btn.textContent = 'Check ho raha hai…';
           post(Object.assign({ action: 'unlock_verify' }, resp)).then(function (v) {
-            try { localStorage.setItem(KEY, JSON.stringify({ o: v.order_id, k: v.key })); } catch (e) {}
+            keep(v);
             px('trackCustom', 'TenderUnlock', { content_name: 'Tender ' + id, value: o.amount / 100, currency: 'INR' });
             full(v.tender, true); window.scrollTo(0, 0);
-          }).catch(function (e) { $('pay-err').textContent = e.message + '. Paise kat gaye hon toh hume DM karo, turant khol denge.'; btn.disabled = false; btn.innerHTML = label; });
+          }).catch(function (e) { $('pay-err').textContent = e.message + '. Paise kat gaye hon toh ye page dobara kholo, tender khul jayega.'; restore(resp.razorpay_order_id).catch(function () {}); btn.disabled = false; btn.innerHTML = label; });
         },
-        modal: { ondismiss: function () { btn.disabled = false; btn.innerHTML = label; } },
+        modal: { ondismiss: function () { btn.disabled = false; btn.innerHTML = label; restore(o.order_id).catch(function () {}); } },
       });
       rzp.on('payment.failed', function (e) { $('pay-err').textContent = (e.error && e.error.description) || 'Payment fail hua'; });
       rzp.open();
@@ -200,7 +230,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (!id) { $('head').innerHTML = '<h1>Tender nahi mila</h1>'; $('mainCol').innerHTML = ''; return; }
   var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-  (saved ? post({ action: 'unlock_view', id: id, order_id: saved.o, key: saved.k }).then(function (v) { full(v.tender); }) : Promise.reject())
+  var hm = location.hash.match(/^#o=(order_\w+)&k=(\w+)$/); if (hm) saved = { o: hm[1], k: hm[2] };
+  var held = null; try { held = localStorage.getItem(HOLD); } catch (e) {}
+  (saved ? post({ action: 'unlock_view', id: id, order_id: saved.o, key: saved.k }).then(function (v) { keep({ order_id: saved.o, key: saved.k }); full(v.tender); }) : held ? restore(held) : Promise.reject())
     .catch(function () {
       return post({ action: 'unlock_teaser', id: id }).then(function (d) {
         T = d.tender; PRICE = d.price_paise || 900; locked();
