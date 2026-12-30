@@ -15,6 +15,11 @@
   <title>Admin | The Growth Adda</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/css/theme.css?v=20261230c">
+  <style>
+    /* Phones: My Courses + Admin + Logout need the whole row, so the logo goes without its name */
+    @media (max-width: 559px) { header.nav .brand > div { display: none; } }
+    @media (max-width: 350px) { header.nav .p-nav-right a[href="/admin.html"] { display: none; } }
+  </style>
 </head>
 <body>
   <header class="nav">
