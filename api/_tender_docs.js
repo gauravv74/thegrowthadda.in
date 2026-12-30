@@ -9,4 +9,5 @@ module.exports = {
   10304164: { dir: '82ee2c897e045957', pages: 10 },
   10356077: { dir: '3774524c0db09ca0', pages: 8 },
   10256431: { dir: '4f9036b63c546b2f', pages: 9 },
+  10289927: { dir: '25e96f598fe08270', pages: 9 },
 };
