@@ -53,7 +53,6 @@ def header(on, right, full):
           </div>
         </details>
         <a href="/index.html#filing"{cur('filing')}>Tender filing</a>
-        <a href="/index.html#how">GeM ke 4 steps</a>
         <a href="/my-courses.html">My courses</a>
       </nav>''' if full else ''
     burger = '<button class="gx-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gxMenu"><i></i><i></i></button>' if full else ''
