@@ -25,7 +25,7 @@
   <script src="/js/track.js" defer></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/css/theme.css?v=20261230t">
-  <link rel="stylesheet" href="/css/filing.css?v=20270101b">
+  <link rel="stylesheet" href="/css/filing.css?v=20270101f">
   <link rel="stylesheet" href="/css/shell.css?v=20270101a"><script src="/js/shell.js?v=20270101a" defer></script>
 </head>
 <body>
@@ -62,18 +62,27 @@
         <h1 class="tf-h">Product tender filing, <span>done for you.</span></h1>
         <p class="lead">For tenders where you supply goods: furniture, fabric, stationery, machinery. You choose the tender. We prepare the documents and file the bid.</p>
         <p class="tf-mine" id="tfMine" hidden><span>Your tender</span><b></b></p>
-        <div class="tf-split">
-          <div class="tf-we">
-            <h2>What we do</h2>
-            <ul>
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>Read all the tender conditions</li>
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>Give you the document list and formats</li>
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>Fill in the product technical details</li>
-              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>Complete and submit the bid</li>
+        <ul class="tf-trust">
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b>Secure payment</b>Through Razorpay</span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg><span><b>Written confirmation</b>Sent to your email</span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 4h3l1.500 4-2 1.500a11 11 0 0 0 5.500 5.500l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A16 16 0 0 1 4.500 6.200 2 2 0 0 1 6.500 4z"/></svg><span><b>Direct contact</b>Call or WhatsApp</span></li>
+        </ul>
+      </section>
+
+      <section class="sec" id="scope">
+        <h2>What the fee covers</h2>
+        <div class="tf-sheet">
+          <div>
+            <h3>We do this</h3>
+            <ul class="tf-ck">
+              <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>Read all the tender conditions</li>
+              <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>Give you the document list and formats</li>
+              <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>Fill in the product technical details</li>
+              <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>Complete and submit the bid</li>
             </ul>
           </div>
-          <div class="tf-yo">
-            <h2>What you give us</h2>
+          <div>
+            <h3>You give us</h3>
             <ul>
               <li>Your documents</li>
               <li>Your product price</li>
@@ -85,11 +94,22 @@
       <section class="sec" id="guarantee">
         <h2>What we guarantee</h2>
         <p class="sub">Please read this before you pay.</p>
-        <div class="tf-g">
-          <div class="tf-yes"><h3>Our work is guaranteed</h3><p>There will be no problem from our side in documentation or technical evaluation.</p></div>
-          <div class="tf-no"><h3>Winning is not guaranteed</h3><p>The buyer decides who gets the tender, based on prices and the tender conditions.</p></div>
+        <div class="tf-cov">
+          <div class="yes">
+            <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 7.9-7.5 9.5-4.400-1.600-7.500-4.900-7.500-9.500V6z"/><path d="M8.700 12l2.400 2.400 4.400-4.700"/></svg>Covered</h3>
+            <ul class="tf-ck">
+              <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span><b>Documentation</b>No problem from our side.</span></li>
+              <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span><b>Technical evaluation</b>No problem from our side.</span></li>
+            </ul>
+          </div>
+          <div class="no">
+            <h3>Not covered</h3>
+            <ul class="tf-ck">
+              <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg><span><b>Winning the tender</b>The buyer decides, based on prices and the tender conditions.</span></li>
+              <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg><span><b>Your company's eligibility</b>Turnover, experience and certificates must be your own.</span></li>
+            </ul>
+          </div>
         </div>
-        <p class="tf-fine">Your company must meet the tender's own conditions, such as turnover, experience and certificates. Our guarantee does not cover these.</p>
       </section>
 
       <section class="sec" id="how">
@@ -104,11 +124,28 @@
 
       <section class="sec" id="pricing">
         <div class="pcard">
-          <img class="tf-pic" src="/assets/filing-product.jpg" width="1000" height="625" alt="Completed tender form with a cupboard and cartons" loading="lazy">
-          <div class="pbig">₹1,499</div>
-          <p class="pnote">Fee for filing one product tender.</p>
-          <div class="rzp"><a class="btn btn-lg pay-now" href="/tender-filing-product.html?buy=tender-product" data-checkout>Pay Now · ₹1,499 →</a></div>
-          <p class="secure">Razorpay · UPI / Card / Net Banking</p>
+          <img class="tf-pic" src="/assets/filing-product.jpg?v=2" width="1000" height="625" alt="Completed tender form with a cupboard and cartons" loading="lazy">
+          <div class="tf-ord">
+            <h2>Product tender filing</h2>
+            <dl>
+              <div><dt>Filing fee, one tender</dt><dd>₹1,499</dd></div>
+              <div><dt>EMD, if the tender asks</dt><dd>Paid separately</dd></div>
+              <div class="tot"><dt>Total now</dt><dd>₹1,499</dd></div>
+            </dl>
+            <div class="rzp"><a class="btn btn-lg pay-now" href="/tender-filing-product.html?buy=tender-product" data-checkout><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pay ₹1,499</a></div>
+            <p class="tf-safe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 7.9-7.5 9.5-4.400-1.600-7.500-4.900-7.500-9.500V6z"/><path d="M8.700 12l2.400 2.400 4.400-4.700"/></svg><span>Payment opens on Razorpay. We never see your card number or UPI PIN.</span></p>
+            <p class="tf-by">UPI, cards and net banking</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="contact">
+        <h2>Talk to us before you pay</h2>
+        <p class="sub">Send the tender number and ask anything about it.</p>
+        <div class="tf-con">
+          <a href="https://wa.me/918007974088?text=Hi%2C%20I%20need%20help%20filing%20a%20product%20tender.%20Tender%20number%3A%20" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.500l1.300-4A8 8 0 1 1 8.500 18.600z"/></svg><span><b>WhatsApp</b>80079 74088</span></a>
+          <a href="tel:+918007974088"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 4h3l1.500 4-2 1.500a11 11 0 0 0 5.500 5.500l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A16 16 0 0 1 4.500 6.200 2 2 0 0 1 6.500 4z"/></svg><span><b>Call</b>80079 74088</span></a>
+          <a href="mailto:contact@thegrowthadda.in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg><span><b>Email</b>contact@thegrowthadda.in</span></a>
         </div>
       </section>
 
@@ -116,6 +153,8 @@
         <h2>Common questions</h2>
         <div class="faqs">
           <div class="faq"><button class="faq-q" aria-expanded="false"><span>Is my tender a product or a service?</span><span class="plus">+</span></button><div class="faq-a"><div><p>If the government is buying goods (furniture, fabric, stationery, machinery), it is a product tender. If it needs work done (cleaning, manpower, catering, vehicle hire), choose <a href="/tender-filing-service.html">Service, ₹1,999</a>.</p></div></div></div>
+          <div class="faq"><button class="faq-q" aria-expanded="false"><span>Is my payment safe?</span><span class="plus">+</span></button><div class="faq-a"><div><p>Yes. You pay on Razorpay, by UPI, card or net banking. Your card number and UPI PIN stay with them, not with us.</p></div></div></div>
+          <div class="faq"><button class="faq-q" aria-expanded="false"><span>What happens after I pay?</span><span class="plus">+</span></button><div class="faq-a"><div><p>You enter your email and WhatsApp number, and we send a confirmation by email. Then you send us the tender number on WhatsApp.</p></div></div></div>
           <div class="faq"><button class="faq-q" aria-expanded="false"><span>Will I definitely get the tender?</span><span class="plus">+</span></button><div class="faq-a"><div><p>No. We file the bid correctly. Getting the tender depends on your price, the tender conditions and the buyer.</p></div></div></div>
           <div class="faq"><button class="faq-q" aria-expanded="false"><span>How many tenders does ₹1,499 cover?</span><span class="plus">+</span></button><div class="faq-a"><div><p>One tender. Each extra tender has its own fee.</p></div></div></div>
           <div class="faq"><button class="faq-q" aria-expanded="false"><span>Is EMD included in the fee?</span><span class="plus">+</span></button><div class="faq-a"><div><p>No. If the tender asks for EMD or any government fee, you pay that separately.</p></div></div></div>
@@ -127,13 +166,18 @@
 
     <aside class="aside" aria-label="Payment">
       <div class="ecard">
-        <img class="tf-pic" src="/assets/filing-product.jpg" width="1000" height="625" alt="Completed tender form with a cupboard and cartons">
-        <div class="ecard-body">
-          <div class="eprice"><strong>₹1,499</strong><span>per tender</span></div>
-          <div class="rzp"><a class="btn btn-lg pay-now" href="/tender-filing-product.html?buy=tender-product" data-checkout>Pay Now · ₹1,499 →</a></div>
-          <p class="secure" style="justify-content:center;margin-top:0">Razorpay · UPI / Card / Net Banking</p>
-          <p class="alt" style="text-align:center;margin-top:1rem"><a href="https://wa.me/918007974088?text=Hi%2C%20I%20need%20help%20filing%20a%20product%20tender.%20Tender%20number%3A%20" target="_blank" rel="noopener">Ask us on WhatsApp first</a></p>
-        </div>
+          <img class="tf-pic" src="/assets/filing-product.jpg?v=2" width="1000" height="625" alt="Completed tender form with a cupboard and cartons">
+          <div class="tf-ord">
+            <h2>Product tender filing</h2>
+            <dl>
+              <div><dt>Filing fee, one tender</dt><dd>₹1,499</dd></div>
+              <div><dt>EMD, if the tender asks</dt><dd>Paid separately</dd></div>
+              <div class="tot"><dt>Total now</dt><dd>₹1,499</dd></div>
+            </dl>
+            <div class="rzp"><a class="btn btn-lg pay-now" href="/tender-filing-product.html?buy=tender-product" data-checkout><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pay ₹1,499</a></div>
+            <p class="tf-safe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 7.9-7.5 9.5-4.400-1.600-7.500-4.900-7.500-9.500V6z"/><path d="M8.700 12l2.400 2.400 4.400-4.700"/></svg><span>Payment opens on Razorpay. We never see your card number or UPI PIN.</span></p>
+            <p class="tf-by">UPI, cards and net banking</p>
+          </div>
       </div>
     </aside>
   </div>
@@ -152,7 +196,7 @@
   <!-- MOBILE STICKY PAY BAR -->
   <div class="mbar">
     <div><strong>₹1,499</strong><small>One product tender</small></div>
-    <a class="btn btn-lg pay-now" href="/tender-filing-product.html?buy=tender-product" data-checkout>Pay Now · ₹1,499 →</a>
+    <a class="btn btn-lg pay-now" href="/tender-filing-product.html?buy=tender-product" data-checkout><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pay ₹1,499</a>
   </div>
 
   <script src="js/filing.js?v=20270101d"></script>
