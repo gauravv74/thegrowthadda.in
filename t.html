@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/css/course.css?v=20261230a">
   <link rel="stylesheet" href="/css/portal.css?v=20261230a">
-  <link rel="stylesheet" href="/css/tenders.css?v=20261230p">
+  <link rel="stylesheet" href="/css/tenders.css?v=20270101b">
   <style>
     .u-pay { text-align: center; }
     .u-pay .price { font-size: 2.6rem; font-weight: 900; color: var(--ink); line-height: 1; margin: .3rem 0 .2rem; }
@@ -79,7 +79,7 @@
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="/js/portal.js?v=20261230p" defer></script>
-  <script src="/js/tenders.js?v=20261230p" defer></script>
+  <script src="/js/tenders.js?v=20270101b" defer></script>
   <script src="/js/track.js" defer></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/css/theme.css?v=20261230c">
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', function () {
       '<div class="lk-vs"><div class="lk-vs-row"><b>' + P + ' ☕</b><i>vs</i><b class="big">' + (qty(T) ? qty(T) + ' ' : '') + E(TT.titleOf(T)) + ' ka order 🏛️</b></div>' +
       '<p><b>Sochte rahe toh koi aur bid laga dega.</b></p></div>' +
       '<button class="lk-btn" id="payBtn">🔓 ' + P + ' mein poora tender kholo<small>UPI se 10 second · ek baar pay, is phone pe hamesha khula</small></button>' +
-      '<div id="pay-err"></div><div class="lk-safe">🔒 Razorpay se secure payment · GPay · PhonePe · Paytm · Card</div>' +
+      '<div id="pay-err"></div><div class="lk-safe">🔒 Razorpay se secure payment · GPay · PhonePe · Paytm · Card</div>' + TT.filing(T) +
       '<div class="lk-why">' +
       '<div>🔎<span><b>Bid number + PDF</b> seedha milega, dhoondhna nahi padega.</span></div>' +
       '<div>⏰<span><b>Timer chal raha hai.</b> Last date ke baad bid nahi lagti.</span></div>' +
@@ -223,7 +223,7 @@ document.addEventListener('DOMContentLoaded', function () {
       '<button class="btn btn-ghost" type="button" id="copyBtn">🔗 Link copy karo</button><p class="bid-note">Instagram mein download na ho toh link copy karke Chrome mein kholo. Dobara pay nahi karna padega.</p></div>' +
       '<a class="btn btn-ghost" href="https://bidplus.gem.gov.in/all-bids" target="_blank" rel="noopener">GeM pe bid lagao ↗</a>' +
       '<div class="d-kv"><div><span>Bid number</span><b>' + E(t.bid_number) + '</b></div></div></div>' +
-      '<div class="d-card" style="background:#101a43;color:#fff;border-color:#101a43"><b style="font-size:1.05rem">GeM pe bid lagana seekhna hai?</b><p style="color:#c9cfe6;font-size:.88rem;margin:.35rem 0 .7rem">Registration se bid submit tak, Hindi mein step by step.</p><a class="btn" href="/">Course dekho</a></div>';
+      '' + TT.filing(t) + '<div class="d-card" style="background:#101a43;color:#fff;border-color:#101a43"><b style="font-size:1.05rem">GeM pe bid lagana seekhna hai?</b><p style="color:#c9cfe6;font-size:.88rem;margin:.35rem 0 .7rem">Registration se bid submit tak, Hindi mein step by step.</p><a class="btn" href="/">Course dekho</a></div>';
     $('copyBtn').onclick = function () { copyLink(this); };
     if (justPaid) askPhone();
     if (d) $('readPdf').onclick = function (e) { e.preventDefault(); $('bidPages').scrollIntoView({ behavior: 'smooth' }); };

@@ -94,7 +94,7 @@
     },
     payments: function () {
       var F = D.filings || [], filings = !F.length ? '' : '<h2 class="p-h2">Tender filing orders</h2><div class="panel tscroll"><table class="t"><thead><tr><th>Payment</th><th>Kaam</th><th>Amount</th><th>Phone</th><th>Email</th></tr></thead><tbody>' +
-        F.map(function (o) { return '<tr><td>' + E(o.payment_id || o.id) + '<br><span class="muted">' + new Date(o.created_at).toLocaleString('en-IN') + '</span></td><td>' + (o.service === 'tender-service' ? 'Service' : 'Product') + '</td><td>' + TGA.rupees(o.amount_paise || 0) + '</td><td>' + E(o.contact || '—') + '</td><td>' + E(o.email || '—') + '</td></tr>'; }).join('') +
+        F.map(function (o) { return '<tr><td>' + E(o.payment_id || o.id) + '<br><span class="muted">' + new Date(o.created_at).toLocaleString('en-IN') + '</span></td><td>' + (o.service === 'tender-service' ? 'Service' : 'Product') + (Number(o.tender) ? '<br><a href="/tender.html?id=' + Number(o.tender) + '" target="_blank" rel="noopener">Tender dekho</a>' : '') + '</td><td>' + TGA.rupees(o.amount_paise || 0) + '</td><td>' + E(o.contact || '—') + '</td><td>' + E(o.email || '—') + '</td></tr>'; }).join('') +
         '</tbody></table></div><h2 class="p-h2">Unmatched payments</h2>';
       if (!D.unmatched.length) return filings + '<div class="empty">No unmatched payments. 👍<br><small>Buyers who paid but haven&#39;t typed their email yet, and old Payment Button payments, show up here.</small></div>';
       return filings + '<div class="panel tscroll"><table class="t"><thead><tr><th>Payment</th><th>Amount</th><th>Email</th><th>Course</th><th></th></tr></thead><tbody>' +

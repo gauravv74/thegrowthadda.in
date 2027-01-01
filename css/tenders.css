@@ -382,3 +382,10 @@ body.t-page { background: var(--soft); }
 }
 @media (min-width: 641px) and (max-width: 960px) { .t-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .t-tile { padding: .6rem .5rem; } .t-tile b { font-size: .76rem; } }
+
+/* "Hum bhar denge" on a tender (TT.filing) */
+.tfc { margin: 1.2rem 0; padding: 1.2rem; border: 2px solid #101a43; border-radius: 18px; background: #fff; color: #101a43; }
+.tfc h2 { margin: 0 0 .3rem; font-size: 1.15rem; line-height: 1.25; } .tfc p { margin: 0 0 .9rem; font-size: .92rem; color: #4a5272; }
+.tfc a { display: flex; justify-content: space-between; align-items: center; gap: .8rem; min-height: 56px; margin-top: .5rem; padding: .7rem .9rem; border-radius: 12px; background: #eef1fa; color: #101a43; text-decoration: none; }
+.tfc a:hover { background: #e1e6f6; } .tfc a span { font-size: .85rem; color: #4a5272; } .tfc a b { display: block; font-size: 1rem; color: #101a43; } .tfc a strong { font-size: 1.2rem; white-space: nowrap; }
+.tfc small { display: block; margin-top: .8rem; font-size: .8rem; color: #4a5272; }

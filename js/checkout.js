@@ -29,6 +29,8 @@
       document.head.appendChild(s);
     });
   }
+  // The tender this filing page was opened from (js/filing.js).
+  function filingTender() { try { return JSON.parse(sessionStorage.getItem('tf_t')).id; } catch (e) {} }
   function post(path, body) {
     return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var e = new Error(d.error || 'Kuch galat hua, dobara try kariye'); e.data = d; throw e; } return d; }); });
@@ -131,7 +133,7 @@
     var course = url.searchParams.get('buy'), coupon = url.searchParams.get('coupon') || '';
     var email = skipEmail ? '' : saved();
     box('<div class="bx-s"></div><p>Payment khul raha hai…</p>');
-    Promise.all([post('/api/create-order', { course_id: course, coupon: coupon || undefined, email: email || undefined, fbp: cookie('_fbp'), fbc: fbc(), vid: window.tgaVid }), loadRzp()]).then(function (r) {
+    Promise.all([post('/api/create-order', { course_id: course, coupon: coupon || undefined, email: email || undefined, fbp: cookie('_fbp'), fbc: fbc(), vid: window.tgaVid, tender: FILING.test(course) ? filingTender() : undefined }), loadRzp()]).then(function (r) {
       close();
       launch(r[0], course);
     }).catch(function (x) {

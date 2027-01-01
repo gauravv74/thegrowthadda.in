@@ -21,15 +21,16 @@ module.exports = handler(['POST'], async (req, res) => {
   // Tender filing (product / service): fixed price, no coupon, no course to unlock.
   const service = serviceOf(course_id);
   if (service) {
+    const tender = Number(body.tender) > 0 && Number.isSafeInteger(Number(body.tender)) ? Number(body.tender) : null; // opened from a tender page
     const order = await razorpay('orders', {
       method: 'POST',
-      body: { amount: service.price_paise, currency: 'INR', receipt: ('tgaf_' + Date.now()).slice(0, 40), notes: { service: service.id, email, phone } },
+      body: { amount: service.price_paise, currency: 'INR', receipt: ('tgaf_' + Date.now()).slice(0, 40), notes: { service: service.id, email, phone, ...(tender ? { tender: String(tender) } : {}) } },
     });
     await db('orders', {
       method: 'POST', prefer: 'return=minimal',
       body: {
         id: order.id, email: email || null, course_id: null, amount_paise: service.price_paise, status: 'created',
-        raw: { service: service.id, guest: !login, phone: phone || null, meta: browserInfo(req, body), vid: visitorId(body.vid) },
+        raw: { service: service.id, ...(tender ? { filing_tender: tender } : {}), guest: !login, phone: phone || null, meta: browserInfo(req, body), vid: visitorId(body.vid) },
       },
     });
     return json(res, 200, { order_id: order.id, amount: service.price_paise, coupon: null, currency: 'INR', key_id: env('RAZORPAY_KEY_ID'), course_title: service.title, email, phone });

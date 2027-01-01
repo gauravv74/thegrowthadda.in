@@ -25,17 +25,26 @@ async function servicePaid({ order, payment_id, email, phone, amount_paise }) {
       method: 'PATCH', prefer: 'return=minimal', body: { email: em || null, raw: { ...o.raw, contact: ph || null }, updated_at: now() },
     });
   }
-  if (isNew || fresh) await sendMails({ s, email: em, phone: ph, amount_paise: amount_paise || order.amount_paise, payment_id, toBuyer: !!em && em !== o.email || isNew && !!em });
+  if (isNew || fresh) await sendMails({ s, tender: await tenderLine(o.raw.filing_tender), email: em, phone: ph, amount_paise: amount_paise || order.amount_paise, payment_id, toBuyer: !!em && em !== o.email || isNew && !!em });
   return { email: em || null, phone: ph || null };
 }
 
+// The tender the buyer came from, for the mails. Never blocks the payment.
+async function tenderLine(id) {
+  if (!id) return null;
+  try {
+    const [t] = await db(`tenders?select=title,bid_number&bid_id=eq.${Number(id)}`);
+    return t ? { title: String(t.title || '').split(',')[0].slice(0, 120), number: t.bid_number || String(id) } : null;
+  } catch (e) { console.error('[filing] tender lookup failed:', e.message); return null; }
+}
+
 // Errors are only logged: a mail problem must never break a payment.
-async function sendMails({ s, email, phone, amount_paise, payment_id, toBuyer }) {
+async function sendMails({ s, tender, email, phone, amount_paise, payment_id, toBuyer }) {
   const { sendMail, mailConfigured, filingAlert, filingEmail } = require('./_mail');
   if (!mailConfigured()) { console.warn('[mail] SMTP not configured; skipped tender filing mails'); return; }
   const owners = [...new Set(String(process.env.ADMIN_EMAILS || '').toLowerCase().split(/[\s,]+/).filter(Boolean))];
-  const jobs = owners.map((to) => ['filing alert', { to, ...filingAlert({ service: s, email, phone, amount_paise, payment_id }) }]);
-  if (toBuyer) jobs.push(['filing receipt', { to: email, ...filingEmail({ service: s, amount_paise, payment_id }) }]);
+  const jobs = owners.map((to) => ['filing alert', { to, ...filingAlert({ service: s, tender, email, phone, amount_paise, payment_id }) }]);
+  if (toBuyer) jobs.push(['filing receipt', { to: email, ...filingEmail({ service: s, tender, amount_paise, payment_id }) }]);
   await Promise.all(jobs.map(([label, m]) => sendMail(m).then(() => console.log(`[mail] ${label} sent`), (e) => console.error(`[mail] ${label} failed:`, e.message))));
 }
 

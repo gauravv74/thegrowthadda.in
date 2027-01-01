@@ -34,7 +34,7 @@ const actions = {
       db('lessons?select=*&order=course_id.asc,position.asc'),
       db('enrollments?select=*&order=created_at.desc&limit=500'),
       db('orders?select=*&status=eq.unmatched&order=created_at.desc&limit=100'),
-      db('orders?select=id,email,amount_paise,payment_id,created_at,service:raw->>service,contact:raw->>contact&status=eq.paid&raw->>service=not.is.null&order=created_at.desc&limit=200'),
+      db('orders?select=id,email,amount_paise,payment_id,created_at,service:raw->>service,contact:raw->>contact,tender:raw->>filing_tender&status=eq.paid&raw->>service=not.is.null&order=created_at.desc&limit=200'),
     ]);
     return { courses, lessons, enrollments, unmatched, filings };
   },

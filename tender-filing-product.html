@@ -25,7 +25,7 @@
   <script src="/js/track.js" defer></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/css/theme.css?v=20261230t">
-  <link rel="stylesheet" href="/css/filing.css?v=20270101a">
+  <link rel="stylesheet" href="/css/filing.css?v=20270101b">
   <link rel="stylesheet" href="/css/shell.css?v=20270101a"><script src="/js/shell.js?v=20270101a" defer></script>
 </head>
 <body>
@@ -61,15 +61,24 @@
         </nav>
         <h1 class="tf-h">Product ka tender <span>hum bhar kar denge.</span></h1>
         <p class="lead">Sarkar ko maal bechna hai: almirah, kapda, stationery, machine. Aap tender chuniye, documents aur bid hum taiyaar karke bharte hain.</p>
-        <div class="tf-doc">
-          <h2>Ek tender mein kaun kya karta hai</h2>
-          <dl>
-            <div><dt>Tender ki sharten padhna</dt><dd class="us">Hum</dd></div>
-            <div><dt>Documents ki list aur sahi format</dt><dd class="us">Hum</dd></div>
-            <div><dt>Product ki technical details bharna</dt><dd class="us">Hum</dd></div>
-            <div><dt>Bid bharna aur submit karna</dt><dd class="us">Hum</dd></div>
-            <div><dt>Apne documents dena, maal ka rate batana</dt><dd class="you">Aap</dd></div>
-          </dl>
+        <p class="tf-mine" id="tfMine" hidden><span>Aapka tender</span><b></b></p>
+        <div class="tf-split">
+          <div class="tf-we">
+            <h2>Hum karenge</h2>
+            <ul>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>Tender ki saari sharten padhenge</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>Documents ki list aur sahi format denge</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>Product ki technical details bharenge</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>Bid bhar kar submit karenge</li>
+            </ul>
+          </div>
+          <div class="tf-yo">
+            <h2>Aap denge</h2>
+            <ul>
+              <li>Apne documents</li>
+              <li>Maal ka rate</li>
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -95,6 +104,7 @@
 
       <section class="sec" id="pricing">
         <div class="pcard">
+          <img class="tf-pic" src="/assets/filing-product.jpg" width="1000" height="625" alt="Bhara hua tender form, almirah aur maal ke dibbe" loading="lazy">
           <div class="pbig">₹1,499</div>
           <p class="pnote">Ek product tender bharne ki fees.</p>
           <div class="rzp"><a class="btn btn-lg pay-now" href="/tender-filing-product.html?buy=tender-product" data-checkout>Pay Now · ₹1,499 →</a></div>
@@ -117,6 +127,7 @@
 
     <aside class="aside" aria-label="Payment">
       <div class="ecard">
+        <img class="tf-pic" src="/assets/filing-product.jpg" width="1000" height="625" alt="Bhara hua tender form, almirah aur maal ke dibbe">
         <div class="ecard-body">
           <div class="eprice"><strong>₹1,499</strong><span>ek tender</span></div>
           <div class="rzp"><a class="btn btn-lg pay-now" href="/tender-filing-product.html?buy=tender-product" data-checkout>Pay Now · ₹1,499 →</a></div>
@@ -144,8 +155,9 @@
     <a class="btn btn-lg pay-now" href="/tender-filing-product.html?buy=tender-product" data-checkout>Pay Now · ₹1,499 →</a>
   </div>
 
+  <script src="js/filing.js?v=20270101b"></script>
   <script src="js/course.js?v=20261230r"></script>
-  <script src="js/checkout.js?v=20270101a"></script>
+  <script src="js/checkout.js?v=20270101b"></script>
   <script>
     // Payment server not ready: Pay Now goes to WhatsApp instead of a dead end.
     (function () {

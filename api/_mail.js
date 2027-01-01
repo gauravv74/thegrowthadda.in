@@ -181,8 +181,8 @@ const mailBox = (title, body) => `<!DOCTYPE html><html><body style="margin:0;bac
 <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3">${escHtml(title)}</h1>${body}</td></tr></table></td></tr></table></body></html>`;
 const rupees = (p) => '₹' + ((p || 0) / 100).toLocaleString('en-IN');
 
-function filingAlert({ service, email, phone, amount_paise, payment_id }) {
-  const rows = [['Kaam', service.title], ['Amount', rupees(amount_paise)], ['Phone', phone || 'Abhi nahi bhara'], ['Email', email || 'Abhi nahi bhara'], ['Payment ID', payment_id]];
+function filingAlert({ service, tender, email, phone, amount_paise, payment_id }) {
+  const rows = [['Kaam', service.title], ...(tender ? [['Tender', `${tender.title} (${tender.number})`]] : []), ['Amount', rupees(amount_paise)], ['Phone', phone || 'Abhi nahi bhara'], ['Email', email || 'Abhi nahi bhara'], ['Payment ID', payment_id]];
   const title = `Tender filing ka payment aaya: ${rupees(amount_paise)}`;
   return {
     subject: `${service.title} · ${rupees(amount_paise)}${phone ? ' · ' + phone : ''}`,
@@ -191,10 +191,10 @@ function filingAlert({ service, email, phone, amount_paise, payment_id }) {
   };
 }
 
-function filingEmail({ service, amount_paise, payment_id }) {
-  const wa = 'https://wa.me/918007974088?text=' + encodeURIComponent(`Namaste, maine ${service.title} ka payment kar diya hai (${payment_id}). Mera tender number: `);
-  const title = 'Payment mil gaya. Ab tender number bhejiye.';
-  const lines = [`${service.title}, ${rupees(amount_paise)}. Payment ID: ${payment_id}`, 'WhatsApp par apna tender (bid) number bhejiye. Kaunse documents lagenge, hum wahin bata denge.', 'Tender milne ki guarantee nahi hai. Faisla buyer karta hai.'];
+function filingEmail({ service, tender, amount_paise, payment_id }) {
+  const wa = 'https://wa.me/918007974088?text=' + encodeURIComponent(`Namaste, maine ${service.title} ka payment kar diya hai (${payment_id}). Mera tender number: ${tender ? tender.number : ''}`);
+  const title = tender ? 'Payment mil gaya. Ab documents bhejiye.' : 'Payment mil gaya. Ab tender number bhejiye.';
+  const lines = [`${service.title}, ${rupees(amount_paise)}. Payment ID: ${payment_id}`, (tender ? `Aapka tender: ${tender.title} (${tender.number}). WhatsApp par message kijiye. ` : 'WhatsApp par apna tender (bid) number bhejiye. ') + 'Kaunse documents lagenge, hum wahin bata denge.', 'Tender milne ki guarantee nahi hai. Faisla buyer karta hai.'];
   return {
     subject: `Payment mil gaya: ${service.title}`,
     text: [title, '', ...lines, '', 'WhatsApp: ' + wa, '', '— The Growth Adda'].join('\n'),

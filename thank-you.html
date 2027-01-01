@@ -125,9 +125,15 @@
       f[0].innerHTML = '<b>Tender number bhejiye</b>Neeche WhatsApp button se apna bid number bhej dijiye.';
       f[1].innerHTML = '<b>Documents dijiye</b>Kaunse documents lagenge, hum WhatsApp par bata denge.';
       f[2].innerHTML = '<b>Hum bid bharenge</b>Rate aap batayenge, baaki sab hum taiyaar karenge.';
+      var mine = null; try { mine = JSON.parse(sessionStorage.getItem('tf_t')); } catch (e) {}
       var wf = document.querySelector('.wa');
       wf.textContent = '💬 Tender number WhatsApp par bhejiye';
-      wf.href = 'https://wa.me/918007974088?text=' + encodeURIComponent('Namaste, maine ' + (service ? 'service' : 'product') + ' tender filing ka payment kar diya hai. Mera tender number: ');
+      wf.href = 'https://wa.me/918007974088?text=' + encodeURIComponent('Namaste, maine ' + (service ? 'service' : 'product') + ' tender filing ka payment kar diya hai. ' + (mine ? 'Mera tender: ' + mine.title + ', https://thegrowthadda.in/t/' + mine.id : 'Mera tender number: '));
+      if (mine) {
+        f[0].innerHTML = '<b>WhatsApp par message kijiye</b>';
+        f[0].appendChild(document.createTextNode('Aapka tender: ' + mine.title));
+        wf.textContent = '💬 WhatsApp par baat shuru kijiye';
+      }
     }
     // Bought through the site checkout: access was emailed, the course is in their account already.
     if (/[?&]portal=1/.test(location.search) && TGA_COURSE.key !== 'masterclass' && TGA_COURSE.key !== 'filing') {

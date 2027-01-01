@@ -222,5 +222,13 @@
     }).catch(function () {});
   }
 
-  window.TT = { icon: icon, tint: tint, buyerOf: buyerOf, inr: inr, closes: closes, date: date, card: card, lockedCard: lockedCard, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, itemsOf: itemsOf, navInto: navInto, setCats: setCats, CATS: CATS, placeOf: placeOf, setPlans: setPlans, planCards: planCards, showPlans: showPlans, start: start, me: me };
+  // "Hum bhar denge" on an open tender. The tender id travels along, so the buyer need not send it again.
+  function filing(t) {
+    if (closes(t.end_at).ms <= 0) return '';
+    var a = function (k, name, note, p) { return '<a href="/tender-filing-' + k + '.html?t=' + Number(t.bid_id) + '"><span><b>' + name + '</b>' + note + '</span><strong>₹' + p + '</strong></a>'; };
+    return '<div class="tfc"><h2>Yeh tender hum bhar denge</h2><p>Documents, technical details aur bid, sab hum karenge.</p>' +
+      a('product', 'Product tender', 'Maal bechna hai', '1,499') + a('service', 'Service tender', 'Kaam karna hai', '1,999') + '<small>Tender milne ki guarantee nahi hai.</small></div>';
+  }
+
+  window.TT = { filing: filing, icon: icon, tint: tint, buyerOf: buyerOf, inr: inr, closes: closes, date: date, card: card, lockedCard: lockedCard, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, itemsOf: itemsOf, navInto: navInto, setCats: setCats, CATS: CATS, placeOf: placeOf, setPlans: setPlans, planCards: planCards, showPlans: showPlans, start: start, me: me };
 })();
