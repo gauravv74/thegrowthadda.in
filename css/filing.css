@@ -1,0 +1,51 @@
+/* Tender filing pages (tender-filing-product.html, tender-filing-service.html) and their home section. After course.css + theme.css. */
+.tf-sw { display: inline-grid; grid-template-columns: 1fr 1fr; gap: .3rem; padding: .3rem; border-radius: 13px; background: var(--navy2); margin-bottom: 1.6rem; }
+.tf-sw a { display: flex; align-items: baseline; justify-content: center; gap: .5rem; min-height: 46px; padding: .7rem 1.1rem; border-radius: 10px; color: #cbd3f0; font-weight: 600; white-space: nowrap; }
+.tf-sw a b { font-family: var(--head); letter-spacing: -.04em; }
+.tf-sw a[aria-current] { background: #fff; color: var(--navy); }
+.tf-sw a:not([aria-current]):hover { color: #fff; background: #243680; }
+.lean #overview .tf-h { max-width: 15em; }
+.lean #overview .tf-h span { color: var(--gold); }
+.lean #overview .lead { max-width: 34em; }
+
+/* the filled-in tender form in the first screen */
+.tf-doc { position: relative; max-width: 560px; margin-top: 2rem; padding: 1.3rem 1.4rem 1.1rem; border-radius: 16px; background: #fff; color: var(--navy); }
+.tf-doc h2 { font-size: 1.02rem !important; letter-spacing: -.02em; margin: 0 0 .5rem; }
+.tf-doc dl { margin: 0; }
+.tf-doc dl div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: .72rem 0; border-top: 1px solid #dde2f0; }
+.tf-doc dt { font-size: .96rem; line-height: 1.35; } .tf-doc dd { margin: 0; font-weight: 700; font-size: .84rem; padding: .28rem .6rem; border-radius: 7px; white-space: nowrap; }
+.tf-doc .us { background: var(--gold); } .tf-doc .you { background: #eef1fa; }
+
+/* how it works */
+.tf-steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.tf-steps li { counter-increment: s; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); padding: 1.15rem 0; border-bottom: 1px solid var(--line); }
+.tf-steps li::before { content: counter(s); font: 700 1.5rem/1.15 var(--head); color: #a16207; }
+.tf-steps strong { display: block; font-size: 1.05rem; } .tf-steps span { color: var(--muted); font-size: .96rem; }
+
+.tf-steps li:last-child { border-bottom: 0; padding-bottom: 0; }
+
+/* what we promise, what we do not */
+.tf-g { display: grid; gap: .9rem; }
+.tf-g > div { padding: 1.5rem; border-radius: 18px; }
+.tf-g h3 { font: 600 1.16rem/1.3 var(--head); letter-spacing: -.03em; margin: 0 0 .6rem; } .tf-g p { margin: 0; line-height: 1.6; }
+.tf-yes { background: var(--navy); color: #fff; } .tf-yes h3 { color: var(--gold); }
+.tf-no { background: #eef1fa; color: var(--navy); }
+.tf-fine { margin-top: 1.1rem; color: var(--muted); font-size: .94rem; line-height: 1.6; }
+@media (min-width: 700px) { .tf-g { grid-template-columns: 1fr 1fr; } .tf-g > div { padding: 1.8rem; } }
+@media (max-width: 699px) {
+  .tf-sw { display: grid; margin-bottom: 1.2rem; } .tf-sw a { padding: .6rem .4rem; font-size: .95rem; }
+  .layout.lean #overview .tf-h { font-size: clamp(1.7rem, 8vw, 2.2rem); margin-bottom: 0; }
+  .tf-doc { margin-top: 1.4rem; padding: 1.05rem 1.1rem .7rem; } .tf-doc dt { font-size: .92rem; }
+}
+
+/* home */
+.hf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem 4rem; align-items: center; }
+.hf .sub { margin-bottom: 0; }
+.hf-l { display: grid; gap: .8rem; }
+.hf-l a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: center; padding: 1.35rem 1.5rem; border-radius: 18px; background: #fff; color: var(--navy); transition: transform .2s; }
+.hf-l a:hover { transform: translateY(-3px); }
+.hf-l b { font: 600 1.15rem/1.3 var(--head); letter-spacing: -.03em; } .hf-l span { grid-column: 1; color: var(--muted); font-size: .95rem; }
+.hf-l strong { grid-column: 2; grid-row: 1 / 3; font: 700 1.9rem/1 var(--head); letter-spacing: -.055em; }
+.hf-n { margin-top: .3rem; color: #4a5478; font-size: .93rem; }
+@media (max-width: 900px) { .hf { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .hf-l a { padding: 1.1rem; } .hf-l strong { font-size: 1.5rem; } }

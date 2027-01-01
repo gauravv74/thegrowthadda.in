@@ -6,6 +6,7 @@
   'use strict';
   var cfgP = fetch('/api/config').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
   var NAMES = { 'gem-recorded': 'GeM Recorded Course', 'gem-live': 'GeM Live Course', 'gem-masterclass': 'LIVE GeM Masterclass' };
+  var FILING = /^tender-(product|service)$/;  // "hum tender bhar denge": nothing to unlock after payment
   var KEY = 'tga_buyer_email';
   // Razorpay always wants a mobile number and shows a whole screen for it. With our own number filled in it goes
   // straight to the payment options. The buyer's real number is asked on the thank-you page.
@@ -76,10 +77,10 @@
       handler: function (resp) {
         if (paid) return; paid = true;
         if (window.tgaTrack) tgaTrack('paid', course);
-        box('<div class="bx-s"></div><p>Payment ho gaya ✅ Course khul raha hai…</p>');
+        box('<div class="bx-s"></div><p>Payment ho gaya ✅ ' + (FILING.test(course) ? 'Ek second…' : 'Course khul raha hai…') + '</p>');
         // Kept until the buyer gives an email, so a reload of the thank-you page can still finish it.
         try { localStorage.setItem('tga_paid', JSON.stringify(resp)); } catch (e) {}
-        var go = function () { location.href = '/thank-you.html?c=' + (course === 'gem-recorded' ? 'recorded' : course === 'gem-masterclass' ? 'masterclass' : 'live') + '&v=' + (o.amount / 100) + '&portal=1&oid=' + encodeURIComponent(o.order_id); };
+        var go = function () { location.href = '/thank-you.html?c=' + (FILING.test(course) ? course : course === 'gem-recorded' ? 'recorded' : course === 'gem-masterclass' ? 'masterclass' : 'live') + '&v=' + (o.amount / 100) + '&portal=1&oid=' + encodeURIComponent(o.order_id); };
         post('/api/verify-payment', resp).then(go, go);
       },
       modal: { ondismiss: function () { if (!paid) recover(o, course, failed); } },
@@ -99,6 +100,7 @@
     var low = failed && /insufficient/.test(failed.reason || '');
     var points = failed ? ['📱|UPI atka? <b>Doosre UPI app</b> se try kariye (GPay, PhonePe, Paytm)', '💳|Ya <b>card / net banking</b> chuniye']
       : course === 'gem-recorded' ? ['⚡|Payment ke <b>turant baad</b> course ka link email pe', '♾️|<b>Lifetime access</b>, jab chahein dekhiye', '✅|Ek hi baar ' + price + ', baad mein kuch nahi']
+      : FILING.test(course) ? ['📄|Payment ke baad <b>tender number WhatsApp par</b> bhejiye, bid hum bharenge', '✅|Ek tender bharne ki fees ' + price]
       : ['✅|Ek hi baar ' + price + ', koi extra charge nahi'];
     close();
     var from = document.activeElement;

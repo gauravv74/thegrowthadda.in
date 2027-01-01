@@ -83,7 +83,7 @@ function salesOf(orders, rows, owner) {
     if (vid && owner.has(vid)) continue;
     const seen = ((vid && views[vid]) || []).filter((v) => v.x <= at + 5000).sort((a, b) => a.x - b.x);
     const withCamp = seen.filter((v) => v.camp), v = withCamp[withCamp.length - 1] || seen[0];
-    out.push({ at, item: o.course_id || (o.tender ? 'tender ' + o.tender : 'tender plan'), kind: o.course_id ? 'course' : 'tender', rupees: (o.amount_paise || 0) / 100, camp: v ? v.camp : '', src: v ? v.src : at < TRACKING_FROM ? 'before' : '' });
+    out.push({ at, item: o.course_id || (o.service ? 'filing ' + o.service.replace('tender-', '') : o.tender ? 'tender ' + o.tender : 'tender plan'), kind: o.course_id ? 'course' : 'tender', rupees: (o.amount_paise || 0) / 100, camp: v ? v.camp : '', src: v ? v.src : at < TRACKING_FROM ? 'before' : '' });
   }
   return out;
 }

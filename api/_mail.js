@@ -174,4 +174,32 @@ ${rows.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#6b7188;whit
   return { subject, text, html };
 }
 
-module.exports = { sendMail, mailConfigured, accessEmail, enrollmentAlert };
+// Tender filing: one plain layout for the buyer's mail and the owners' alert.
+const mailBox = (title, body) => `<!DOCTYPE html><html><body style="margin:0;background:#f5f6fa;font-family:Arial,Helvetica,sans-serif;color:#1d2540">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f6fa;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px;padding:28px"><tr><td>
+<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3">${escHtml(title)}</h1>${body}</td></tr></table></td></tr></table></body></html>`;
+const rupees = (p) => '₹' + ((p || 0) / 100).toLocaleString('en-IN');
+
+function filingAlert({ service, email, phone, amount_paise, payment_id }) {
+  const rows = [['Kaam', service.title], ['Amount', rupees(amount_paise)], ['Phone', phone || 'Abhi nahi bhara'], ['Email', email || 'Abhi nahi bhara'], ['Payment ID', payment_id]];
+  const title = `Tender filing ka payment aaya: ${rupees(amount_paise)}`;
+  return {
+    subject: `${service.title} · ${rupees(amount_paise)}${phone ? ' · ' + phone : ''}`,
+    text: [title, '', ...rows.map(([k, v]) => `${k}: ${v}`)].join('\n'),
+    html: mailBox(title, rows.map(([k, v]) => `<p style="margin:0 0 8px;font-size:15px"><span style="color:#6b7188">${k}:</span> <b>${escHtml(v)}</b></p>`).join('')),
+  };
+}
+
+function filingEmail({ service, amount_paise, payment_id }) {
+  const wa = 'https://wa.me/918007974088?text=' + encodeURIComponent(`Namaste, maine ${service.title} ka payment kar diya hai (${payment_id}). Mera tender number: `);
+  const title = 'Payment mil gaya. Ab tender number bhejiye.';
+  const lines = [`${service.title}, ${rupees(amount_paise)}. Payment ID: ${payment_id}`, 'WhatsApp par apna tender (bid) number bhejiye. Kaunse documents lagenge, hum wahin bata denge.', 'Tender milne ki guarantee nahi hai. Faisla buyer karta hai.'];
+  return {
+    subject: `Payment mil gaya: ${service.title}`,
+    text: [title, '', ...lines, '', 'WhatsApp: ' + wa, '', '— The Growth Adda'].join('\n'),
+    html: mailBox(title, lines.map((l) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6">${escHtml(l)}</p>`).join('') + `<p style="margin:20px 0 0"><a href="${escHtml(wa)}" style="display:inline-block;background:#f2b63c;color:#1d2540;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px">WhatsApp par bhejiye</a></p>`),
+  };
+}
+
+module.exports = { sendMail, mailConfigured, accessEmail, enrollmentAlert, filingAlert, filingEmail };

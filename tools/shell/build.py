@@ -8,7 +8,7 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-V = '20261230q'
+V = '20270101a'
 LOGIN = '<a class="btn btn-ghost" href="/my-courses.html">Login</a>'
 
 
@@ -24,6 +24,8 @@ PAGES = {
     't.html': ('', '', False),
     'gem-live-course.html': ('courses', cta('#pricing', 'Enroll ₹2,999'), True),
     'gem-recorded-course.html': ('courses', cta('#pricing', 'Enroll ₹999'), True),
+    'tender-filing-product.html': ('filing', cta('#pricing', 'Pay ₹1,499'), True),
+    'tender-filing-service.html': ('filing', cta('#pricing', 'Pay ₹1,999'), True),
     'masterclass-9.html': ('courses', cta('#pricing', 'Join ₹9'), True),
     'masterclass.html': ('courses', cta('#join', 'Seat lijiye ₹49'), True),
     'beginners.html': ('courses', cta('#plans', 'Enroll'), True),
@@ -50,6 +52,7 @@ def header(on, right, full):
             <a href="/gem-recorded-course.html"><b>Recorded Course</b><span>Apne time par dekhiye</span><em>₹999</em></a>
           </div>
         </details>
+        <a href="/index.html#filing"{cur('filing')}>Tender filing</a>
         <a href="/index.html#how">GeM ke 4 steps</a>
         <a href="/my-courses.html">My courses</a>
       </nav>''' if full else ''
@@ -66,10 +69,10 @@ FOOTER = '''<footer class="gf">
     <div class="gf-in">
       <div class="gf-b"><a class="gx-logo" href="/index.html"><img src="/assets/mark-light.svg" alt="" width="34" height="28">The Growth Adda</a><p>GeM par business karna, Hindi mein.</p></div>
       <nav aria-label="Courses"><b>Courses</b><a href="/gem-live-course.html">Live Course</a><a href="/gem-recorded-course.html">Recorded Course</a></nav>
-      <nav aria-label="Tenders"><b>Tenders</b><a href="/tenders.html">Khule tenders</a><a href="/tenders.html#pricing">Pro plans</a><a href="/tender-account.html">Mere tenders</a></nav>
+      <nav aria-label="Tenders"><b>Tenders</b><a href="/tenders.html">Khule tenders</a><a href="/tenders.html#pricing">Pro plans</a><a href="/tender-account.html">Mere tenders</a><a href="/index.html#filing">Tender filing</a></nav>
       <nav aria-label="Contact"><b>Baat kariye</b><a href="https://wa.me/918007974088" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+918007974088">+91 80079 74088</a><a href="mailto:contact@thegrowthadda.in">contact@thegrowthadda.in</a><a href="https://www.instagram.com/thegrowthadda.in/" target="_blank" rel="noopener">Instagram</a></nav>
     </div>
-    <p class="gf-s">The Growth Adda is an independent platform, not affiliated with Government e-Marketplace. Courses do not guarantee tender eligibility, award or income. Always check the original bid document before bidding. © 2026 The Growth Adda</p>
+    <p class="gf-s">The Growth Adda is an independent platform, not affiliated with Government e-Marketplace. Courses and tender filing do not guarantee tender eligibility, award or income. Always check the original bid document before bidding. © 2026 The Growth Adda</p>
   </footer>'''
 NO_FOOTER = {'login.html', 'my-courses.html', 'learn.html', 'tender-account.html'}
 

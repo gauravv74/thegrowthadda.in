@@ -26,6 +26,11 @@ module.exports = handler(['POST'], async (req, res) => {
     return json(res, 200, { tender_unlock: true });
   }
   if (p.notes && p.notes.tender_unlock) return json(res, 200, { tender_unlock: true, no_order: true });
+  // Tender filing (₹1,499 / ₹1,999): mark it paid and tell the owners.
+  if (order && order.raw && order.raw.service) {
+    await require('./_services').servicePaid({ order, payment_id: p.id, email: p.email, phone: p.contact, amount_paise: p.amount });
+    return json(res, 200, { service: order.raw.service });
+  }
   if (order && !order.course_id && order.raw && order.raw.tender_plan) {
     await require('./_tenders').activatePlan({ email: order.email, plan: order.raw.tender_plan, payment_id: p.id, amount_paise: p.amount });
     await db(`orders?id=eq.${q(order.id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', payment_id: p.id, updated_at: new Date().toISOString() } });

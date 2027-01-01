@@ -29,13 +29,14 @@ function checkKey(key) {
 
 const actions = {
   async list() {
-    const [courses, lessons, enrollments, unmatched] = await Promise.all([
+    const [courses, lessons, enrollments, unmatched, filings] = await Promise.all([
       db('courses?select=*&order=sort.asc,created_at.asc'),
       db('lessons?select=*&order=course_id.asc,position.asc'),
       db('enrollments?select=*&order=created_at.desc&limit=500'),
       db('orders?select=*&status=eq.unmatched&order=created_at.desc&limit=100'),
+      db('orders?select=id,email,amount_paise,payment_id,created_at,service:raw->>service,contact:raw->>contact&status=eq.paid&raw->>service=not.is.null&order=created_at.desc&limit=200'),
     ]);
-    return { courses, lessons, enrollments, unmatched };
+    return { courses, lessons, enrollments, unmatched, filings };
   },
 
   async save_course({ course }) {
@@ -272,8 +273,8 @@ const actions = {
     // The payments themselves, from the orders table: this is the money that really came in.
     const orders = [];
     for (let page = 0; page < 20; page++) {
-      const part = await db(`orders?select=course_id,amount_paise,created_at,tender:raw->>tender_unlock,plan:raw->>tender_plan,vid:raw->>vid&status=in.(paid,unmatched)&created_at=gte.${since}T00:00:00%2B05:30&order=created_at.asc&limit=1000&offset=${page * 1000}`);
-      orders.push(...part.filter((o) => o.course_id || o.tender || o.plan));
+      const part = await db(`orders?select=course_id,amount_paise,created_at,tender:raw->>tender_unlock,plan:raw->>tender_plan,service:raw->>service,vid:raw->>vid&status=in.(paid,unmatched)&created_at=gte.${since}T00:00:00%2B05:30&order=created_at.asc&limit=1000&offset=${page * 1000}`);
+      orders.push(...part.filter((o) => o.course_id || o.tender || o.plan || o.service));
       if (part.length < 1000) break;
     }
     return A.summary(rows, { days: n, since, admins, students, orders });

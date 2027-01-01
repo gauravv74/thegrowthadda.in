@@ -21,6 +21,13 @@ module.exports = handler(['POST'], async (req, res) => {
     await db(`orders?id=eq.${q(orderId)}`, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'paid', payment_id: paymentId, updated_at: new Date().toISOString() } });
     return json(res, 200, { ok: true, tender_plan: order.raw.tender_plan, valid_until: r.valid_until, amount_paise: order.amount_paise });
   }
+  // Tender filing: nothing to unlock, we only need to know whom to call.
+  if (order.raw && order.raw.service) {
+    if (typed && !realEmail(typed)) throw httpError(400, 'Sahi email daaliye');
+    const p = await razorpay('payments/' + encodeURIComponent(paymentId)).catch(() => ({}));
+    const r = await require('./_services').servicePaid({ order, payment_id: paymentId, email: realEmail(typed) || p.email, phone: buyerPhone(phone) || p.contact });
+    return json(res, 200, { ok: true, service: order.raw.service, amount_paise: order.amount_paise, email: r.email, need_email: !r.email, need_phone: !r.phone });
+  }
   if (!order.course_id) throw httpError(400, 'Course not found on this order');
 
   let email = realEmail(order.email), contact = buyerPhone(phone) || (order.raw && order.raw.contact);

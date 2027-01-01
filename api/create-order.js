@@ -6,6 +6,7 @@ const { env, json, handler, readJson, httpError, optionalUser, db, q, realEmail,
 const { applyCoupon, loadCoupons } = require('./_coupons');
 const { browserInfo } = require('./_capi');
 const { visitorId } = require('./_analytics');
+const { serviceOf } = require('./_services');
 
 module.exports = handler(['POST'], async (req, res) => {
   const body = await readJson(req);
@@ -16,6 +17,23 @@ module.exports = handler(['POST'], async (req, res) => {
   if (email && !realEmail(email)) throw httpError(400, 'Sahi email daaliye');
   const phone = String(body.phone || '').replace(/\D/g, '').slice(-10);
   const user = { email };
+
+  // Tender filing (product / service): fixed price, no coupon, no course to unlock.
+  const service = serviceOf(course_id);
+  if (service) {
+    const order = await razorpay('orders', {
+      method: 'POST',
+      body: { amount: service.price_paise, currency: 'INR', receipt: ('tgaf_' + Date.now()).slice(0, 40), notes: { service: service.id, email, phone } },
+    });
+    await db('orders', {
+      method: 'POST', prefer: 'return=minimal',
+      body: {
+        id: order.id, email: email || null, course_id: null, amount_paise: service.price_paise, status: 'created',
+        raw: { service: service.id, guest: !login, phone: phone || null, meta: browserInfo(req, body), vid: visitorId(body.vid) },
+      },
+    });
+    return json(res, 200, { order_id: order.id, amount: service.price_paise, coupon: null, currency: 'INR', key_id: env('RAZORPAY_KEY_ID'), course_title: service.title, email, phone });
+  }
 
   // Course, "already bought?" and the coupon list are fetched in parallel to keep Pay Now fast.
   const [[course], owned] = await Promise.all([
