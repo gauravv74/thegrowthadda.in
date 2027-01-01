@@ -192,13 +192,13 @@ function filingAlert({ service, tender, email, phone, amount_paise, payment_id }
 }
 
 function filingEmail({ service, tender, amount_paise, payment_id }) {
-  const wa = 'https://wa.me/918007974088?text=' + encodeURIComponent(`Namaste, maine ${service.title} ka payment kar diya hai (${payment_id}). Mera tender number: ${tender ? tender.number : ''}`);
-  const title = tender ? 'Payment mil gaya. Ab documents bhejiye.' : 'Payment mil gaya. Ab tender number bhejiye.';
-  const lines = [`${service.title}, ${rupees(amount_paise)}. Payment ID: ${payment_id}`, (tender ? `Aapka tender: ${tender.title} (${tender.number}). WhatsApp par message kijiye. ` : 'WhatsApp par apna tender (bid) number bhejiye. ') + 'Kaunse documents lagenge, hum wahin bata denge.', 'Tender milne ki guarantee nahi hai. Faisla buyer karta hai.'];
+  const wa = 'https://wa.me/918007974088?text=' + encodeURIComponent(`Hi, I have paid for ${service.title} (${payment_id}). My tender number: ${tender ? tender.number : ''}`);
+  const title = tender ? 'Payment received. Next: your documents.' : 'Payment received. Next: your tender number.';
+  const lines = [`${service.title}, ${rupees(amount_paise)}. Payment ID: ${payment_id}`, (tender ? `Your tender: ${tender.title} (${tender.number}). Message us on WhatsApp. ` : 'Send us your tender (bid) number on WhatsApp. ') + 'We will tell you which documents are needed.', 'Winning the tender is not guaranteed. The buyer decides.'];
   return {
-    subject: `Payment mil gaya: ${service.title}`,
+    subject: `Payment received: ${service.title}`,
     text: [title, '', ...lines, '', 'WhatsApp: ' + wa, '', '— The Growth Adda'].join('\n'),
-    html: mailBox(title, lines.map((l) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6">${escHtml(l)}</p>`).join('') + `<p style="margin:20px 0 0"><a href="${escHtml(wa)}" style="display:inline-block;background:#f2b63c;color:#1d2540;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px">WhatsApp par bhejiye</a></p>`),
+    html: mailBox(title, lines.map((l) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6">${escHtml(l)}</p>`).join('') + `<p style="margin:20px 0 0"><a href="${escHtml(wa)}" style="display:inline-block;background:#f2b63c;color:#1d2540;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px">Open WhatsApp</a></p>`),
   };
 }
 

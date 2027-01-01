@@ -226,15 +226,15 @@
   function filing(t) {
     if (closes(t.end_at).ms <= 0) return '';
     var a = function (k, name, note, p) { return '<a href="/tender-filing-' + k + '.html?t=' + Number(t.bid_id) + '"><span><b>' + name + '</b>' + note + '</span><strong>₹' + p + '</strong></a>'; };
-    return '<div class="tfc"><h2>Yeh tender hum bhar denge</h2><p>Documents, technical details aur bid, sab hum karenge.</p>' +
-      a('product', 'Product tender', 'Maal bechna hai', '1,499') + a('service', 'Service tender', 'Kaam karna hai', '1,999') + '<small>Tender milne ki guarantee nahi hai.</small></div>';
+    return '<div class="tfc"><h2>We can file this tender for you</h2><p>Documents, technical details and bid submission.</p>' +
+      a('product', 'Product tender', 'You supply goods', '1,499') + a('service', 'Service tender', 'You provide a service', '1,999') + '<small>Winning the tender is not guaranteed.</small></div>';
   }
 
   // Same offer as one button, next to the ₹9 button. GeM service bids say so in their title; the page it opens has both.
   function filingBtn(t) {
     if (closes(t.end_at).ms <= 0) return '';
     var s = /\b(services?|hiring|manpower|outsourc\w*|catering|rental|leas(e|ing)|housekeeping)\b/i.test(t.title || '');
-    return '<a class="tfb" href="/tender-filing-' + (s ? 'service' : 'product') + '.html?t=' + Number(t.bid_id) + '"><span>Tender filing <b>₹' + (s ? '1,999' : '1,499') + '</b></span><small>Documents aur bid, sab hum karenge</small></a>';
+    return '<a class="tfb" href="/tender-filing-' + (s ? 'service' : 'product') + '.html?t=' + Number(t.bid_id) + '"><span>Tender filing <b>₹' + (s ? '1,999' : '1,499') + '</b></span><small>We prepare the documents and file the bid</small></a>';
   }
 
   window.TT = { filing: filing, filingBtn: filingBtn, icon: icon, tint: tint, buyerOf: buyerOf, inr: inr, closes: closes, date: date, card: card, lockedCard: lockedCard, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, itemsOf: itemsOf, navInto: navInto, setCats: setCats, CATS: CATS, placeOf: placeOf, setPlans: setPlans, planCards: planCards, showPlans: showPlans, start: start, me: me };

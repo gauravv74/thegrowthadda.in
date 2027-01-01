@@ -79,7 +79,7 @@
       handler: function (resp) {
         if (paid) return; paid = true;
         if (window.tgaTrack) tgaTrack('paid', course);
-        box('<div class="bx-s"></div><p>Payment ho gaya ✅ ' + (FILING.test(course) ? 'Ek second…' : 'Course khul raha hai…') + '</p>');
+        box('<div class="bx-s"></div><p>Payment ho gaya ✅ ' + (FILING.test(course) ? 'One moment…' : 'Course khul raha hai…') + '</p>');
         // Kept until the buyer gives an email, so a reload of the thank-you page can still finish it.
         try { localStorage.setItem('tga_paid', JSON.stringify(resp)); } catch (e) {}
         var go = function () { location.href = '/thank-you.html?c=' + (FILING.test(course) ? course : course === 'gem-recorded' ? 'recorded' : course === 'gem-masterclass' ? 'masterclass' : 'live') + '&v=' + (o.amount / 100) + '&portal=1&oid=' + encodeURIComponent(o.order_id); };
@@ -102,7 +102,7 @@
     var low = failed && /insufficient/.test(failed.reason || '');
     var points = failed ? ['📱|UPI atka? <b>Doosre UPI app</b> se try kariye (GPay, PhonePe, Paytm)', '💳|Ya <b>card / net banking</b> chuniye']
       : course === 'gem-recorded' ? ['⚡|Payment ke <b>turant baad</b> course ka link email pe', '♾️|<b>Lifetime access</b>, jab chahein dekhiye', '✅|Ek hi baar ' + price + ', baad mein kuch nahi']
-      : FILING.test(course) ? ['📄|Payment ke baad <b>tender number WhatsApp par</b> bhejiye, bid hum bharenge', '✅|Ek tender bharne ki fees ' + price]
+      : FILING.test(course) ? ['📄|After payment, <b>send the tender number on WhatsApp</b>. We file the bid.', '✅|Fee for one tender: ' + price]
       : ['✅|Ek hi baar ' + price + ', koi extra charge nahi'];
     close();
     var from = document.activeElement;

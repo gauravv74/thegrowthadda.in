@@ -17,6 +17,6 @@
       b.querySelector('b').textContent = title + (qty > 1 ? ' · ' + qty.toLocaleString('en-IN') : '');
       b.hidden = false;
       var s = document.querySelector('.tf-steps li:nth-child(2) div');
-      s.querySelector('strong').textContent = 'WhatsApp par humse baat kijiye';
+      s.querySelector('strong').textContent = 'Message us on WhatsApp';
     }).catch(function () {});
 })();

@@ -117,22 +117,23 @@
     // Tender filing: nothing to unlock. We need their number, they send us the tender number.
     if (TGA_COURSE.key === 'filing') {
       var service = TGA_COURSE.id === 'tender-service';
-      document.querySelector('.sub').textContent = (service ? 'Service' : 'Product') + ' tender filing ka payment mil gaya.';
-      document.querySelector('label[for="mbEmail"]').textContent = 'Aapka email 📧';
-      document.querySelector('#mailBox small').textContent = 'Isi number par hum aapse tender ke baare mein baat karenge.';
-      document.querySelector('#mailBox button').textContent = 'Aage badhiye →';
+      document.querySelector('.sub').textContent = (service ? 'Service' : 'Product') + ' tender filing payment received.';
+      document.querySelector('h1').textContent = 'Payment successful 🎉';
+      document.querySelector('label[for="mbEmail"]').textContent = 'Your email 📧';
+      document.querySelector('#mailBox small').textContent = 'We will contact you on this number about your tender.';
+      document.querySelector('#mailBox button').textContent = 'Continue →';
       var f = document.querySelectorAll('ol li div');
-      f[0].innerHTML = '<b>Tender number bhejiye</b>Neeche WhatsApp button se apna bid number bhej dijiye.';
-      f[1].innerHTML = '<b>Documents dijiye</b>Kaunse documents lagenge, hum WhatsApp par bata denge.';
-      f[2].innerHTML = '<b>Hum bid bharenge</b>Rate aap batayenge, baaki sab hum taiyaar karenge.';
+      f[0].innerHTML = '<b>Send the tender number</b>Use the WhatsApp button below.';
+      f[1].innerHTML = '<b>Share your documents</b>We tell you on WhatsApp which ones are needed.';
+      f[2].innerHTML = '<b>We file the bid</b>You give the price. We prepare the rest.';
       var mine = null; try { mine = JSON.parse(sessionStorage.getItem('tf_t')); } catch (e) {}
       var wf = document.querySelector('.wa');
-      wf.textContent = '💬 Tender number WhatsApp par bhejiye';
-      wf.href = 'https://wa.me/918007974088?text=' + encodeURIComponent('Namaste, maine ' + (service ? 'service' : 'product') + ' tender filing ka payment kar diya hai. ' + (mine ? 'Mera tender: ' + mine.title + ', https://thegrowthadda.in/t/' + mine.id : 'Mera tender number: '));
+      wf.textContent = '💬 Send tender number on WhatsApp';
+      wf.href = 'https://wa.me/918007974088?text=' + encodeURIComponent('Hi, I have paid for ' + (service ? 'service' : 'product') + ' tender filing. ' + (mine ? 'My tender: ' + mine.title + ', https://thegrowthadda.in/t/' + mine.id : 'My tender number: '));
       if (mine) {
-        f[0].innerHTML = '<b>WhatsApp par message kijiye</b>';
-        f[0].appendChild(document.createTextNode('Aapka tender: ' + mine.title));
-        wf.textContent = '💬 WhatsApp par baat shuru kijiye';
+        f[0].innerHTML = '<b>Message us on WhatsApp</b>';
+        f[0].appendChild(document.createTextNode('Your tender: ' + mine.title));
+        wf.textContent = '💬 Start on WhatsApp';
       }
     }
     // Bought through the site checkout: access was emailed, the course is in their account already.
@@ -153,27 +154,27 @@
       if (!oid) return;
       var box = document.getElementById('mailBox'), ok = document.getElementById('mailOk'), inp = document.getElementById('mbEmail');
       var err = box.querySelector('.mb-err'), btn = box.querySelector('button'), list = document.querySelector('ol'), go = document.querySelectorAll('.wa')[0];
-      function lost() { ok.hidden = false; ok.textContent = TGA_COURSE.key === 'filing' ? 'Neeche WhatsApp button se apna tender number bhej dijiye, hum wahin baat karenge.' : 'Course ka mail nahi aaya? Neeche WhatsApp button se apna email bhej dijiye, hum turant access de denge.'; }
+      function lost() { ok.hidden = false; ok.textContent = TGA_COURSE.key === 'filing' ? 'Please send your tender number with the WhatsApp button below.' : 'Course ka mail nahi aaya? Neeche WhatsApp button se apna email bhej dijiye, hum turant access de denge.'; }
       if (!pay || pay.razorpay_order_id !== oid) return lost();
       function send(email, phone) {
         return fetch('/api/verify-payment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, pay, email ? { email: email, phone: phone } : {})) })
-          .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(r.status < 500 && d.error || 'Kuch galat hua, dobara try kariye'); return d; }); })
+          .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(r.status < 500 && d.error || (TGA_COURSE.key === 'filing' ? 'Something went wrong. Please try again.' : 'Kuch galat hua, dobara try kariye')); return d; }); })
           .then(function (d) {
             var need = !!(d.need_email || d.need_phone);
             if (d.email) { inp.value = d.email; inp.readOnly = true; }
             box.hidden = !need; list.hidden = need;
             if (TGA_COURSE.key !== 'masterclass') go.hidden = need;
             if (need) { (d.email ? document.getElementById('mbPhone') : inp).focus(); return; }
-            ok.hidden = false; ok.textContent = TGA_COURSE.key === 'filing' ? '✅ Details mil gayi. Ab apna tender number bhej dijiye.' : '✅ Access is email pe bhej diya: ' + d.email;
+            ok.hidden = false; ok.textContent = TGA_COURSE.key === 'filing' ? '✅ Details saved. Now message us on WhatsApp.' : '✅ Access is email pe bhej diya: ' + d.email;
             try { localStorage.setItem('tga_buyer_email', d.email); } catch (e) {}
           });
       }
       box.onsubmit = function (e) {
         e.preventDefault();
         var v = inp.value.trim().toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { err.textContent = 'Sahi email daaliye'; inp.focus(); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { err.textContent = TGA_COURSE.key === 'filing' ? 'Please enter a valid email' : 'Sahi email daaliye'; inp.focus(); return; }
         var tel = document.getElementById('mbPhone'), ph = tel.value.replace(/\D/g, '').slice(-10);
-        if (!/^[6-9]\d{9}$/.test(ph)) { err.textContent = 'Sahi 10 digit WhatsApp number daaliye'; tel.focus(); return; }
+        if (!/^[6-9]\d{9}$/.test(ph)) { err.textContent = TGA_COURSE.key === 'filing' ? 'Please enter a valid 10 digit number' : 'Sahi 10 digit WhatsApp number daaliye'; tel.focus(); return; }
         err.textContent = ''; btn.disabled = true;
         send(v, ph).catch(function (x) { err.textContent = x.message; }).then(function () { btn.disabled = false; });
       };
