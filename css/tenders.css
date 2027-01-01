@@ -389,3 +389,5 @@ body.t-page { background: var(--soft); }
 .tfc a { display: flex; justify-content: space-between; align-items: center; gap: .8rem; min-height: 56px; margin-top: .5rem; padding: .7rem .9rem; border-radius: 12px; background: #eef1fa; color: #101a43; text-decoration: none; }
 .tfc a:hover { background: #e1e6f6; } .tfc a span { font-size: .85rem; color: #4a5272; } .tfc a b { display: block; font-size: 1rem; color: #101a43; } .tfc a strong { font-size: 1.2rem; white-space: nowrap; }
 .tfc small { display: block; margin-top: .8rem; font-size: .8rem; color: #4a5272; }
+.tfb { display: block; margin-top: .6rem; padding: .85rem 1rem; border: 2px solid #101a43; border-radius: 14px; background: #fff; color: #101a43; font-size: 1.1rem; font-weight: 800; line-height: 1.25; text-align: center; text-decoration: none; }
+.tfb small { display: block; margin-top: .15rem; font-size: .78rem; font-weight: 600; color: #4a5272; } .tfb:hover { background: #eef1fa; }

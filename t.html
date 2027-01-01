@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/css/course.css?v=20261230a">
   <link rel="stylesheet" href="/css/portal.css?v=20261230a">
-  <link rel="stylesheet" href="/css/tenders.css?v=20270101b">
+  <link rel="stylesheet" href="/css/tenders.css?v=20270101c">
   <style>
     .u-pay { text-align: center; }
     .u-pay .price { font-size: 2.6rem; font-weight: 900; color: var(--ink); line-height: 1; margin: .3rem 0 .2rem; }
@@ -72,14 +72,15 @@
     .lk-why div b { color: var(--ink); }
     .lk-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #fff; border-top: 1px solid var(--line3); padding: .6rem .8rem calc(.6rem + env(safe-area-inset-bottom)); display: none; align-items: center; gap: .7rem; box-shadow: 0 -6px 20px rgba(0,0,0,.08); }
     .lk-bar.show { display: flex; }
-    .lk-bar div { flex: 1; font-size: .78rem; color: #5b6280; line-height: 1.25; }
-    .lk-bar div b { display: block; color: var(--ink); font-size: .95rem; }
-    .lk-bar button { border: 0; background: #f5b932; color: #111; font-weight: 900; font-size: 1rem; padding: .8rem 1.1rem; border-radius: 12px; cursor: pointer; font-family: inherit; }
+    .lk-bar button, .lk-bar .tfb { flex: 1 1 0; min-width: 0; min-height: 52px; margin: 0; padding: .4rem .3rem; border-radius: 12px; font-family: inherit; font-size: .95rem; font-weight: 800; line-height: 1.2; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .lk-bar button { border: 0; background: #f5b932; color: #111; cursor: pointer; } .lk-bar .tfb small { display: none; } .lk-bar .tfb b { display: inline-block; }
+    @media (min-width: 700px) { .lk-bar { justify-content: center; } .lk-bar button, .lk-bar .tfb { max-width: 270px; } }
+    body.lk-on .gf { padding-bottom: 6rem; }
     #pay-err { color: var(--red); font-size: .85rem; margin-top: .5rem; min-height: 1em; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="/js/portal.js?v=20261230p" defer></script>
-  <script src="/js/tenders.js?v=20270101b" defer></script>
+  <script src="/js/tenders.js?v=20270101c" defer></script>
   <script src="/js/track.js" defer></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/css/theme.css?v=20261230c">
@@ -154,20 +155,28 @@ document.addEventListener('DOMContentLoaded', function () {
       row('Delivery', 'Xxxxxxx, Xxxxxxxxxx') + row('Shartein', 'Turnover · Experience · EMD') +
       '<div class="lk-pdf"><div class="pg"></div><div><b>📄 Original bid PDF</b><span>GeM ka asli document, poori shartein</span></div></div>' +
       '<button class="lk-lock" id="lockBtn" type="button">🔒 ' + P + ' mein kholo</button></div>' +
+      '<button class="lk-btn" id="payBtn">🔓 ' + P + ' mein poora tender kholo<small>UPI se 10 second · ek baar pay, is phone pe hamesha khula</small></button>' + TT.filingBtn(T) +
+      '<div id="pay-err"></div><div class="lk-safe">🔒 Razorpay se secure payment · GPay · PhonePe · Paytm · Card</div>' +
       '<div class="lk-vs"><div class="lk-vs-row"><b>' + P + ' ☕</b><i>vs</i><b class="big">' + (qty(T) ? qty(T) + ' ' : '') + E(TT.titleOf(T)) + ' ka order 🏛️</b></div>' +
       '<p><b>Sochte rahe toh koi aur bid laga dega.</b></p></div>' +
-      '<button class="lk-btn" id="payBtn">🔓 ' + P + ' mein poora tender kholo<small>UPI se 10 second · ek baar pay, is phone pe hamesha khula</small></button>' +
-      '<div id="pay-err"></div><div class="lk-safe">🔒 Razorpay se secure payment · GPay · PhonePe · Paytm · Card</div>' + TT.filing(T) +
       '<div class="lk-why">' +
       '<div>🔎<span><b>Bid number + PDF</b> seedha milega, dhoondhna nahi padega.</span></div>' +
       '<div>⏰<span><b>Timer chal raha hai.</b> Last date ke baad bid nahi lagti.</span></div>' +
       '<div>☕<span><b>' + P + ' = ek chai.</b> Itne mein bada mauka mat chhodo.</span></div></div>';
     $('side').innerHTML = '';
     var bar = document.createElement('div'); bar.className = 'lk-bar'; bar.id = 'lkBar';
-    bar.innerHTML = '<div><b>' + E(TT.titleOf(T)) + (qty(T) ? ' · ' + qty(T) : '') + '</b>' + (c.ms > 0 ? '⏰ ' + c.label + ' baaki' : '') + '</div><button>🔓 ' + P + ' mein kholo</button>';
+    bar.innerHTML = '<button type="button">🔓 ' + P + ' mein kholo</button>' + TT.filingBtn(T);
     document.body.appendChild(bar);
     bar.querySelector('button').onclick = function () { pay(); };
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { bar.classList.toggle('show', !e[0].isIntersecting); }).observe($('payBtn'));
+    // The bar steps aside only while both big buttons are fully on screen.
+    var big = [].slice.call($('mainCol').querySelectorAll('.lk-btn, .tfb')), seen = [];
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { seen[big.indexOf(e.target)] = e.intersectionRatio > .98; });
+        bar.classList.toggle('show', !big.every(function (x, n) { return seen[n]; }));
+      }, { threshold: [0, .99, 1] });
+      big.forEach(function (x) { io.observe(x); });
+    } else bar.classList.add('show');
     $('payBtn').onclick = pay;
     $('lockBtn').onclick = function () { pay(); };
   }

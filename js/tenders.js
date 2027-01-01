@@ -230,5 +230,12 @@
       a('product', 'Product tender', 'Maal bechna hai', '1,499') + a('service', 'Service tender', 'Kaam karna hai', '1,999') + '<small>Tender milne ki guarantee nahi hai.</small></div>';
   }
 
-  window.TT = { filing: filing, icon: icon, tint: tint, buyerOf: buyerOf, inr: inr, closes: closes, date: date, card: card, lockedCard: lockedCard, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, itemsOf: itemsOf, navInto: navInto, setCats: setCats, CATS: CATS, placeOf: placeOf, setPlans: setPlans, planCards: planCards, showPlans: showPlans, start: start, me: me };
+  // Same offer as one button, next to the ₹9 button. GeM service bids say so in their title; the page it opens has both.
+  function filingBtn(t) {
+    if (closes(t.end_at).ms <= 0) return '';
+    var s = /\b(services?|hiring|manpower|outsourc\w*|catering|rental|leas(e|ing)|housekeeping)\b/i.test(t.title || '');
+    return '<a class="tfb" href="/tender-filing-' + (s ? 'service' : 'product') + '.html?t=' + Number(t.bid_id) + '"><span>Tender filing <b>₹' + (s ? '1,999' : '1,499') + '</b></span><small>Documents aur bid, sab hum karenge</small></a>';
+  }
+
+  window.TT = { filing: filing, filingBtn: filingBtn, icon: icon, tint: tint, buyerOf: buyerOf, inr: inr, closes: closes, date: date, card: card, lockedCard: lockedCard, skeleton: skeleton, buyPlan: buyPlan, titleOf: titleOf, itemsOf: itemsOf, navInto: navInto, setCats: setCats, CATS: CATS, placeOf: placeOf, setPlans: setPlans, planCards: planCards, showPlans: showPlans, start: start, me: me };
 })();
